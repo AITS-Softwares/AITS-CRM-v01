@@ -1,0 +1,1184 @@
+﻿@model Erp_Aits.Models.Customer
+
+@{
+    ViewData["Title"] = "Create Customer";
+    ViewData["Module"] = "CRM";
+    ViewData["Icon"] = "user-plus";
+}
+
+<style>
+    :root {
+        --crm-primary: #5c6cff;
+        --crm-dark: #4656e8;
+        --crm-purple: #814de8;
+        --crm-blue: #3288e8;
+        --crm-green: #12a66a;
+        --crm-orange: #ef8b22;
+        --crm-red: #e64e69;
+        --crm-text: #17213a;
+        --crm-muted: #7e8ba6;
+        --crm-border: #e4e7f1;
+        --crm-background: #f5f6fb;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    .customer-create-page {
+        min-height: 100vh;
+        padding: 1.2rem;
+        color: var(--crm-text);
+        background:
+            radial-gradient(
+                circle at 97% 0,
+                rgba(129, 77, 232, .12),
+                transparent 320px
+            ),
+            var(--crm-background);
+    }
+
+    .customer-create-container {
+        width: 100%;
+        max-width: 1450px;
+        margin: 0 auto;
+    }
+
+    .create-hero {
+        position: relative;
+        min-height: 122px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        overflow: hidden;
+        margin-bottom: .9rem;
+        padding: 1rem 1.4rem;
+        border-radius: 20px;
+        color: #fff;
+        background:
+            linear-gradient(
+                120deg,
+                #4654dd 0%,
+                #6473ff 52%,
+                #844fe7 100%
+            );
+        box-shadow: 0 16px 35px rgba(76, 87, 215, .21);
+    }
+
+    .create-hero::before,
+    .create-hero::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .08);
+    }
+
+    .create-hero::before {
+        top: -115px;
+        right: 165px;
+        width: 245px;
+        height: 245px;
+    }
+
+    .create-hero::after {
+        right: -65px;
+        bottom: -160px;
+        width: 290px;
+        height: 290px;
+    }
+
+    .hero-content,
+    .hero-action {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-label {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        margin-bottom: .38rem;
+        color: rgba(255, 255, 255, .78);
+        font-size: .6rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .hero-label::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #8df0bf;
+        box-shadow: 0 0 0 5px rgba(141, 240, 191, .15);
+    }
+
+    .hero-title-row {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+    }
+
+    .hero-icon {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 14px;
+        color: #fff;
+        background: rgba(255, 255, 255, .16);
+        font-size: 1.1rem;
+    }
+
+    .create-hero h1 {
+        margin: 0 0 .15rem;
+        color: #fff;
+        font-size: 1.55rem;
+        line-height: 1.1;
+        font-weight: 800;
+    }
+
+    .create-hero p {
+        margin: 0;
+        color: rgba(255, 255, 255, .80);
+        font-size: .67rem;
+    }
+
+    .back-button {
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .35rem;
+        padding: 0 .85rem;
+        border-radius: 10px;
+        color: var(--crm-dark);
+        background: #fff;
+        box-shadow: 0 8px 20px rgba(31, 38, 116, .17);
+        font-size: .63rem;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .back-button:hover {
+        color: var(--crm-purple);
+        transform: translateY(-2px);
+    }
+
+    .create-card {
+        overflow: hidden;
+        border: 1px solid var(--crm-border);
+        border-radius: 19px;
+        background: #fff;
+        box-shadow: 0 11px 30px rgba(35, 43, 91, .06);
+    }
+
+    .create-card-header {
+        min-height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .8rem 1rem;
+        border-bottom: 1px solid var(--crm-border);
+        background: linear-gradient(100deg, #fafaff, #f6f2ff);
+    }
+
+    .card-heading {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+    }
+
+    .card-heading-icon {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 11px;
+        color: #fff;
+        background:
+            linear-gradient(
+                135deg,
+                var(--crm-primary),
+                var(--crm-purple)
+            );
+    }
+
+    .create-card-header h2 {
+        margin: 0 0 .08rem;
+        font-size: .82rem;
+        font-weight: 800;
+    }
+
+    .create-card-header p {
+        margin: 0;
+        color: var(--crm-muted);
+        font-size: .57rem;
+    }
+
+    .required-note {
+        color: var(--crm-muted);
+        font-size: .58rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .required {
+        color: var(--crm-red);
+    }
+
+    .create-card-body {
+        padding: .9rem;
+    }
+
+    .crm-alert {
+        position: relative;
+        margin-bottom: .8rem;
+        padding: .7rem 2.4rem .7rem .85rem;
+        border: 0;
+        border-radius: 11px;
+        color: #b63249;
+        background: #ffe9ed;
+        font-size: .64rem;
+    }
+
+    .crm-alert ul {
+        margin: .35rem 0 0;
+        padding-left: 1.1rem;
+    }
+
+    .crm-alert .btn-close {
+        position: absolute;
+        top: 50%;
+        right: .65rem;
+        transform: translateY(-50%) scale(.7);
+    }
+
+    .form-sections {
+        display: grid;
+        gap: .8rem;
+    }
+
+    .form-section {
+        overflow: hidden;
+        border: 1px solid var(--crm-border);
+        border-radius: 16px;
+        background: #fff;
+    }
+
+    .section-header {
+        min-height: 53px;
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        padding: .65rem .8rem;
+        border-bottom: 1px solid var(--crm-border);
+        background: linear-gradient(105deg, #fafaff, #f7f4ff);
+    }
+
+    .section-number {
+        width: 35px;
+        height: 35px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 10px;
+        color: #fff;
+        background:
+            linear-gradient(
+                135deg,
+                var(--crm-primary),
+                var(--crm-purple)
+            );
+        font-size: .62rem;
+        font-weight: 800;
+    }
+
+    .section-number.green {
+        background: linear-gradient(135deg, #18b97c, #0c9360);
+    }
+
+    .section-number.orange {
+        background: linear-gradient(135deg, #f4a12a, #e47b14);
+    }
+
+    .section-number.blue {
+        background: linear-gradient(135deg, #4094ed, #2674d3);
+    }
+
+    .section-header h3 {
+        margin: 0 0 .05rem;
+        font-size: .74rem;
+        font-weight: 800;
+    }
+
+    .section-header p {
+        margin: 0;
+        color: var(--crm-muted);
+        font-size: .54rem;
+    }
+
+    .section-tag {
+        margin-left: auto;
+        padding: .28rem .58rem;
+        border-radius: 20px;
+        color: var(--crm-primary);
+        background: #eef0ff;
+        font-size: .54rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .section-body {
+        padding: .8rem;
+    }
+
+    .customer-form-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: .65rem .75rem;
+        align-items: start;
+    }
+
+    .field-span-3 {
+        grid-column: span 3;
+    }
+
+    .field-span-4 {
+        grid-column: span 4;
+    }
+
+    .field-span-6 {
+        grid-column: span 6;
+    }
+
+    .field-span-12 {
+        grid-column: span 12;
+    }
+
+    .form-field {
+        min-width: 0;
+    }
+
+    .field-label {
+        display: block;
+        min-height: 15px;
+        margin-bottom: .28rem;
+        color: #44516a;
+        font-size: .59rem;
+        line-height: 1.25;
+        font-weight: 800;
+    }
+
+    .field-control {
+        width: 100%;
+        height: 39px;
+        padding: 0 .72rem;
+        border: 1.5px solid #dfe3ef;
+        border-radius: 10px;
+        outline: none;
+        color: var(--crm-text);
+        background: #fff;
+        font-size: .67rem;
+        transition: .2s ease;
+    }
+
+    .field-control:focus {
+        border-color: var(--crm-primary);
+        box-shadow: 0 0 0 3px rgba(92, 108, 255, .10);
+    }
+
+    .field-control[readonly] {
+        color: #66758e;
+        background: #f4f6fa;
+        cursor: not-allowed;
+    }
+
+    .field-help {
+        display: block;
+        min-height: 13px;
+        margin-top: .2rem;
+        color: var(--crm-muted);
+        font-size: .52rem;
+    }
+
+    .field-validation {
+        display: block;
+        min-height: 13px;
+        margin-top: .2rem;
+        color: var(--crm-red);
+        font-size: .52rem;
+        font-weight: 700;
+    }
+
+    .form-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        margin-top: .8rem;
+        padding: .75rem .9rem;
+        border: 1px solid var(--crm-border);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, .96);
+        box-shadow: 0 -8px 24px rgba(35, 43, 91, .07);
+        backdrop-filter: blur(10px);
+    }
+
+    .action-note {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        color: var(--crm-muted);
+        font-size: .56rem;
+    }
+
+    .action-note i {
+        color: var(--crm-primary);
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: .45rem;
+    }
+
+    .form-button {
+        height: 39px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .35rem;
+        padding: 0 .9rem;
+        border-radius: 10px;
+        font-size: .63rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .cancel-button {
+        border: 1.5px solid #d9ddea;
+        color: #64728a;
+        background: #fff;
+    }
+
+    .cancel-button:hover {
+        color: var(--crm-primary);
+        border-color: var(--crm-primary);
+        transform: translateY(-1px);
+    }
+
+    .submit-button {
+        border: 0;
+        color: #fff;
+        background:
+            linear-gradient(
+                135deg,
+                var(--crm-primary),
+                var(--crm-dark)
+            );
+        box-shadow: 0 8px 18px rgba(92, 108, 255, .23);
+    }
+
+    .submit-button:hover {
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 11px 22px rgba(92, 108, 255, .28);
+    }
+
+    @@media (max-width: 1050px) {
+        .field-span-3,
+        .field-span-4 {
+            grid-column: span 6;
+        }
+    }
+
+    @@media (max-width: 750px) {
+        .customer-create-page {
+            padding: .8rem;
+        }
+
+        .create-hero {
+            min-height: auto;
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        .create-hero h1 {
+            font-size: 1.35rem;
+        }
+
+        .back-button {
+            width: 100%;
+        }
+
+        .required-note,
+        .section-tag {
+            display: none;
+        }
+
+        .field-span-3,
+        .field-span-4,
+        .field-span-6,
+        .field-span-12 {
+            grid-column: span 12;
+        }
+
+        .form-actions {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .action-note {
+            display: none;
+        }
+
+        .action-buttons {
+            width: 100%;
+        }
+
+        .form-button {
+            flex: 1;
+        }
+    }
+
+    @@media (max-width: 450px) {
+        .action-buttons {
+            flex-direction: column-reverse;
+        }
+
+        .form-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="customer-create-page">
+    <div class="customer-create-container">
+
+        <section class="create-hero">
+            <div class="hero-content">
+                <div class="hero-label">
+                    CRM Customer Management
+                </div>
+
+                <div class="hero-title-row">
+                    <div class="hero-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+
+                    <div>
+                        <h1>Create New Customer</h1>
+                        <p>
+                            Add contact, organization, tax and account
+                            information for a new CRM customer.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-action">
+                <a asp-action="Index" class="back-button">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Customers
+                </a>
+            </div>
+        </section>
+
+        <section class="create-card">
+            <header class="create-card-header">
+                <div class="card-heading">
+                    <div class="card-heading-icon">
+                        <i class="fas fa-address-card"></i>
+                    </div>
+
+                    <div>
+                        <h2>Customer Information</h2>
+                        <p>
+                            Complete the sections below to create a customer.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="required-note">
+                    Fields marked
+                    <span class="required">*</span>
+                    are required
+                </div>
+            </header>
+
+            <div class="create-card-body">
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger crm-alert">
+                        <i class="fas fa-exclamation-circle"></i>
+                        @TempData["Error"]
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+                    </div>
+                }
+
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger crm-alert">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Please fix the following errors:
+
+                            <ul>
+                                @foreach (
+                                    var error in
+                                    ViewData.ModelState.Values
+                                        .SelectMany(x => x.Errors)
+                                )
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <div class="form-sections">
+
+                        <section class="form-section">
+                            <header class="section-header">
+                                <div class="section-number">01</div>
+
+                                <div>
+                                    <h3>Basic Information</h3>
+                                    <p>
+                                        Customer identity and account type
+                                    </p>
+                                </div>
+
+                                <span class="section-tag">
+                                    Account details
+                                </span>
+                            </header>
+
+                            <div class="section-body">
+                                <div class="customer-form-grid">
+                                    <div class="
+                                        form-field
+                                        field-span-6">
+
+                                        <label asp-for="CustomerCode"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="CustomerCode"
+                                               class="field-control"
+                                               readonly />
+
+                                        <small class="field-help">
+                                            Generated automatically
+                                        </small>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-6">
+
+                                        <label asp-for="CustomerName"
+                                               class="field-label">
+                                            Customer Name
+                                            <span class="required">*</span>
+                                        </label>
+
+                                        <input asp-for="CustomerName"
+                                               class="field-control"
+                                               placeholder="Enter customer name" />
+
+                                        <span asp-validation-for="CustomerName"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-6">
+
+                                        <label asp-for="CustomerGroup"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="CustomerGroup"
+                                                class="field-control">
+                                            <option value="">
+                                                Select customer group
+                                            </option>
+                                            <option value="Retail">
+                                                Retail
+                                            </option>
+                                            <option value="Wholesale">
+                                                Wholesale
+                                            </option>
+                                            <option value="Corporate">
+                                                Corporate
+                                            </option>
+                                            <option value="Government">
+                                                Government
+                                            </option>
+                                            <option value="Distributor">
+                                                Distributor
+                                            </option>
+                                            <option value="Dealer">
+                                                Dealer
+                                            </option>
+                                        </select>
+
+                                        <span class="field-help"></span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-6">
+
+                                        <label asp-for="CustomerType"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="CustomerType"
+                                                class="field-control">
+                                            <option value="">
+                                                Select customer type
+                                            </option>
+                                            <option value="Individual">
+                                                Individual
+                                            </option>
+                                            <option value="Company">
+                                                Company
+                                            </option>
+                                            <option value="Partnership">
+                                                Partnership
+                                            </option>
+                                            <option value="Trust">
+                                                Trust
+                                            </option>
+                                            <option value="Sole Proprietorship">
+                                                Sole Proprietorship
+                                            </option>
+                                            <option value="LLP">
+                                                LLP
+                                            </option>
+                                        </select>
+
+                                        <span class="field-help"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="form-section">
+                            <header class="section-header">
+                                <div class="section-number green">02</div>
+
+                                <div>
+                                    <h3>Contact Information</h3>
+                                    <p>
+                                        Primary communication details
+                                    </p>
+                                </div>
+
+                                <span class="section-tag">
+                                    Contact details
+                                </span>
+                            </header>
+
+                            <div class="section-body">
+                                <div class="customer-form-grid">
+                                    <div class="
+                                        form-field
+                                        field-span-6">
+
+                                        <label asp-for="ContactPerson"
+                                               class="field-label">
+                                            Contact Person
+                                            <span class="required">*</span>
+                                        </label>
+
+                                        <input asp-for="ContactPerson"
+                                               class="field-control"
+                                               placeholder="Enter contact person" />
+
+                                        <span asp-validation-for="ContactPerson"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-6">
+
+                                        <label asp-for="MobileNumber"
+                                               class="field-label">
+                                            Mobile Number
+                                            <span class="required">*</span>
+                                        </label>
+
+                                        <input asp-for="MobileNumber"
+                                               class="field-control"
+                                               placeholder="Enter mobile number" />
+
+                                        <span asp-validation-for="MobileNumber"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-6">
+
+                                        <label asp-for="PrimaryEmail"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="PrimaryEmail"
+                                               class="field-control"
+                                               type="email"
+                                               placeholder="primary@example.com" />
+
+                                        <span asp-validation-for="PrimaryEmail"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-6">
+
+                                        <label asp-for="AdditionalEmail"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="AdditionalEmail"
+                                               class="field-control"
+                                               type="email"
+                                               placeholder="additional@example.com" />
+
+                                        <span asp-validation-for="AdditionalEmail"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-12">
+
+                                        <label asp-for="Domain"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="Domain"
+                                               class="field-control"
+                                               placeholder="company.com" />
+
+                                        <small class="field-help">
+                                            Website or domain name
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="form-section">
+                            <header class="section-header">
+                                <div class="section-number orange">03</div>
+
+                                <div>
+                                    <h3>Organization Information</h3>
+                                    <p>
+                                        Company and address information
+                                    </p>
+                                </div>
+
+                                <span class="section-tag">
+                                    Business details
+                                </span>
+                            </header>
+
+                            <div class="section-body">
+                                <div class="customer-form-grid">
+                                    <div class="
+                                        form-field
+                                        field-span-6">
+
+                                        <label asp-for="OrganizationName"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="OrganizationName"
+                                               class="field-control"
+                                               placeholder="Enter organization" />
+
+                                        <span class="field-help"></span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-6">
+
+                                        <label asp-for="Address"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="Address"
+                                               class="field-control"
+                                               placeholder="Enter street address" />
+
+                                        <span class="field-help"></span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-3">
+
+                                        <label asp-for="City"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="City"
+                                               class="field-control"
+                                               placeholder="City" />
+
+                                        <span class="field-help"></span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-3">
+
+                                        <label asp-for="State"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="State"
+                                               class="field-control"
+                                               placeholder="State" />
+
+                                        <span class="field-help"></span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-3">
+
+                                        <label asp-for="Country"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="Country"
+                                               class="field-control"
+                                               placeholder="Country" />
+
+                                        <span class="field-help"></span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-3">
+
+                                        <label asp-for="PinCode"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="PinCode"
+                                               class="field-control"
+                                               placeholder="PIN code" />
+
+                                        <span class="field-help"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="form-section">
+                            <header class="section-header">
+                                <div class="section-number blue">04</div>
+
+                                <div>
+                                    <h3>Tax & Commission Information</h3>
+                                    <p>
+                                        Tax registration and agent details
+                                    </p>
+                                </div>
+
+                                <span class="section-tag">
+                                    Financial details
+                                </span>
+                            </header>
+
+                            <div class="section-body">
+                                <div class="customer-form-grid">
+                                    <div class="
+                                        form-field
+                                        field-span-4">
+
+                                        <label asp-for="PanNumber"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="PanNumber"
+                                               class="field-control"
+                                               placeholder="ABCDE1234F" />
+
+                                        <span class="field-help"></span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-4">
+
+                                        <label asp-for="GstNumber"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="GstNumber"
+                                               class="field-control"
+                                               placeholder="22ABCDE1234F1Z5" />
+
+                                        <span class="field-help"></span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-4">
+
+                                        <label asp-for="GstCategory"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="GstCategory"
+                                                class="field-control">
+                                            <option value="">
+                                                Select GST category
+                                            </option>
+                                            <option value="Registered">
+                                                Registered
+                                            </option>
+                                            <option value="Composition">
+                                                Composition
+                                            </option>
+                                            <option value="Unregistered">
+                                                Unregistered
+                                            </option>
+                                            <option value="SEZ">
+                                                SEZ
+                                            </option>
+                                            <option value="Export">
+                                                Export
+                                            </option>
+                                        </select>
+
+                                        <span class="field-help"></span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-6">
+
+                                        <label asp-for="CommissionRate"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="CommissionRate"
+                                               class="field-control"
+                                               type="number"
+                                               step="0.01"
+                                               placeholder="0.00" />
+
+                                        <span asp-validation-for="CommissionRate"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="
+                                        form-field
+                                        field-span-6">
+
+                                        <label asp-for="AgentId"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="AgentId"
+                                                class="field-control">
+                                            <option value="">
+                                                Select agent
+                                            </option>
+
+                                            @if (ViewBag.Users != null)
+                                            {
+                                                foreach (
+                                                    var user in ViewBag.Users
+                                                )
+                                                {
+                                                    <option value="@user.Id">
+                                                        @user.Name
+                                                    </option>
+                                                }
+                                            }
+                                        </select>
+
+                                        <span class="field-help"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <input type="hidden" asp-for="LeadId" />
+
+                    <div class="form-actions">
+                        <div class="action-note">
+                            <i class="fas fa-shield-alt"></i>
+                            Review the information before saving.
+                        </div>
+
+                        <div class="action-buttons">
+                            <a asp-action="Index"
+                               class="form-button cancel-button">
+                                <i class="fas fa-times"></i>
+                                Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="form-button submit-button">
+                                <i class="fas fa-save"></i>
+                                Create Customer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        setTimeout(function () {
+            $('.crm-alert').fadeOut('slow');
+        }, 5000);
+    </script>
+}

@@ -1,0 +1,1247 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+
+    var totalLeads = ViewBag.TotalLeads ?? 26;
+    var totalOpportunities = ViewBag.TotalOpportunities ?? 8;
+    var activeCampaigns = ViewBag.ActiveCampaigns ?? 0;
+    var totalCalls = ViewBag.TotalCalls ?? 0;
+
+    var userName =
+        ViewBag.UserName ??
+        User?.Identity?.Name?.Split('@')[0] ??
+        "CRM User";
+}
+
+<div class="crm-dashboard">
+    <div class="dashboard-container">
+
+        <section class="welcome-banner">
+            <div class="welcome-content">
+                <div class="welcome-label">
+                    <span class="online-dot"></span>
+                    CRM Workspace
+                </div>
+
+                <h1>Welcome back, @userName!</h1>
+
+                <p>
+                    Manage your customer relationships, sales pipeline,
+                    campaigns and follow-ups from one professional workspace.
+                </p>
+            </div>
+
+            <div class="welcome-date">
+                <strong>@DateTime.Now.ToString("dddd")</strong>
+                <span>@DateTime.Now.ToString("dd MMMM yyyy")</span>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <a href="@Url.Action("Index", "Leads")"
+               class="stat-card leads-stat">
+                <div>
+                    <div class="stat-number">@totalLeads</div>
+                    <div class="stat-label">Total Leads</div>
+                    <span class="stat-tag">↑ Growing this month</span>
+                </div>
+
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+            </a>
+
+            <a href="@Url.Action("Index", "Opportunities")"
+               class="stat-card opportunities-stat">
+                <div>
+                    <div class="stat-number">@totalOpportunities</div>
+                    <div class="stat-label">Opportunities</div>
+                    <span class="stat-tag">↑ Active pipeline</span>
+                </div>
+
+                <div class="stat-icon">
+                    <i class="fas fa-arrow-trend-up"></i>
+                </div>
+            </a>
+
+            <a href="@Url.Action("Index", "Campaigns")"
+               class="stat-card campaigns-stat">
+                <div>
+                    <div class="stat-number">@activeCampaigns</div>
+                    <div class="stat-label">Active Campaigns</div>
+                    <span class="stat-tag">↑ Marketing overview</span>
+                </div>
+
+                <div class="stat-icon">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+            </a>
+
+            <a href="@Url.Action("Index", "Calls")"
+               class="stat-card calls-stat">
+                <div>
+                    <div class="stat-number">@totalCalls</div>
+                    <div class="stat-label">Total Calls</div>
+                    <span class="stat-tag">↑ Communication</span>
+                </div>
+
+                <div class="stat-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+            </a>
+        </section>
+
+        <section class="dashboard-grid">
+            <div class="left-column">
+
+                <article class="dashboard-panel pipeline-panel">
+                    <header class="panel-header pipeline-header">
+                        <div class="panel-heading">
+                            <div class="panel-icon">
+                                <i class="fas fa-arrow-trend-up"></i>
+                            </div>
+
+                            <div>
+                                <h2>Sales Pipeline</h2>
+                                <p>Opportunity performance overview</p>
+                            </div>
+                        </div>
+
+                        <a href="@Url.Action("Index", "Opportunities")"
+                           class="view-all">
+                            View opportunities
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </header>
+
+                    <div class="pipeline-body">
+                        <div class="pipeline-summary">
+                            <div>
+                                <span>Current Opportunities</span>
+                                <strong>@totalOpportunities</strong>
+                            </div>
+
+                            <span class="performance-badge">
+                                ↑ CRM Performance
+                            </span>
+                        </div>
+
+                        <div class="chart-area">
+                            <div class="chart">
+                                <div class="chart-column">
+                                    <div class="chart-bar bar-purple"
+                                         data-value="4"
+                                         style="--height:38%"></div>
+                                </div>
+
+                                <div class="chart-column">
+                                    <div class="chart-bar bar-blue"
+                                         data-value="6"
+                                         style="--height:55%"></div>
+                                </div>
+
+                                <div class="chart-column">
+                                    <div class="chart-bar bar-green"
+                                         data-value="5"
+                                         style="--height:47%"></div>
+                                </div>
+
+                                <div class="chart-column">
+                                    <div class="chart-bar bar-violet"
+                                         data-value="8"
+                                         style="--height:76%"></div>
+                                </div>
+
+                                <div class="chart-column">
+                                    <div class="chart-bar bar-orange"
+                                         data-value="7"
+                                         style="--height:65%"></div>
+                                </div>
+
+                                <div class="chart-column">
+                                    <div class="chart-bar bar-pink"
+                                         data-value="10"
+                                         style="--height:91%"></div>
+                                </div>
+
+                                <div class="chart-column">
+                                    <div class="chart-bar bar-purple"
+                                         data-value="@totalOpportunities"
+                                         style="--height:73%"></div>
+                                </div>
+                            </div>
+
+                            <div class="chart-labels">
+                                <span>May</span>
+                                <span>Jun</span>
+                                <span>Jul</span>
+                                <span>Aug</span>
+                                <span>Sep</span>
+                                <span>Oct</span>
+                                <span>Nov</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="dashboard-panel">
+                    <header class="panel-header">
+                        <div class="panel-heading">
+                            <div class="panel-icon">
+                                <i class="fas fa-clock-rotate-left"></i>
+                            </div>
+
+                            <div>
+                                <h2>Recent Activity</h2>
+                                <p>Latest updates across your CRM</p>
+                            </div>
+                        </div>
+
+                        <a href="@Url.Action("Index", "Leads")"
+                           class="view-all">
+                            View all
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </header>
+
+                    <ul class="activity-list">
+                        <li class="activity-item activity-lead">
+                            <div class="activity-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+
+                            <div class="activity-content">
+                                <strong>New lead added — John Doe</strong>
+                                <span>Lead Management · System</span>
+                            </div>
+
+                            <span class="activity-time">Recently</span>
+                        </li>
+
+                        <li class="activity-item activity-lead">
+                            <div class="activity-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+
+                            <div class="activity-content">
+                                <strong>New lead added — Jane Smith</strong>
+                                <span>Lead Management · System</span>
+                            </div>
+
+                            <span class="activity-time">Recently</span>
+                        </li>
+
+                        <li class="activity-item activity-campaign">
+                            <div class="activity-icon">
+                                <i class="fas fa-bullhorn"></i>
+                            </div>
+
+                            <div class="activity-content">
+                                <strong>New campaign created</strong>
+                                <span>Marketing Campaign · CRM Team</span>
+                            </div>
+
+                            <span class="activity-time">Recently</span>
+                        </li>
+
+                        <li class="activity-item activity-call">
+                            <div class="activity-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+
+                            <div class="activity-content">
+                                <strong>Customer follow-up completed</strong>
+                                <span>Communication · Sales Team</span>
+                            </div>
+
+                            <span class="activity-time">Recently</span>
+                        </li>
+                    </ul>
+                </article>
+            </div>
+
+            <aside class="right-column">
+
+                <article class="dashboard-panel">
+                    <header class="panel-header">
+                        <div class="panel-heading">
+                            <div class="panel-icon">
+                                <i class="fas fa-list-check"></i>
+                            </div>
+
+                            <div>
+                                <h2>Upcoming Tasks</h2>
+                                <p>Your important CRM follow-ups</p>
+                            </div>
+                        </div>
+                    </header>
+
+                    <ul class="task-list">
+                        <li class="task-item task-high">
+                            <span class="task-check"></span>
+
+                            <div class="task-content">
+                                <strong>Follow up with new leads</strong>
+                                <span>Today · Lead Management</span>
+                            </div>
+
+                            <span class="task-priority">High</span>
+                        </li>
+
+                        <li class="task-item task-normal">
+                            <span class="task-check"></span>
+
+                            <div class="task-content">
+                                <strong>Review sales opportunities</strong>
+                                <span>Tomorrow · Sales Pipeline</span>
+                            </div>
+
+                            <span class="task-priority">Normal</span>
+                        </li>
+
+                        <li class="task-item task-complete">
+                            <span class="task-check completed">
+                                <i class="fas fa-check"></i>
+                            </span>
+
+                            <div class="task-content">
+                                <strong>Update customer records</strong>
+                                <span>Completed · Customer Management</span>
+                            </div>
+
+                            <span class="task-priority">Done</span>
+                        </li>
+                    </ul>
+                </article>
+
+                <article class="dashboard-panel">
+                    <header class="panel-header">
+                        <div class="panel-heading">
+                            <div class="panel-icon">
+                                <i class="fas fa-chart-simple"></i>
+                            </div>
+
+                            <div>
+                                <h2>CRM Performance</h2>
+                                <p>Current business indicators</p>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="performance-body">
+                        <div class="performance-item">
+                            <div class="performance-label">
+                                <span>Lead conversion</span>
+                                <strong>31%</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div class="progress-value"
+                                     style="--progress:31%;--progress-color:#12a66a">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="performance-item">
+                            <div class="performance-label">
+                                <span>Pipeline progress</span>
+                                <strong>68%</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div class="progress-value"
+                                     style="--progress:68%;--progress-color:#5c6cff">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="performance-item">
+                            <div class="performance-label">
+                                <span>Customer satisfaction</span>
+                                <strong>82%</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div class="progress-value"
+                                     style="--progress:82%;--progress-color:#814de8">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="performance-item">
+                            <div class="performance-label">
+                                <span>Campaign engagement</span>
+                                <strong>46%</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div class="progress-value"
+                                     style="--progress:46%;--progress-color:#ef8b22">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="dashboard-panel">
+                    <header class="panel-header">
+                        <div class="panel-heading">
+                            <div class="panel-icon">
+                                <i class="fas fa-plus"></i>
+                            </div>
+
+                            <div>
+                                <h2>Quick Actions</h2>
+                                <p>Create and manage CRM records</p>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="quick-actions">
+                        <a href="@Url.Action("Create", "Leads")"
+                           class="quick-action action-lead">
+                            <span class="quick-action-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </span>
+                            <span>Add Lead</span>
+                        </a>
+
+                        <a href="@Url.Action("Create", "Customers")"
+                           class="quick-action action-customer">
+                            <span class="quick-action-icon">
+                                <i class="fas fa-user"></i>
+                            </span>
+                            <span>Add Customer</span>
+                        </a>
+
+                        <a href="@Url.Action("Create", "Opportunities")"
+                           class="quick-action action-opportunity">
+                            <span class="quick-action-icon">
+                                <i class="fas fa-rocket"></i>
+                            </span>
+                            <span>Opportunity</span>
+                        </a>
+
+                        <a href="@Url.Action("Create", "Campaigns")"
+                           class="quick-action action-campaign">
+                            <span class="quick-action-icon">
+                                <i class="fas fa-bullhorn"></i>
+                            </span>
+                            <span>Campaign</span>
+                        </a>
+                    </div>
+                </article>
+            </aside>
+        </section>
+    </div>
+</div>
+
+<style>
+    :root {
+        --dashboard-primary: #5c6cff;
+        --dashboard-primary-dark: #4554e7;
+        --dashboard-purple: #814de8;
+        --dashboard-blue: #3288e8;
+        --dashboard-green: #12a66a;
+        --dashboard-orange: #ef8b22;
+        --dashboard-red: #e64e69;
+        --dashboard-text: #17213a;
+        --dashboard-muted: #7e8ba6;
+        --dashboard-border: #e7e9f3;
+        --dashboard-background: #f4f5fb;
+    }
+
+    .crm-dashboard {
+        width: 100%;
+        min-width: 0;
+        min-height: 100vh;
+        padding: 24px;
+        color: var(--dashboard-text);
+        background:
+            radial-gradient(
+                circle at 95% 0,
+                rgba(153,102,255,.14),
+                transparent 340px
+            ),
+            var(--dashboard-background);
+        box-sizing: border-box;
+        font-family: Inter, "Segoe UI", sans-serif;
+    }
+
+    .crm-dashboard *,
+    .crm-dashboard *::before,
+    .crm-dashboard *::after {
+        box-sizing: border-box;
+    }
+
+    .dashboard-container {
+        width: 100%;
+        max-width: 1500px;
+        min-width: 0;
+        margin: 0 auto;
+    }
+
+    /* Reduced height and removed circle designs */
+    .welcome-banner {
+        position: relative;
+        display: flex;
+        width: 100%;
+        min-height: 124px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 22px;
+        margin-bottom: 18px;
+        padding: 16px 24px;
+        overflow: hidden;
+        color: #fff;
+        background: linear-gradient(
+            125deg,
+            #4856df,
+            #6675ff 52%,
+            #8653e9
+        );
+        border-radius: 19px;
+        box-shadow: 0 14px 34px rgba(76,87,215,.20);
+    }
+
+    .welcome-banner::before,
+    .welcome-banner::after {
+        display: none;
+        content: none;
+    }
+
+    .welcome-content {
+        min-width: 0;
+    }
+
+    .welcome-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        color: rgba(255,255,255,.76);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .online-dot {
+        width: 7px;
+        height: 7px;
+        background: #8ff0c1;
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px rgba(143,240,193,.15);
+    }
+
+    .welcome-banner h1 {
+        margin: 0 0 4px;
+        color: #fff;
+        font-size: clamp(25px,2.7vw,32px);
+        line-height: 1.1;
+        font-weight: 800;
+        letter-spacing: -.04em;
+    }
+
+    .welcome-banner p {
+        max-width: 760px;
+        margin: 0;
+        color: rgba(255,255,255,.80);
+        font-size: 11px;
+        line-height: 1.45;
+    }
+
+    .welcome-date {
+        flex: 0 0 auto;
+        min-width: 165px;
+        padding: 11px 14px;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.18);
+        border-radius: 13px;
+        text-align: right;
+        backdrop-filter: blur(12px);
+    }
+
+    .welcome-date strong {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 12px;
+    }
+
+    .welcome-date span {
+        color: rgba(255,255,255,.72);
+        font-size: 9px;
+    }
+
+    .stats-grid {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .stats-grid .stat-card {
+        position: relative;
+        display: block;
+        width: 100%;
+        min-width: 0;
+        min-height: 112px;
+        padding: 18px;
+        overflow: hidden;
+        color: var(--dashboard-text);
+        background: #fff;
+        border: 1px solid var(--dashboard-border);
+        border-radius: 16px;
+        box-shadow: 0 8px 23px rgba(35,43,91,.055);
+        text-decoration: none;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .stats-grid .stat-card:hover {
+        color: var(--dashboard-text);
+        transform: translateY(-2px);
+        box-shadow: 0 13px 27px rgba(42,50,111,.10);
+    }
+
+    /* Statistic circle decorations removed */
+    .stats-grid .stat-card::after {
+        display: none;
+        content: none;
+    }
+
+    .stats-grid .stat-number {
+        margin-bottom: 4px;
+        color: var(--dashboard-text);
+        font-size: 23px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .stats-grid .stat-card > div:first-child {
+        min-width: 0;
+    }
+
+    .stats-grid .stat-label {
+        overflow-wrap: anywhere;
+        color: var(--dashboard-muted);
+        font-size: 10px;
+        font-weight: 650;
+    }
+
+    /* Reserve a separate column so icons cannot overlap card text. */
+    .stats-grid .stat-icon {
+        position: absolute;
+        top: 50%;
+        right: 17px;
+        display: grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        color: var(--icon-color);
+        background: var(--soft-color);
+        border-radius: 12px;
+        font-size: 15px;
+        transform: none;
+    }
+
+    .stats-grid .stat-tag {
+        display: inline-block;
+        max-width: 100%;
+        margin-top: 10px;
+        padding: 4px 7px;
+        overflow: hidden;
+        color: #088d59;
+        background: #e5f8ee;
+        border-radius: 20px;
+        font-size: 8px;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .leads-stat {
+        --icon-color: #5c6cff;
+        --soft-color: #eef0ff;
+    }
+
+    .opportunities-stat {
+        --icon-color: #0ca66b;
+        --soft-color: #e1f8ed;
+    }
+
+    .campaigns-stat {
+        --icon-color: #e98819;
+        --soft-color: #fff3dc;
+    }
+
+    .calls-stat {
+        --icon-color: #8b46e8;
+        --soft-color: #f1e7ff;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        width: 100%;
+        min-width: 0;
+        grid-template-columns: minmax(0,1.55fr) minmax(290px,.70fr);
+        gap: 18px;
+        align-items: start;
+    }
+
+    .left-column,
+    .right-column {
+        display: grid;
+        min-width: 0;
+        align-content: start;
+        gap: 18px;
+    }
+
+    .dashboard-panel {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--dashboard-border);
+        border-radius: 18px;
+        box-shadow: 0 9px 27px rgba(35,43,91,.055);
+    }
+
+    .panel-header {
+        display: flex;
+        min-height: 69px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 17px;
+        border-bottom: 1px solid var(--dashboard-border);
+    }
+
+    .panel-heading {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .panel-icon {
+        display: grid;
+        flex: 0 0 37px;
+        width: 37px;
+        height: 37px;
+        place-items: center;
+        color: var(--dashboard-primary);
+        background: #eef0ff;
+        border-radius: 11px;
+        font-size: 13px;
+    }
+
+    .panel-header h2 {
+        margin: 0;
+        color: var(--dashboard-text);
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .panel-header p {
+        margin: 2px 0 0;
+        color: var(--dashboard-muted);
+        font-size: 9px;
+    }
+
+    .view-all {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 5px;
+        color: var(--dashboard-primary);
+        font-size: 9px;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .pipeline-header {
+        color: #fff;
+        background: linear-gradient(
+            120deg,
+            #4c59df,
+            #6d76f5,
+            #8252e6
+        );
+        border-bottom: 0;
+    }
+
+    .pipeline-header h2 {
+        color: #fff;
+    }
+
+    .pipeline-header p,
+    .pipeline-header .view-all {
+        color: rgba(255,255,255,.78);
+    }
+
+    .pipeline-header .panel-icon {
+        color: #fff;
+        background: rgba(255,255,255,.16);
+    }
+
+    .pipeline-body {
+        padding: 17px;
+    }
+
+    .pipeline-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 16px;
+        padding: 12px 14px;
+        background: linear-gradient(100deg,#f7f8ff,#f5f0ff);
+        border: 1px solid #ebecf8;
+        border-radius: 13px;
+    }
+
+    .pipeline-summary span {
+        display: block;
+        color: var(--dashboard-muted);
+        font-size: 9px;
+    }
+
+    .pipeline-summary strong {
+        display: block;
+        margin-top: 2px;
+        color: var(--dashboard-text);
+        font-size: 22px;
+    }
+
+    .performance-badge {
+        padding: 6px 9px;
+        color: #078a57 !important;
+        background: #def8eb;
+        border-radius: 20px;
+        font-size: 8px !important;
+        font-weight: 800;
+    }
+
+    .chart-area {
+        padding: 13px 12px 0;
+        background:
+            repeating-linear-gradient(
+                to bottom,
+                transparent,
+                transparent 43px,
+                rgba(105,115,180,.09) 44px
+            ),
+            linear-gradient(180deg,#fcfcff,#f5f6ff);
+        border: 1px solid #eceefa;
+        border-radius: 15px;
+    }
+
+    .chart {
+        display: flex;
+        height: 190px;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 9px;
+    }
+
+    .chart-column {
+        display: flex;
+        height: 100%;
+        flex: 1;
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .chart-bar {
+        position: relative;
+        width: min(42px,75%);
+        height: var(--height);
+        min-height: 18px;
+        background: var(--bar-gradient);
+        border-radius: 10px 10px 4px 4px;
+        box-shadow: 0 8px 17px var(--bar-shadow);
+    }
+
+    .chart-bar::before {
+        position: absolute;
+        top: -21px;
+        left: 50%;
+        color: var(--dashboard-text);
+        content: attr(data-value);
+        font-size: 9px;
+        font-weight: 800;
+        transform: translateX(-50%);
+    }
+
+    .bar-purple {
+        --bar-gradient: linear-gradient(to top,#4d5be9,#7f89ff);
+        --bar-shadow: rgba(79,91,230,.22);
+    }
+
+    .bar-blue {
+        --bar-gradient: linear-gradient(to top,#237bd8,#67b0fa);
+        --bar-shadow: rgba(35,123,216,.22);
+    }
+
+    .bar-green {
+        --bar-gradient: linear-gradient(to top,#0b9d65,#5fd3a3);
+        --bar-shadow: rgba(11,157,101,.20);
+    }
+
+    .bar-orange {
+        --bar-gradient: linear-gradient(to top,#e67f12,#ffc064);
+        --bar-shadow: rgba(230,127,18,.20);
+    }
+
+    .bar-pink {
+        --bar-gradient: linear-gradient(to top,#d94981,#f990b8);
+        --bar-shadow: rgba(217,73,129,.20);
+    }
+
+    .bar-violet {
+        --bar-gradient: linear-gradient(to top,#7543d3,#aa82f5);
+        --bar-shadow: rgba(117,67,211,.20);
+    }
+
+    .chart-labels {
+        display: grid;
+        grid-template-columns: repeat(7,1fr);
+        gap: 9px;
+        padding: 10px 0;
+        color: var(--dashboard-muted);
+        font-size: 8px;
+        text-align: center;
+    }
+
+    .activity-list {
+        display: grid;
+        gap: 9px;
+        margin: 0;
+        padding: 15px 17px 17px;
+        list-style: none;
+    }
+
+    .activity-item {
+        position: relative;
+        display: grid;
+        grid-template-columns: 38px minmax(0,1fr) auto;
+        align-items: center;
+        gap: 11px;
+        padding: 11px 13px;
+        overflow: hidden;
+        background: var(--activity-background);
+        border: 1px solid var(--activity-border);
+        border-radius: 13px;
+    }
+
+    .activity-item::before {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 4px;
+        background: var(--activity-color);
+        content: "";
+    }
+
+    .activity-icon {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        color: #fff;
+        background: var(--activity-color);
+        border-radius: 10px;
+        font-size: 12px;
+    }
+
+    .activity-content {
+        min-width: 0;
+    }
+
+    .activity-content strong {
+        display: block;
+        overflow: hidden;
+        margin-bottom: 3px;
+        color: var(--dashboard-text);
+        font-size: 10px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .activity-content span {
+        color: var(--dashboard-muted);
+        font-size: 8px;
+    }
+
+    .activity-time {
+        color: var(--activity-color);
+        font-size: 8px;
+        font-weight: 750;
+    }
+
+    .activity-lead {
+        --activity-color: #5c6cff;
+        --activity-background: #f8f8ff;
+        --activity-border: #e4e7ff;
+    }
+
+    .activity-campaign {
+        --activity-color: #ee8b20;
+        --activity-background: #fffbf4;
+        --activity-border: #ffebc9;
+    }
+
+    .activity-call {
+        --activity-color: #13a56b;
+        --activity-background: #f4fcf8;
+        --activity-border: #d9f3e7;
+    }
+
+    .task-list {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 14px;
+        list-style: none;
+    }
+
+    .task-item {
+        display: grid;
+        grid-template-columns: 18px minmax(0,1fr) auto;
+        align-items: start;
+        gap: 8px;
+        padding: 11px;
+        background: var(--task-background);
+        border: 1px solid var(--task-border);
+        border-radius: 12px;
+    }
+
+    .task-check {
+        display: grid;
+        width: 17px;
+        height: 17px;
+        place-items: center;
+        color: #fff;
+        border: 2px solid var(--task-color);
+        border-radius: 5px;
+        font-size: 8px;
+    }
+
+    .task-check.completed {
+        background: var(--task-color);
+    }
+
+    .task-content strong {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--dashboard-text);
+        font-size: 9px;
+    }
+
+    .task-content span {
+        color: var(--dashboard-muted);
+        font-size: 8px;
+    }
+
+    .task-priority {
+        padding: 4px 6px;
+        color: var(--task-color);
+        background: #fff;
+        border-radius: 10px;
+        font-size: 7px;
+        font-weight: 800;
+    }
+
+    .task-high {
+        --task-color: #e44e68;
+        --task-border: #ffdce3;
+        --task-background: #fff6f8;
+    }
+
+    .task-normal {
+        --task-color: #5c6cff;
+        --task-border: #e1e4ff;
+        --task-background: #f7f8ff;
+    }
+
+    .task-complete {
+        --task-color: #13a56b;
+        --task-border: #d8f1e6;
+        --task-background: #f3fcf8;
+    }
+
+    .performance-body {
+        padding: 17px;
+    }
+
+    .performance-item {
+        margin-bottom: 15px;
+    }
+
+    .performance-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .performance-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        color: var(--dashboard-muted);
+        font-size: 9px;
+    }
+
+    .performance-label strong {
+        color: var(--dashboard-text);
+        font-size: 10px;
+    }
+
+    .progress-track {
+        height: 6px;
+        overflow: hidden;
+        background: #edf0f6;
+        border-radius: 20px;
+    }
+
+    .progress-value {
+        width: var(--progress);
+        height: 100%;
+        background: var(--progress-color);
+        border-radius: inherit;
+    }
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 9px;
+        padding: 14px;
+    }
+
+    .quick-action {
+        display: block;
+        min-width: 0;
+        min-height: 76px;
+        padding: 11px;
+        color: var(--dashboard-text);
+        background: var(--action-background);
+        border: 1px solid var(--action-border);
+        border-radius: 13px;
+        text-decoration: none;
+    }
+
+    .quick-action-icon {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        margin-bottom: 7px;
+        place-items: center;
+        color: #fff;
+        background: var(--action-gradient);
+        border-radius: 10px;
+        font-size: 11px;
+    }
+
+    .quick-action > span:last-child {
+        display: block;
+        overflow: hidden;
+        font-size: 8px;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .action-lead {
+        --action-border: #dfe3ff;
+        --action-background: #f8f8ff;
+        --action-gradient: linear-gradient(135deg,#7884ff,#4e5de7);
+    }
+
+    .action-customer {
+        --action-border: #d7f0e4;
+        --action-background: #f5fcf8;
+        --action-gradient: linear-gradient(135deg,#4bce98,#0b9c63);
+    }
+
+    .action-opportunity {
+        --action-border: #eadffc;
+        --action-background: #fbf8ff;
+        --action-gradient: linear-gradient(135deg,#a675ed,#7441cf);
+    }
+
+    .action-campaign {
+        --action-border: #fae6c7;
+        --action-background: #fffbf4;
+        --action-gradient: linear-gradient(135deg,#ffb550,#df7a0e);
+    }
+
+    @@media (max-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+        .dashboard-grid {
+            grid-template-columns: minmax(0,1.25fr) minmax(270px,.75fr);
+        }
+    }
+
+    @@media (max-width: 900px) {
+        .crm-dashboard {
+            padding: 16px;
+        }
+
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .welcome-banner {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .welcome-date {
+            width: 100%;
+            text-align: left;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .crm-dashboard {
+            padding: 12px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .welcome-banner {
+            padding: 15px 18px;
+        }
+
+        .activity-item {
+            grid-template-columns: 36px minmax(0,1fr);
+        }
+
+        .activity-time {
+            display: none;
+        }
+
+        .quick-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+    .stats-grid .stat-card {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid var(--soft-color);
+        border-right: 2px solid var(--icon-color);
+        border-bottom: 2px solid var(--icon-color);
+        box-shadow: 0 4px 14px color-mix(in srgb, var(--icon-color) 18%, transparent);
+    }
+
+        .stats-grid .stat-card:hover {
+            box-shadow: 0 8px 20px color-mix(in srgb, var(--icon-color) 24%, transparent);
+        }
+
+        .stats-grid .stat-card::after {
+            content: none;
+            display: none;
+        }
+</style>

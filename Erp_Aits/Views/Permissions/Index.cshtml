@@ -1,0 +1,578 @@
+﻿@model Erp_Aits.Models.UserPageAccessViewModel
+@{
+    ViewData["Title"] = "Page Access Management";
+    ViewData["Module"] = "Administration";
+    ViewData["Icon"] = "lock";
+}
+
+<div class="permission-page">
+<div class="permission-hero"><span class="hero-icon"><i class="fas fa-shield-alt"></i></span><div><small>ADMINISTRATION</small><h1>Page Access Management</h1><p>Control exactly which ConversIQ pages and modules each team member can access.</p></div><a asp-controller="Users" asp-action="Index"><i class="fas fa-arrow-left"></i> Users</a></div>
+<div class="content-card access-shell">
+    <div class="card-header-custom">
+        <h5>
+            <i class="fas fa-lock text-primary"></i>
+            Page Access Management
+            <span class="badge bg-primary ms-2">@Model.AllPages.Count Pages</span>
+        </h5>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- AntiForgery Token -->
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+    }
+
+    <div class="row">
+        <div class="col-12 user-selector-panel">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <i class="fas fa-users"></i> Select User
+                </div>
+                <div class="card-body">
+                    <select id="userSelect" class="form-select" onchange="loadUserPages()">
+                        <option value="">-- Select User --</option>
+                        @foreach (var user in Model.Users)
+                        {
+                            <option value="@user.Id" selected="@(user.Id == Model.SelectedUserId)">
+                                @user.Name (@user.Role)
+                            </option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 permission-panel">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span><i class="fas fa-file-alt"></i> Page Access</span>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-light" onclick="selectAllPages()">
+                            <i class="fas fa-check-double"></i> Select All
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-light" onclick="deselectAllPages()">
+                            <i class="fas fa-times"></i> Clear All
+                        </button>
+                        <span id="selectedCount" class="badge bg-light text-dark">0 pages selected</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Quick Action Buttons -->
+                    <div class="mb-3 d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="selectAllPages()">
+                            <i class="fas fa-check-double"></i> All
+                        </button>
+                        <button type="button" class="btn btn-sm btn-warning" onclick="selectLeadPermissions()">
+                            <i class="fas fa-users"></i> Leads
+                        </button>
+                        <button type="button" class="btn btn-sm btn-success" onclick="selectCustomerPermissions()">
+                            <i class="fas fa-user-plus"></i> Customers
+                        </button>
+                        <button type="button" class="btn btn-sm btn-info" onclick="selectOpportunityPermissions()">
+                            <i class="fas fa-rocket"></i> Opportunities
+                        </button>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="selectLeadTasksPermissions()">
+                            <i class="fas fa-tasks"></i> Lead Tasks
+                        </button>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="selectLeadEventsPermissions()">
+                            <i class="fas fa-calendar-alt"></i> Lead Events
+                        </button>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="selectOpportunityTasksPermissions()">
+                            <i class="fas fa-tasks"></i> Opp Tasks
+                        </button>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="selectOpportunityEventsPermissions()">
+                            <i class="fas fa-calendar-alt"></i> Opp Events
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="deselectAllPages()">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                    </div>
+
+                    <div id="pagesContainer">
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-user fa-3x d-block mb-3"></i>
+                            <p>Select a user to manage their page access</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer" id="saveContainer" style="display:none;">
+                    <input type="hidden" id="userIdHidden" value="" />
+                    <button type="button" class="btn btn-primary w-100" onclick="saveUserPages()">
+                        <i class="fas fa-save"></i> Save Page Access
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<style>
+    .page-item {
+        padding: 8px 12px;
+        margin: 4px 0;
+        border-radius: 8px;
+        border: 1px solid #f0f2f5;
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+
+        .page-item:hover {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+        }
+
+        .page-item.selected {
+            background: #eef2ff;
+            border-color: #4f46e5;
+        }
+
+        .page-item .page-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+
+        .page-item .page-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #4f46e5;
+        }
+
+    .page-group {
+        background: #f8fafc;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #64748b;
+        margin-top: 8px;
+    }
+
+        .page-group:first-child {
+            margin-top: 0;
+        }
+
+    #pagesContainer {
+        max-height: 500px;
+        overflow-y: auto;
+    }
+
+        #pagesContainer::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #pagesContainer::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 8px;
+        }
+
+        #pagesContainer::-webkit-scrollbar-thumb {
+            background: #c1c7cd;
+            border-radius: 8px;
+        }
+
+            #pagesContainer::-webkit-scrollbar-thumb:hover {
+                background: #a0a7ae;
+            }
+    .permission-page{min-height:100vh;padding:26px;background:radial-gradient(circle at 92% 0,rgba(129,92,246,.11),transparent 28%),linear-gradient(145deg,#f8f9ff,#f1f3fb);font-family:Inter,"Segoe UI",sans-serif}.permission-hero{position:relative;display:flex;align-items:center;gap:17px;margin-bottom:18px;padding:27px 30px;overflow:hidden;border:1px solid rgba(255,255,255,.24);border-radius:22px;color:#fff;background:linear-gradient(120deg,#4656e8,#6372ff 58%,#814de8);box-shadow:0 18px 45px rgba(70,86,232,.22)}.permission-hero:after{position:absolute;right:-65px;bottom:-100px;width:250px;height:250px;border:45px solid rgba(255,255,255,.09);border-radius:50%;content:""}.permission-hero .hero-icon{z-index:1;display:grid;width:58px;height:58px;place-items:center;border:1px solid #e7e9fb;border-radius:17px;color:#5968ef;background:#fff;font-size:23px;box-shadow:0 10px 25px rgba(35,45,130,.18)}.permission-hero small{font-size:10px;font-weight:800;letter-spacing:.14em;color:#dfe3ff}.permission-hero h1{margin:3px 0;font-size:27px;font-weight:800}.permission-hero p{margin:0;color:#e8eaff;font-size:12px}.permission-hero>a{z-index:1;display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:11px 15px;border:1px solid rgba(255,255,255,.3);border-radius:12px;color:#4e5de5;background:#fff;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 8px 20px rgba(52,63,132,.18)}.access-shell{padding:0!important;overflow:hidden;border:1px solid #e0e4f3!important;border-radius:20px!important;background:#fff!important;box-shadow:0 14px 38px rgba(50,62,130,.09)!important}.access-shell>.card-header-custom{padding:19px 23px;border-bottom:1px solid #eceef7;background:linear-gradient(90deg,#fff,#f8f9ff)}.access-shell>.row{display:grid;grid-template-columns:1fr;gap:18px;padding:22px;margin:0}.access-shell .card{overflow:hidden;border:1px solid #e1e5f2!important;border-radius:17px!important;box-shadow:0 8px 24px rgba(50,62,130,.07)!important}.access-shell .card-header{padding:15px 18px!important;border:0!important;background:linear-gradient(135deg,#5364eb,#7755e8)!important;font-weight:800}.permission-panel .card-header{background:linear-gradient(135deg,#4656e8,#6372ff)!important}.user-selector-panel .card{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:stretch}.user-selector-panel .card-header{display:flex;align-items:center;border-radius:0!important}.user-selector-panel .card-body{padding:12px 16px}.access-shell .form-select{min-height:48px;border:1px solid #d8def0;border-radius:12px;background:#fafbff;color:#25345f;font-weight:650}.access-shell .card-body>.mb-3 .btn{border:1px solid #dfe3f2!important;border-radius:10px!important;color:#4b5780!important;background:#fff!important;font-weight:700;box-shadow:0 4px 10px rgba(50,62,130,.05)}.access-shell .card-body>.mb-3 .btn:hover{border-color:#8c98ff!important;color:#4c5cf3!important;background:#f0f2ff!important;transform:translateY(-1px)}.page-item{padding:11px 13px!important;margin:6px 0!important;border:1px solid #e5e7f1!important;border-radius:11px!important;background:#fff}.page-item:hover{transform:translateY(-1px);border-color:#a7afff!important;box-shadow:0 6px 16px rgba(76,92,243,.09)}.page-item.selected{border-color:#8995ff!important;background:linear-gradient(90deg,#eef0ff,#faf8ff)!important;box-shadow:inset 3px 0 #5c6cff}.page-item .page-icon{width:36px!important;height:36px!important;border-radius:10px!important;color:#5c6cff!important;background:#e9ecff!important}.page-group{margin-top:14px!important;padding:8px 11px!important;border-radius:9px!important;color:#5364eb!important;background:#f0f2ff!important;letter-spacing:.07em}.access-shell .card-footer{padding:14px 17px;border-top:1px solid #eceef7;background:#fafbff}.access-shell .card-footer .btn{min-height:44px;border:0;border-radius:11px;background:linear-gradient(135deg,#5364eb,#7755e8);font-weight:800;box-shadow:0 8px 18px rgba(83,100,235,.2)}.access-shell>.alert{margin:18px 22px 0;border:0;border-radius:12px;background:#ecfdf5;color:#065f46;box-shadow:inset 4px 0 #10b981}@@media(max-width:768px){.permission-page{padding:14px}.permission-hero{align-items:flex-start;flex-direction:column}.permission-hero>a{margin-left:0}.access-shell>.row{padding:12px}.user-selector-panel .card{display:block}.user-selector-panel{margin-bottom:0}}
+</style>
+
+@section Scripts {
+    <script>
+        console.log('Page Access Management loaded');
+
+        var currentSelectedPages = [];
+        var saveInProgress = false;
+        var token = $('input[name="__RequestVerificationToken"]').val();
+
+        // ============================================================
+        // LOAD USER PAGES
+        // ============================================================
+        function loadUserPages() {
+            var userId = $('#userSelect').val();
+            console.log('Loading pages for user:', userId);
+
+            if (!userId) {
+                $('#pagesContainer').html(`
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-user fa-3x d-block mb-3"></i>
+                        <p>Select a user to manage their page access</p>
+                    </div>
+                `);
+                $('#saveContainer').hide();
+                return;
+            }
+
+            $('#userIdHidden').val(userId);
+
+            $('#pagesContainer').html(`
+                <div class="text-center py-4">
+                    <i class="fas fa-spinner fa-spin fa-2x text-primary"></i>
+                    <p class="mt-2">Loading pages...</p>
+                </div>
+            `);
+
+            $.ajax({
+                url: '@Url.Action("GetUserPages", "Permissions")',
+                type: 'GET',
+                data: { userId: userId },
+                success: function(response) {
+                    console.log('Response received:', response);
+
+                    if (response.success) {
+                        currentSelectedPages = response.selectedPages || [];
+                        console.log('Selected pages:', currentSelectedPages);
+                        renderPages(response.allPages, response.selectedPages);
+                        $('#saveContainer').show();
+                    } else {
+                        alert(response.message || 'Error loading pages.');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading pages:', error);
+                    alert('Error loading pages. Please try again.');
+                }
+            });
+        }
+
+        // ============================================================
+        // RENDER PAGES
+        // ============================================================
+        function renderPages(pages, selectedIds) {
+            console.log('Rendering pages, selectedIds:', selectedIds);
+
+            var html = '';
+            var selectedCount = 0;
+
+            // Group pages by parent menu
+            var grouped = {};
+            pages.forEach(function(p) {
+                var key = p.parentMenu || 'Main';
+                if (!grouped[key]) grouped[key] = [];
+                grouped[key].push(p);
+            });
+
+            var sortedKeys = Object.keys(grouped).sort();
+
+            sortedKeys.forEach(function(key) {
+                html += '<div class="page-group">' + key + '</div>';
+                grouped[key].forEach(function(p) {
+                    var isSelected = selectedIds && selectedIds.includes(p.id);
+                    if (isSelected) selectedCount++;
+
+                    html += '<div class="page-item ' + (isSelected ? 'selected' : '') + '" onclick="togglePage(' + p.id + ')">';
+                    html += '<div class="d-flex align-items-center gap-3">';
+                    html += '<input type="checkbox" class="page-checkbox" id="page_' + p.id + '" ' + (isSelected ? 'checked' : '') + ' onchange="togglePage(' + p.id + ')" />';
+                    html += '<span class="page-icon"><i class="fas fa-' + (p.icon || 'file') + '"></i></span>';
+                    html += '<div class="flex-grow-1">';
+                    html += '<div class="fw-semibold">' + p.displayName + '</div>';
+                    html += '<small class="text-muted">' + p.controllerName + '.' + p.actionName + '</small>';
+                    html += '</div>';
+                    html += '</div>';
+                    html += '</div>';
+                });
+            });
+
+            $('#pagesContainer').html(html);
+            $('#selectedCount').text(selectedCount + ' pages selected');
+            console.log('Rendered ' + selectedCount + ' pages selected');
+        }
+
+        // ============================================================
+        // TOGGLE PAGE SELECTION
+        // ============================================================
+        function togglePage(pageId) {
+            var checkbox = document.getElementById('page_' + pageId);
+            var pageItem = checkbox.closest('.page-item');
+
+            if (checkbox.checked) {
+                if (!currentSelectedPages.includes(pageId)) {
+                    currentSelectedPages.push(pageId);
+                }
+                pageItem.classList.add('selected');
+            } else {
+                currentSelectedPages = currentSelectedPages.filter(function(id) {
+                    return id !== pageId;
+                });
+                pageItem.classList.remove('selected');
+            }
+
+            $('#selectedCount').text(currentSelectedPages.length + ' pages selected');
+            console.log('Current selected pages:', currentSelectedPages);
+        }
+
+        // ============================================================
+        // SELECT ALL PAGES
+        // ============================================================
+        function selectAllPages() {
+            var checkboxes = document.querySelectorAll('.page-checkbox');
+            checkboxes.forEach(function(checkbox) {
+                checkbox.checked = true;
+                var pageId = parseInt(checkbox.id.replace('page_', ''));
+                if (!currentSelectedPages.includes(pageId)) {
+                    currentSelectedPages.push(pageId);
+                }
+                var pageItem = checkbox.closest('.page-item');
+                if (pageItem) {
+                    pageItem.classList.add('selected');
+                }
+            });
+            $('#selectedCount').text(currentSelectedPages.length + ' pages selected');
+            console.log('Selected all pages:', currentSelectedPages);
+        }
+
+        // ============================================================
+        // DESELECT ALL PAGES
+        // ============================================================
+        function deselectAllPages() {
+            var checkboxes = document.querySelectorAll('.page-checkbox');
+            checkboxes.forEach(function(checkbox) {
+                checkbox.checked = false;
+                var pageId = parseInt(checkbox.id.replace('page_', ''));
+                currentSelectedPages = currentSelectedPages.filter(function(id) {
+                    return id !== pageId;
+                });
+                var pageItem = checkbox.closest('.page-item');
+                if (pageItem) {
+                    pageItem.classList.remove('selected');
+                }
+            });
+            $('#selectedCount').text(currentSelectedPages.length + ' pages selected');
+            console.log('Deselected all pages');
+        }
+
+        // ============================================================
+        // SELECT LEAD PERMISSIONS
+        // ============================================================
+        function selectLeadPermissions() {
+            // Lead permissions: 2=Index, 3=Details, 4=Create, 5=Edit, 6=Delete
+            var permissions = [2, 3, 4, 5, 6];
+            selectPermissions(permissions);
+            console.log('Selected Lead permissions:', currentSelectedPages);
+        }
+
+        // ============================================================
+        // SELECT CUSTOMER PERMISSIONS
+        // ============================================================
+        function selectCustomerPermissions() {
+            // Customer permissions: 7=Index, 8=Details, 9=Create, 10=Edit, 11=Delete
+            var permissions = [7, 8, 9, 10, 11];
+            selectPermissions(permissions);
+            console.log('Selected Customer permissions:', currentSelectedPages);
+        }
+
+        // ============================================================
+        // SELECT OPPORTUNITY PERMISSIONS
+        // ============================================================
+        function selectOpportunityPermissions() {
+            // Opportunity permissions: 12=Index, 13=Details, 14=Create, 15=Edit, 16=Delete
+            var permissions = [12, 13, 14, 15, 16];
+            selectPermissions(permissions);
+            console.log('Selected Opportunity permissions:', currentSelectedPages);
+        }
+
+        // ============================================================
+        // SELECT LEAD TASKS PERMISSIONS
+        // ============================================================
+        function selectLeadTasksPermissions() {
+            // Lead Task permissions: 27=Index, 28=Create, 29=Edit, 30=Delete
+            var permissions = [27, 28, 29, 30];
+            selectPermissions(permissions);
+            console.log('Selected Lead Task permissions:', currentSelectedPages);
+        }
+
+        // ============================================================
+        // SELECT LEAD EVENTS PERMISSIONS
+        // ============================================================
+        function selectLeadEventsPermissions() {
+            // Lead Event permissions: 31=Index, 32=Create, 33=Edit, 34=Delete
+            var permissions = [31, 32, 33, 34];
+            selectPermissions(permissions);
+            console.log('Selected Lead Event permissions:', currentSelectedPages);
+        }
+
+        // ============================================================
+        // SELECT OPPORTUNITY TASKS PERMISSIONS
+        // ============================================================
+        function selectOpportunityTasksPermissions() {
+            // Opportunity Task permissions: 35=Index, 36=Create, 37=Edit, 38=Delete
+            var permissions = [35, 36, 37, 38];
+            selectPermissions(permissions);
+            console.log('Selected Opportunity Task permissions:', currentSelectedPages);
+        }
+
+        // ============================================================
+        // SELECT OPPORTUNITY EVENTS PERMISSIONS
+        // ============================================================
+        function selectOpportunityEventsPermissions() {
+            // Opportunity Event permissions: 39=Index, 40=Create, 41=Edit, 42=Delete
+            var permissions = [39, 40, 41, 42];
+            selectPermissions(permissions);
+            console.log('Selected Opportunity Event permissions:', currentSelectedPages);
+        }
+
+        // ============================================================
+        // SELECT PERMISSIONS HELPER
+        // ============================================================
+        function selectPermissions(permissionIds) {
+            permissionIds.forEach(function(id) {
+                if (!currentSelectedPages.includes(id)) {
+                    currentSelectedPages.push(id);
+                }
+                var checkbox = document.getElementById('page_' + id);
+                if (checkbox) {
+                    checkbox.checked = true;
+                    var pageItem = checkbox.closest('.page-item');
+                    if (pageItem) {
+                        pageItem.classList.add('selected');
+                    }
+                }
+            });
+            $('#selectedCount').text(currentSelectedPages.length + ' pages selected');
+        }
+
+        // ============================================================
+        // SAVE USER PAGES
+        // ============================================================
+        function saveUserPages() {
+            if (saveInProgress) {
+                return;
+            }
+
+            var userId = $('#userSelect').val();
+            if (!userId) {
+                alert('Please select a user first.');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to save these page access settings?')) {
+                return;
+            }
+
+            saveInProgress = true;
+            var saveButton = document.querySelector('#saveContainer .btn-primary');
+            var originalText = saveButton.innerHTML;
+            saveButton.disabled = true;
+            saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            var selectedPagesString = currentSelectedPages.join(',');
+
+            console.log('Saving data:', { userId: userId, selectedPages: selectedPagesString });
+
+            $.ajax({
+                url: '@Url.Action("Save", "Permissions")',
+                type: 'POST',
+                data: {
+                    __RequestVerificationToken: token,
+                    userId: userId,
+                    selectedPages: selectedPagesString
+                },
+                success: function(response) {
+                    saveInProgress = false;
+                    saveButton.disabled = false;
+                    saveButton.innerHTML = originalText;
+
+                    console.log('Save response:', response);
+
+                    if (response.success) {
+                        showSuccess(response.message);
+                        // Reload to show updated permissions
+                        loadUserPages();
+                    } else {
+                        alert(response.message || 'Error saving settings.');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    saveInProgress = false;
+                    saveButton.disabled = false;
+                    saveButton.innerHTML = originalText;
+
+                    console.error('Error details:', {
+                        status: status,
+                        error: error,
+                        responseText: xhr.responseText,
+                        statusCode: xhr.status
+                    });
+
+                    var errorMessage = 'Error saving settings. Please try again.';
+                    if (xhr.responseText) {
+                        try {
+                            var response = JSON.parse(xhr.responseText);
+                            if (response.message) {
+                                errorMessage = response.message;
+                            }
+                        } catch(e) {
+                            errorMessage = errorMessage + ' Server: ' + xhr.responseText.substring(0, 100);
+                        }
+                    }
+                    alert(errorMessage);
+                }
+            });
+        }
+
+        // ============================================================
+        // SHOW SUCCESS MESSAGE
+        // ============================================================
+        function showSuccess(message) {
+            var alertDiv = $('<div class="alert alert-success alert-dismissible fade show">' +
+                '<i class="fas fa-check-circle"></i> ' + message +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                '</div>');
+            $('.card-header-custom').after(alertDiv);
+            setTimeout(function() {
+                alertDiv.fadeOut('slow', function() {
+                    $(this).remove();
+                });
+            }, 5000);
+        }
+
+        // ============================================================
+        // INITIALIZE
+        // ============================================================
+        $(document).ready(function() {
+            var selectedUser = $('#userSelect').val();
+            if (selectedUser) {
+                loadUserPages();
+            }
+        });
+
+        // Make functions globally accessible
+        window.loadUserPages = loadUserPages;
+        window.togglePage = togglePage;
+        window.saveUserPages = saveUserPages;
+        window.showSuccess = showSuccess;
+        window.selectAllPages = selectAllPages;
+        window.deselectAllPages = deselectAllPages;
+        window.selectLeadPermissions = selectLeadPermissions;
+        window.selectCustomerPermissions = selectCustomerPermissions;
+        window.selectOpportunityPermissions = selectOpportunityPermissions;
+        window.selectLeadTasksPermissions = selectLeadTasksPermissions;
+        window.selectLeadEventsPermissions = selectLeadEventsPermissions;
+        window.selectOpportunityTasksPermissions = selectOpportunityTasksPermissions;
+        window.selectOpportunityEventsPermissions = selectOpportunityEventsPermissions;
+    </script>
+}

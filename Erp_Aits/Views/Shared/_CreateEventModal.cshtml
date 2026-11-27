@@ -1,0 +1,374 @@
+﻿@model Erp_Aits.Models.EventViewModel
+<style>
+    #createEventModal .modal-content {
+        border-radius: 20px !important;
+        overflow: hidden;
+        border: 1px solid #e2e6f2 !important;
+        box-shadow: 0 24px 70px rgba(30, 41, 80, .22) !important;
+    }
+
+    #createEventModal .modal-header {
+        padding: 20px 24px !important;
+        background: #eef0ff;
+        border-bottom: 1px solid #dde2fa !important;
+    }
+
+    #createEventModal .modal-title {
+        color: #243052;
+        font-weight: 700;
+    }
+
+        #createEventModal .modal-title i {
+            color: #5c6cff !important;
+            margin-right: 8px;
+        }
+
+    #createEventModal .modal-body {
+        max-height: 70vh;
+        overflow-y: auto;
+        padding: 24px !important;
+    }
+
+    #createEventModal .form-label {
+        margin-bottom: 7px;
+        color: #34405c;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    #createEventModal .event-optional {
+        color: #7c879f;
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    #createEventModal .form-control {
+        min-height: 44px;
+        border: 1px solid #dce2ef;
+        border-radius: 10px;
+        background: #fafbff;
+        color: #243052;
+        font-size: 14px;
+    }
+
+        #createEventModal .form-control:focus {
+            border-color: #7b86ff;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(92, 108, 255, .12);
+        }
+
+    #createEventModal textarea.form-control {
+        min-height: 100px;
+    }
+
+    #createEventModal .btn {
+        min-height: 40px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 9px 14px;
+    }
+
+    #createEventModal .btn-success {
+        background: #5c6cff;
+        border-color: #5c6cff;
+    }
+
+        #createEventModal .btn-success:hover {
+            background: #4858e8;
+            border-color: #4858e8;
+        }
+
+    #createEventModal .btn-checkout {
+        color: #fff;
+        background: #10ad72;
+        border-color: #10ad72;
+        box-shadow: 0 6px 16px rgba(16, 173, 114, .2);
+    }
+
+        #createEventModal .btn-checkout:hover,
+        #createEventModal .btn-checkout:disabled {
+            color: #fff;
+            background: #0d9964;
+            border-color: #0d9964;
+            opacity: 1;
+        }
+
+    #createEventModal #modalCheckInButton,
+    #createEventModal #modalLocationButton {
+        color: #fff;
+        background: #10ad72;
+        border-color: #10ad72;
+        box-shadow: 0 6px 16px rgba(16, 173, 114, .18);
+    }
+
+        #createEventModal #modalCheckInButton:hover,
+        #createEventModal #modalLocationButton:hover {
+            color: #fff;
+            background: #0d9964;
+            border-color: #0d9964;
+        }
+
+    #createEventModal .btn-secondary {
+        background: #eef1f7;
+        border-color: #eef1f7;
+        color: #52607b;
+    }
+
+    #createEventModal .modal-footer {
+        padding: 16px 24px !important;
+        background: #fafbff;
+        border-top: 1px solid #e7ebf4 !important;
+        gap: 8px;
+    }
+
+    #createEventModal .input-group > .form-control {
+        border-radius: 10px 0 0 10px;
+    }
+
+    #createEventModal .input-group > .btn {
+        border-radius: 0 10px 10px 0;
+    }
+    #createEventModal .form-label.required::after {
+        content: " *";
+        color: #dc3545;
+        font-weight: 700;
+    }
+</style>
+<div class="modal fade" id="createEventModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,0.15);">
+            <div class="modal-header border-0" style="padding: 20px 24px 0;">
+                <h5 class="modal-title">
+                    <i class="fas fa-calendar-plus text-success"></i> Create Event
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding: 20px 24px;">
+                <form id="createEventForm" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="Event.LeadId" value="@Model.Event.LeadId" />
+                    <input type="hidden" name="Event.OpportunityId" value="@Model.Event.OpportunityId" />
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label required">Event Type</label>
+                                <select name="Event.EventType" class="form-control" required>
+                                    @foreach (var type in Model.EventTypeList)
+                                    {
+                                        <option value="@type" selected="@(type == Model.Event.EventType)">@type</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label required">Event Date</label>
+                                <input type="datetime-local" name="Event.EventDate" class="form-control"
+                                       value="@Model.Event.EventDate.ToString("yyyy-MM-ddTHH:mm")" required />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label required">Assigned To</label>
+                                <select name="Event.AssignedTo" class="form-control" required>
+                                    <option value="">Select User</option>
+                                    @foreach (var user in Model.UserList)
+                                    {
+                                        <option value="@user.Id">@user.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Status</label>
+                                <select name="Event.Status" class="form-control">
+                                    @foreach (var status in Model.StatusList)
+                                    {
+                                        <option value="@status" selected="@(status == Model.Event.Status)">@status</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Co-Partners <small class="text-muted">(maximum 5)</small></label>
+                                <div id="modalCoPartners" class="d-grid gap-2">
+                                    <div class="input-group co-partner-modal-row">
+                                        <input type="text" name="Event.CoPartners[0]" class="form-control"
+                                               maxlength="200" placeholder="Enter co-partner name" />
+                                        <button type="button" class="btn btn-success" onclick="addModalCoPartner()"
+                                                title="Add another co-partner">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <input type="hidden" name="Event.CheckInTime" id="modalCheckInTime" />
+                                <input type="hidden" name="Event.CheckOutTime" id="modalCheckOutTime" />
+                                <input type="hidden" name="Event.CheckInLatitude" id="modalCheckInLatitude" />
+                                <input type="hidden" name="Event.CheckInLongitude" id="modalCheckInLongitude" />
+                                <div class="d-flex gap-2 mt-2">
+                                    <button type="button" id="modalCheckInButton" class="btn btn-success" onclick="checkInFromEventForm()">
+                                        <i class="fas fa-location-dot"></i> Check In
+                                    </button>
+                                    <a id="modalLocationButton" class="btn btn-outline-primary" href="#" onclick="fetchModalLocation(event)">
+                                        <i class="fas fa-map-location-dot"></i> Location
+                                    </a>
+                                    <input id="modalLocationText" type="text" class="form-control" readonly
+                                           placeholder="Area, City" style="cursor:pointer;flex:0 1 240px;max-width:48%;min-width:170px" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group mb-3">
+                                <label class="form-label required">Summary</label>
+                                <textarea name="Event.Summary" class="form-control" rows="3"
+                                          placeholder="Enter event summary" required></textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Attachment</label>
+                                <input type="file" name="AttachmentFile" class="form-control" />
+                                <small class="text-muted">Max file size: 5MB. Allowed: .pdf, .doc, .docx, .jpg, .png</small>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0" style="padding: 0 24px 24px;">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="button" class="btn btn-success btn-sm" onclick="submitEvent()">
+                    <i class="fas fa-save"></i> Create Event
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function addModalCoPartner() {
+        var container = document.getElementById('modalCoPartners');
+        var rows = container.querySelectorAll('.co-partner-modal-row');
+        if (rows.length >= 5) {
+            alert('You can add a maximum of five co-partners.');
+            return;
+        }
+
+        var row = document.createElement('div');
+        row.className = 'input-group co-partner-modal-row';
+        row.innerHTML = '<input type="text" class="form-control" maxlength="200" ' +
+            'placeholder="Enter co-partner name" />' +
+            '<button type="button" class="btn btn-danger" title="Remove co-partner">' +
+            '<i class="fas fa-minus"></i></button>';
+        row.querySelector('button').addEventListener('click', function () { row.remove(); });
+        container.appendChild(row);
+        row.querySelector('input').focus();
+    }
+
+    function checkInFromEventForm() {
+        var button = document.getElementById('modalCheckInButton');
+        if (document.getElementById('modalCheckInTime').value) {
+            document.getElementById('modalCheckOutTime').value = new Date().toISOString();
+            button.disabled = true;
+            button.classList.remove('btn-success', 'btn-warning');
+            button.classList.add('btn-checkout');
+            button.innerHTML = '<i class="fas fa-circle-check"></i> Checked Out';
+            return;
+        }
+        if (!navigator.geolocation) {
+            alert('Location is not supported by this browser.');
+            return;
+        }
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching location...';
+        navigator.geolocation.getCurrentPosition(function(position) {
+            var latitude = position.coords.latitude;
+            var longitude = position.coords.longitude;
+            document.getElementById('modalCheckInTime').value = new Date().toISOString();
+            document.getElementById('modalCheckInLatitude').value = latitude;
+            document.getElementById('modalCheckInLongitude').value = longitude;
+            button.disabled = false;
+            button.classList.remove('btn-success', 'btn-warning');
+            button.classList.add('btn-checkout');
+            button.innerHTML = '<i class="fas fa-right-from-bracket"></i> Check Out';
+            var locationButton = document.getElementById('modalLocationButton');
+            var locationText = document.getElementById('modalLocationText');
+            locationButton.hidden = true;
+            locationText.value = 'Finding city and area...';
+            locationText.onclick = function () { window.open('https://www.google.com/maps?q=' + latitude + ',' + longitude, '_blank'); };
+            fetch('@Url.Action("Reverse", "Location")?latitude=' + latitude + '&longitude=' + longitude)
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    locationText.value = data.success && data.display ? data.display : latitude + ', ' + longitude;
+                })
+                .catch(function () { locationText.value = latitude + ', ' + longitude; });
+        }, function(error) {
+            button.disabled = false;
+            button.innerHTML = '<i class="fas fa-location-dot"></i> Check In';
+            alert(error.message || 'Location permission is required to check in.');
+        }, { enableHighAccuracy: true, timeout: 15000 });
+    }
+
+    function fetchModalLocation(event) {
+        if (event) event.preventDefault();
+        var locationText = document.getElementById('modalLocationText');
+        var locationButton = document.getElementById('modalLocationButton');
+        if (!navigator.geolocation) {
+            window.crmNotify('Location is not supported by this browser.', 'error');
+            return;
+        }
+        locationText.value = 'Fetching current location...';
+        locationButton.classList.add('disabled');
+        navigator.geolocation.getCurrentPosition(function (position) {
+            var latitude = position.coords.latitude;
+            var longitude = position.coords.longitude;
+            document.getElementById('modalCheckInLatitude').value = latitude;
+            document.getElementById('modalCheckInLongitude').value = longitude;
+            locationText.value = 'Finding area and city...';
+            locationText.onclick = function () { window.open('https://www.google.com/maps?q=' + latitude + ',' + longitude, '_blank'); };
+            fetch('@Url.Action("Reverse", "Location")?latitude=' + latitude + '&longitude=' + longitude)
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    locationText.value = data.success && data.display ? data.display : latitude + ', ' + longitude;
+                })
+                .catch(function () { locationText.value = latitude + ', ' + longitude; })
+                .finally(function () { locationButton.classList.remove('disabled'); });
+        }, function (error) {
+            locationButton.classList.remove('disabled');
+            locationText.value = 'Location permission is blocked';
+            window.crmNotify('Allow location access from the browser location icon, then click Location again.', 'error');
+        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    }
+
+    function submitEvent() {
+        document.querySelectorAll('#modalCoPartners input').forEach(function(input, index) {
+            input.name = 'Event.CoPartners[' + index + ']';
+        });
+        var formData = new FormData(document.getElementById('createEventForm'));
+
+        $.ajax({
+            url: '@Url.Action("Create", "Events")',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.success) {
+                    $('#createEventModal').modal('hide');
+                    window.crmNotify(response.message || 'Event created successfully!', 'success');
+                    if (typeof window.loadEvents === 'function') window.loadEvents(@(Model.Event.LeadId ?? Model.Event.OpportunityId ?? 0));
+                } else {
+                    window.crmNotify(response.message || 'Error creating event.', 'error');
+                }
+            },
+            error: function() {
+                window.crmNotify('Error creating event. Please try again.', 'error');
+            }
+        });
+    }
+</script>

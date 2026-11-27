@@ -1,0 +1,81 @@
+@model Erp_Aits.Models.TaskBoardViewModel
+@{
+    ViewData["Title"] = "Taskboard";
+    ViewData["Module"] = "Tasks";
+    ViewData["Icon"] = "table-columns";
+}
+
+<div class="taskboard-page">
+    <header class="taskboard-hero">
+        <div class="hero-mark"><i class="fas fa-table-columns"></i></div>
+        <div><span>CRM TASK MANAGEMENT</span><h1>Taskboard</h1><p>@(Model.IsPersonalView ? "Tasks in your delegation chain" : "Team task status overview")</p></div>
+    </header>
+
+    <div class="board-grid">
+        @BoardColumn("todo", "To Do", "Pending", Model.Todo, "fa-clipboard-list")
+        @BoardColumn("in-progress", "In Progress", "In Progress", Model.InProgress, "fa-spinner")
+        @BoardColumn("done", "Done", "Completed", Model.Done, "fa-circle-check")
+    </div>
+</div>
+
+@functions {
+    Microsoft.AspNetCore.Html.IHtmlContent BoardColumn(string cssClass, string title, string status, IEnumerable<Erp_Aits.Models.TaskBoardItem> tasks, string icon)
+    {
+        var html = new System.Text.StringBuilder();
+        html.Append($"<section class=\"board-column {cssClass}\" data-status=\"{status}\" ondragover=\"event.preventDefault()\" ondrop=\"dropTask(event)\">");
+        html.Append($"<div class=\"column-title\"><span><i class=\"fas {icon}\"></i>{title}</span><strong>{tasks.Count()}</strong></div><div class=\"task-stack\">");
+        foreach (var task in tasks)
+        {
+            var safeSummary = System.Net.WebUtility.HtmlEncode(task.Summary);
+            var safeAssigned = System.Net.WebUtility.HtmlEncode(task.AssignedTo);
+            var safeRelated = System.Net.WebUtility.HtmlEncode(task.RelatedTo);
+            var safePriority = System.Net.WebUtility.HtmlEncode(task.Priority);
+            html.Append($"<article class=\"board-task\" draggable=\"true\" data-task-id=\"{task.Id}\" ondragstart=\"dragTask(event)\" onclick=\"location.href='/Tasks/Details/{task.Id}'\">");
+            html.Append($"<div class=\"task-top\"><span class=\"priority {safePriority.ToLowerInvariant()}\">{safePriority}</span><span>#{task.Id}</span></div>");
+            html.Append($"<h3>{safeSummary}</h3><div class=\"task-context\"><i class=\"fas fa-link\"></i>{safeRelated}</div>");
+            if (!string.IsNullOrWhiteSpace(task.DelegationChain))
+            {
+                var chainNames = task.DelegationChain.Split(" → ", StringSplitOptions.RemoveEmptyEntries);
+                html.Append("<div class=\"task-chain\"><i class=\"fas fa-people-arrows\"></i>");
+                for (var index = 0; index < chainNames.Length; index++)
+                {
+                    var safeName = System.Net.WebUtility.HtmlEncode(chainNames[index]);
+                    html.Append($"<span class=\"{(index == chainNames.Length - 1 ? "current" : "")}\">{safeName}</span>");
+                    if (index < chainNames.Length - 1) html.Append("<b>→</b>");
+                }
+                html.Append("</div>");
+            }
+            html.Append($"<div class=\"task-footer\"><span><i class=\"fas fa-user\"></i>{safeAssigned}</span><span><i class=\"fas fa-calendar\"></i>{task.TaskDate:dd MMM yyyy}</span></div>");
+            html.Append($"<select class=\"status-select\" onclick=\"event.stopPropagation()\" onchange=\"changeTaskStatus({task.Id},this.value)\">");
+            html.Append($"<option value=\"Pending\"{(task.Status == "Pending" ? " selected" : "")}>To Do</option>");
+            html.Append($"<option value=\"In Progress\"{(task.Status == "In Progress" ? " selected" : "")}>In Progress</option>");
+            html.Append($"<option value=\"Completed\"{(task.Status == "Completed" ? " selected" : "")}>Done</option></select></article>");
+        }
+        if (!tasks.Any()) html.Append("<div class=\"empty-column\"><i class=\"fas fa-inbox\"></i><span>No tasks</span></div>");
+        html.Append("</div></section>");
+        return new Microsoft.AspNetCore.Html.HtmlString(html.ToString());
+    }
+}
+
+<style>
+    .taskboard-page{min-height:100vh;padding:26px;background:linear-gradient(145deg,#f7f8ff,#f3f7fb);color:#34405a;font-family:Inter,"Segoe UI",sans-serif}.taskboard-hero{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:22px 25px;border-radius:21px;color:#fff;background:linear-gradient(120deg,#405de6,#6675f7 55%,#8b5cf6);box-shadow:0 15px 38px rgba(73,88,218,.2)}.hero-mark{display:grid;width:52px;height:52px;place-items:center;border-radius:14px;color:#5364eb;background:#fff;font-size:20px}.taskboard-hero span{font-size:10px;font-weight:800;letter-spacing:.09em;opacity:.82}.taskboard-hero h1{margin:2px 0;font-size:27px;font-weight:800}.taskboard-hero p{margin:0;opacity:.84}.board-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}.board-column{display:block;width:100%;min-height:560px;padding:16px;border:1px solid #e1e5f0;border-radius:18px;overflow:visible}.board-column.todo{background:#f6f7ff;border-color:#dfe3ff}.board-column.in-progress{background:#fff9ec;border-color:#f6df9c}.board-column.done{background:#eefbf7;border-color:#bfe9d9}.column-title{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 14px;color:#14213d;font-weight:800}.column-title span{display:flex;align-items:center;gap:9px}.todo .column-title i{color:#5969ec}.in-progress .column-title i{color:#d89516}.done .column-title i{color:#10a36b}.column-title strong{display:grid;min-width:29px;height:29px;place-items:center;border:1px solid rgba(54,67,110,.08);border-radius:999px;background:#fff;font-size:11px;box-shadow:0 4px 12px rgba(31,45,90,.06)}.task-stack{display:grid;gap:12px;width:100%}.board-task{width:100%;padding:15px;border:1px solid #e5e8f1;border-radius:14px;background:#fff;box-shadow:0 6px 18px rgba(29,42,81,.07);cursor:pointer;transition:.18s}.board-task:hover{transform:translateY(-2px);border-color:#cfd5f6;box-shadow:0 10px 24px rgba(29,42,81,.11)}.task-top,.task-footer{display:flex;align-items:center;justify-content:space-between;gap:9px;color:#8993a8;font-size:10px}.priority{padding:4px 8px;border-radius:999px;font-weight:800;text-transform:capitalize}.priority.high,.priority.urgent{color:#c93350;background:#ffe7ec}.priority.medium{color:#9a6200;background:#fff0ca}.priority.low{color:#078457;background:#dcf8eb}.board-task h3{margin:10px 0 8px;color:#14213d;font-size:13px;font-weight:800}.task-context{margin-bottom:8px;color:#65718a;font-size:10px}.task-context i,.task-footer i{margin-right:5px}.task-chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0 12px;padding:8px 9px;border-radius:9px;color:#4656e8;background:#f0f2ff;font-size:9px;font-weight:800;line-height:1.5}.task-chain i{margin-right:3px}.task-chain b{color:#a1abc0}.task-chain .current{padding:2px 5px;border-radius:999px;color:#087b4a;background:#dcf8eb}.status-select{width:100%;margin-top:12px;padding:9px 10px;border:1px solid #dde2ec;border-radius:9px;color:#46536e;background:#f8f9fc;font-size:10px;font-weight:700}.empty-column{display:grid;min-height:190px;place-items:center;align-content:center;gap:8px;color:#9ca7bc}.empty-column i{font-size:24px}@@media(max-width:1000px){.board-grid{grid-template-columns:1fr}.board-column{min-height:220px}}
+</style>
+
+@section Scripts {
+<script>
+    let draggedTaskId = null;
+    function dragTask(event) { draggedTaskId = event.currentTarget.dataset.taskId; }
+    function dropTask(event) {
+        event.preventDefault();
+        const column = event.currentTarget.closest('.board-column');
+        if (draggedTaskId && column) changeTaskStatus(draggedTaskId, column.dataset.status);
+    }
+    function changeTaskStatus(id, status) {
+        fetch('@Url.Action("UpdateStatus", "TaskBoard")?id=' + id + '&status=' + encodeURIComponent(status), { method: 'POST' })
+            .then(response => response.json()).then(result => {
+                if (!result.success) throw new Error(result.message);
+                window.location.reload();
+            }).catch(error => alert(error.message || 'Unable to update task status.'));
+    }
+</script>
+}

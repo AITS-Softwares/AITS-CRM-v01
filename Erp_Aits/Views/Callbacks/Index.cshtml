@@ -1,0 +1,1029 @@
+@model List<(Erp_Aits.Models.Callback Cb, string CampaignName)>
+
+@{
+    ViewData["Title"] = "Callbacks";
+    ViewData["Module"] = "CRM";
+    ViewData["Icon"] = "undo-alt";
+
+    var total = Model?.Count ?? 0;
+    var pending = Model?.Count(x => x.Cb.Status == "Pending") ?? 0;
+    var inProgress = Model?.Count(x => x.Cb.Status == "InProgress") ?? 0;
+    var completed = Model?.Count(x => x.Cb.Status == "Completed") ?? 0;
+}
+
+<div class="callbacks-page">
+    <div class="callbacks-container">
+
+        <section class="callback-page-header">
+            <div class="header-content">
+                <div class="header-label">
+                    <span class="header-dot"></span>
+                    CRM Follow-up Management
+                </div>
+
+                <h1>
+                    <i class="fas fa-undo-alt"></i>
+                    Callbacks
+                </h1>
+
+                <p>
+                    Review, schedule and track customer callback requests
+                    from one professional CRM workspace.
+                </p>
+            </div>
+
+            <div class="header-badge">
+                <strong>Callback Management</strong>
+                <span>Customer follow-up requests</span>
+            </div>
+        </section>
+
+        <section class="callback-stats-grid">
+            <article class="callback-stat-card stat-total">
+                <div class="stat-content">
+                    <div>
+                        <div class="stat-number">@total</div>
+                        <div class="stat-label">Total Callbacks</div>
+                    </div>
+
+                    <div class="stat-icon">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                </div>
+            </article>
+
+            <article class="callback-stat-card stat-pending">
+                <div class="stat-content">
+                    <div>
+                        <div class="stat-number">@pending</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+
+                    <div class="stat-icon">
+                        <i class="far fa-clock"></i>
+                    </div>
+                </div>
+            </article>
+
+            <article class="callback-stat-card stat-progress">
+                <div class="stat-content">
+                    <div>
+                        <div class="stat-number">@inProgress</div>
+                        <div class="stat-label">In Progress</div>
+                    </div>
+
+                    <div class="stat-icon">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                </div>
+            </article>
+
+            <article class="callback-stat-card stat-completed">
+                <div class="stat-content">
+                    <div>
+                        <div class="stat-number">@completed</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <section class="callbacks-card">
+            <header class="callbacks-card-header">
+                <div class="card-heading">
+                    <div class="heading-icon">
+                        <i class="fas fa-list-ul"></i>
+                    </div>
+
+                    <div>
+                        <h2>Callback Records</h2>
+                        <p>Review and manage callback requests.</p>
+                    </div>
+                </div>
+
+                <span class="record-count">
+                    @total record@(total == 1 ? "" : "s")
+                </span>
+            </header>
+
+            <div class="callbacks-card-body">
+                <form asp-action="Index"
+                      method="get"
+                      class="callback-filter-panel">
+
+                    <div class="filter-title">
+                        <i class="fas fa-filter"></i>
+                        Filter callback records
+                    </div>
+
+                    <div class="filter-grid">
+                        <div class="filter-field">
+                            <label for="callbackStatus">
+                                Callback Status
+                            </label>
+
+                            <select id="callbackStatus"
+                                    name="status"
+                                    class="filter-control">
+                                <option value="">All Statuses</option>
+
+                                @foreach (var status in new[]
+                                {
+                                    "Pending",
+                                    "InProgress",
+                                    "Completed",
+                                    "Cancelled"
+                                })
+                                {
+                                    var statusText = status == "InProgress"
+                                        ? "In Progress"
+                                        : status;
+
+                                    if (ViewBag.SelectedStatus == status)
+                                    {
+                                        <option value="@status" selected>
+                                            @statusText
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@status">
+                                            @statusText
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="filter-actions">
+                            <button type="submit"
+                                    class="filter-button search-button">
+                                <i class="fas fa-search"></i>
+                                Search
+                            </button>
+
+                            <a asp-action="Index"
+                               class="filter-button reset-button">
+                                <i class="fas fa-undo"></i>
+                                Reset
+                            </a>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="callbacks-table-wrap">
+                    <table class="callbacks-table">
+                        <thead>
+                            <tr>
+                                <th>Contact</th>
+                                <th>Phone</th>
+                                <th>Campaign</th>
+                                <th>Status</th>
+                                <th>Requested</th>
+                                <th>Preferred Time</th>
+                                <th>Completed</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var (callback, campaignName) in Model)
+                                {
+                                    var statusClass = callback.Status switch
+                                    {
+                                        "Pending" => "status-pending",
+                                        "InProgress" => "status-progress",
+                                        "Completed" => "status-completed",
+                                        "Cancelled" => "status-cancelled",
+                                        _ => "status-default"
+                                    };
+
+                                    var statusText = callback.Status == "InProgress"
+                                        ? "In Progress"
+                                        : callback.Status;
+
+                                    var contactName =
+                                        string.IsNullOrWhiteSpace(callback.ContactName)
+                                            ? "Unknown"
+                                            : callback.ContactName;
+
+                                    var initial = contactName == "Unknown"
+                                        ? "?"
+                                        : contactName.Substring(0, 1)
+                                            .ToUpperInvariant();
+
+                                    <tr>
+                                        <td>
+                                            <div class="contact-cell">
+                                                <span class="contact-avatar">
+                                                    @initial
+                                                </span>
+
+                                                <span class="contact-name">
+                                                    @contactName
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <span class="phone-number">
+                                                @(string.IsNullOrWhiteSpace(callback.PhoneNumber)
+                                                    ? "—"
+                                                    : callback.PhoneNumber)
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="campaign-badge">
+                                                @(string.IsNullOrWhiteSpace(campaignName)
+                                                    ? "—"
+                                                    : campaignName)
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="callback-status @statusClass">
+                                                @statusText
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="date-value">
+                                                @callback.RequestedAt.ToString("dd MMM yyyy")
+                                            </span>
+
+                                            <span class="time-value">
+                                                @callback.RequestedAt.ToString("hh:mm tt")
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            @if (callback.PreferredCallbackAt.HasValue)
+                                            {
+                                                <span class="date-value">
+                                                    @callback.PreferredCallbackAt.Value
+                                                        .ToString("dd MMM yyyy")
+                                                </span>
+
+                                                <span class="time-value">
+                                                    @callback.PreferredCallbackAt.Value
+                                                        .ToString("hh:mm tt")
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span>—</span>
+                                            }
+                                        </td>
+
+                                        <td>
+                                            @if (callback.CompletedAt.HasValue)
+                                            {
+                                                <span class="date-value">
+                                                    @callback.CompletedAt.Value
+                                                        .ToString("dd MMM yyyy")
+                                                </span>
+
+                                                <span class="time-value">
+                                                    @callback.CompletedAt.Value
+                                                        .ToString("hh:mm tt")
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span>—</span>
+                                            }
+                                        </td>
+
+                                        <td>
+                                            <span class="callback-notes">
+                                                @(string.IsNullOrWhiteSpace(callback.Notes)
+                                                    ? "—"
+                                                    : callback.Notes)
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8" class="callbacks-empty">
+                                        <div class="empty-icon">
+                                            <i class="fas fa-phone-slash"></i>
+                                        </div>
+
+                                        <strong>No callbacks found</strong>
+                                        <span>Try changing your status filter.</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model != null && Model.Any())
+                {
+                    <footer class="callbacks-footer">
+                        <span>
+                            Showing <strong>@total</strong>
+                            callback@(total == 1 ? "" : "s")
+                        </span>
+
+                        <span>
+                            <i class="fas fa-database"></i>
+                            Total Records: <strong>@total</strong>
+                        </span>
+                    </footer>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+<style>
+    :root {
+        --callback-primary: #5c6cff;
+        --callback-primary-dark: #4656e8;
+        --callback-purple: #814de8;
+        --callback-green: #12a66a;
+        --callback-orange: #ef8b22;
+        --callback-red: #e64e69;
+        --callback-text: #17213a;
+        --callback-muted: #7e8ba6;
+        --callback-border: #e6e9f3;
+        --callback-background: #f5f6fb;
+    }
+
+    .callbacks-page {
+        width: 100%;
+        min-width: 0;
+        min-height: 100vh;
+        padding: 24px;
+        color: var(--callback-text);
+        background:
+            radial-gradient(
+                circle at 95% 0,
+                rgba(153,102,255,.13),
+                transparent 330px
+            ),
+            var(--callback-background);
+        box-sizing: border-box;
+        font-family: Inter, "Segoe UI", sans-serif;
+    }
+
+    .callbacks-page *,
+    .callbacks-page *::before,
+    .callbacks-page *::after {
+        box-sizing: border-box;
+    }
+
+    .callbacks-container {
+        width: 100%;
+        max-width: 1500px;
+        min-width: 0;
+        margin: 0 auto;
+    }
+
+    /* Reduced header height */
+    .callback-page-header {
+        position: relative;
+        display: flex;
+        width: 100%;
+        min-height: 118px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 18px;
+        padding: 15px 23px;
+        overflow: hidden;
+        color: #fff;
+        background: linear-gradient(
+            125deg,
+            #4856df,
+            #6574ff 52%,
+            #8352e8
+        );
+        border-radius: 19px;
+        box-shadow: 0 14px 34px rgba(76,87,215,.20);
+    }
+
+    /* Header circle decorations removed */
+    .callback-page-header::before,
+    .callback-page-header::after {
+        display: none;
+        content: none;
+    }
+
+    .header-content,
+    .header-badge {
+        position: relative;
+        z-index: 1;
+    }
+
+    .header-content {
+        min-width: 0;
+    }
+
+    .header-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 5px;
+        color: rgba(255,255,255,.76);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .header-dot {
+        width: 7px;
+        height: 7px;
+        background: #91f0c2;
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px rgba(145,240,194,.15);
+    }
+
+    .callback-page-header h1 {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 3px;
+        color: #fff;
+        font-size: clamp(23px,2.6vw,30px);
+        line-height: 1.08;
+        font-weight: 800;
+        letter-spacing: -.035em;
+    }
+
+    .callback-page-header h1 i {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        background: rgba(255,255,255,.15);
+        border-radius: 11px;
+        font-size: 15px;
+    }
+
+    .callback-page-header p {
+        max-width: 730px;
+        margin: 0;
+        color: rgba(255,255,255,.78);
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .header-badge {
+        flex: 0 0 auto;
+        min-width: 180px;
+        padding: 10px 13px;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.17);
+        border-radius: 13px;
+        backdrop-filter: blur(12px);
+    }
+
+    .header-badge strong {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 11px;
+    }
+
+    .header-badge span {
+        color: rgba(255,255,255,.70);
+        font-size: 9px;
+    }
+
+    .callback-stats-grid {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .callback-stat-card {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        min-height: 102px;
+        padding: 16px 76px 16px 17px;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--callback-border);
+        border-radius: 16px;
+        box-shadow: 0 8px 23px rgba(35,43,91,.055);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .callback-stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 13px 27px rgba(42,50,111,.10);
+    }
+
+    /* Statistic circle decorations removed */
+    .callback-stat-card::after {
+        display: none;
+        content: none;
+    }
+
+    .stat-content {
+        position: static;
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        align-items: center;
+    }
+
+    .stat-number {
+        margin-bottom: 4px;
+        color: var(--callback-text);
+        font-size: 23px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .stat-label {
+        color: var(--callback-muted);
+        font-size: 10px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    /* Icons shifted completely to right */
+    .stat-icon {
+        position: absolute;
+        top: 50%;
+        right: 17px;
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        color: var(--color);
+        background: var(--soft);
+        border-radius: 12px;
+        font-size: 15px;
+        transform: translateY(-50%);
+    }
+
+    .stat-total {
+        --color: #5c6cff;
+        --soft: #eef0ff;
+    }
+
+    .stat-pending {
+        --color: #3288e8;
+        --soft: #e6f2ff;
+    }
+
+    .stat-progress {
+        --color: #ef8b22;
+        --soft: #fff3dc;
+    }
+
+    .stat-completed {
+        --color: #12a66a;
+        --soft: #e1f8ed;
+    }
+
+    .callbacks-card {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--callback-border);
+        border-radius: 19px;
+        box-shadow: 0 11px 30px rgba(35,43,91,.06);
+    }
+
+    .callbacks-card-header {
+        display: flex;
+        min-height: 72px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 18px;
+        background: linear-gradient(100deg,#fafaff,#f6f2ff);
+        border-bottom: 1px solid var(--callback-border);
+    }
+
+    .card-heading {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .heading-icon {
+        display: grid;
+        flex: 0 0 39px;
+        width: 39px;
+        height: 39px;
+        place-items: center;
+        color: #fff;
+        background: linear-gradient(
+            135deg,
+            var(--callback-primary),
+            var(--callback-purple)
+        );
+        border-radius: 11px;
+        box-shadow: 0 8px 18px rgba(92,108,255,.23);
+    }
+
+    .callbacks-card-header h2 {
+        margin: 0 0 2px;
+        color: var(--callback-text);
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .callbacks-card-header p {
+        margin: 0;
+        color: var(--callback-muted);
+        font-size: 9px;
+    }
+
+    .record-count {
+        flex-shrink: 0;
+        padding: 6px 10px;
+        color: var(--callback-primary);
+        background: #eef0ff;
+        border-radius: 20px;
+        font-size: 9px;
+        font-weight: 800;
+    }
+
+    .callbacks-card-body {
+        width: 100%;
+        min-width: 0;
+        padding: 17px;
+    }
+
+    .callback-filter-panel {
+        width: 100%;
+        min-width: 0;
+        margin-bottom: 16px;
+        padding: 14px;
+        background: linear-gradient(110deg,#fafbff,#f7f4ff);
+        border: 1px solid #e3e6f4;
+        border-radius: 14px;
+    }
+
+    .filter-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 11px;
+        color: var(--callback-text);
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .filter-title i {
+        color: var(--callback-primary);
+    }
+
+    .filter-grid {
+        display: grid;
+        width: 100%;
+        min-width: 0;
+        grid-template-columns: minmax(220px,350px) auto;
+        align-items: end;
+        justify-content: start;
+        gap: 11px;
+    }
+
+    .filter-field {
+        min-width: 0;
+    }
+
+    .filter-field label {
+        display: block;
+        margin-bottom: 6px;
+        color: #53627c;
+        font-size: 9px;
+        font-weight: 750;
+    }
+
+    .filter-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 39px;
+        padding: 8px 11px;
+        color: var(--callback-text);
+        background: #fff;
+        border: 1px solid #dfe3ef;
+        border-radius: 10px;
+        outline: none;
+        font-size: 10px;
+    }
+
+    .filter-control:focus {
+        border-color: var(--callback-primary);
+        box-shadow: 0 0 0 3px rgba(92,108,255,.10);
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .filter-button {
+        display: inline-flex;
+        min-height: 39px;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-size: 9px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .search-button {
+        color: #fff;
+        background: linear-gradient(
+            135deg,
+            var(--callback-primary),
+            var(--callback-primary-dark)
+        );
+        border: 0;
+        box-shadow: 0 8px 18px rgba(92,108,255,.22);
+    }
+
+    .reset-button {
+        color: #64728a;
+        background: #fff;
+        border: 1px solid #d9ddea;
+    }
+
+    .callbacks-table-wrap {
+        width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        border: 1px solid var(--callback-border);
+        border-radius: 13px;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd0e0 transparent;
+    }
+
+    .callbacks-table {
+        width: 100%;
+        min-width: 1050px;
+        margin: 0;
+        border-spacing: 0;
+        border-collapse: collapse;
+    }
+
+    .callbacks-table th {
+        padding: 11px 12px;
+        color: #596780;
+        background: linear-gradient(180deg,#f7f8fc,#f1f3f9);
+        border-bottom: 1px solid #e0e4ef;
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: .05em;
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .callbacks-table td {
+        max-width: 230px;
+        padding: 11px 12px;
+        color: #34425b;
+        border-bottom: 1px solid #eef0f5;
+        font-size: 10px;
+        vertical-align: middle;
+    }
+
+    .callbacks-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .callbacks-table tbody tr:hover {
+        background: #fafaff;
+    }
+
+    .contact-cell {
+        display: flex;
+        min-width: 140px;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .contact-avatar {
+        display: grid;
+        flex: 0 0 31px;
+        width: 31px;
+        height: 31px;
+        place-items: center;
+        color: var(--callback-primary);
+        background: #eef0ff;
+        border-radius: 9px;
+        font-size: 9px;
+        font-weight: 800;
+    }
+
+    .contact-name {
+        overflow: hidden;
+        color: var(--callback-text);
+        font-weight: 750;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .phone-number {
+        color: #4d5f7b;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .campaign-badge,
+    .callback-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 8px;
+        border-radius: 20px;
+        font-size: 8px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .campaign-badge {
+        max-width: 150px;
+        overflow: hidden;
+        color: #6942bd;
+        background: #f1e9ff;
+        text-overflow: ellipsis;
+    }
+
+    .campaign-badge::before,
+    .callback-status::before {
+        flex: 0 0 6px;
+        width: 6px;
+        height: 6px;
+        background: currentColor;
+        border-radius: 50%;
+        content: "";
+    }
+
+    .status-pending {
+        color: #4864c9;
+        background: #e7ecff;
+    }
+
+    .status-progress {
+        color: #b36c0a;
+        background: #fff0d4;
+    }
+
+    .status-completed {
+        color: #087d51;
+        background: #dcf7e9;
+    }
+
+    .status-cancelled {
+        color: #c33850;
+        background: #ffe7eb;
+    }
+
+    .status-default {
+        color: #607089;
+        background: #e9edf3;
+    }
+
+    .date-value {
+        display: block;
+        color: #35445c;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .time-value {
+        display: block;
+        margin-top: 2px;
+        color: #98a2b5;
+        font-size: 8px;
+    }
+
+    .callback-notes {
+        display: block;
+        min-width: 175px;
+        max-width: 300px;
+        color: #5d6b83;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+    .callbacks-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 2px 0;
+        color: var(--callback-muted);
+        font-size: 9px;
+    }
+
+    .callbacks-footer strong {
+        color: var(--callback-text);
+    }
+
+    .callbacks-empty {
+        height: 280px;
+        padding: 35px 20px !important;
+        text-align: center;
+    }
+
+    .empty-icon {
+        display: grid;
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 12px;
+        place-items: center;
+        color: var(--callback-primary);
+        background: linear-gradient(135deg,#eef0ff,#f1e8ff);
+        border-radius: 18px;
+        font-size: 20px;
+    }
+
+    .callbacks-empty strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--callback-text);
+        font-size: 12px;
+    }
+
+    .callbacks-empty span {
+        color: var(--callback-muted);
+        font-size: 9px;
+    }
+
+    @@media (max-width: 1050px) {
+        .callback-stats-grid {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .callbacks-page {
+            padding: 14px;
+        }
+
+        .callback-page-header {
+            min-height: auto;
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 15px 18px;
+        }
+
+        .header-badge {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-actions {
+            width: 100%;
+        }
+
+        .filter-button {
+            flex: 1;
+        }
+
+        .callbacks-card-header,
+        .callbacks-footer {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .callback-stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-actions {
+            flex-direction: column;
+        }
+
+        .filter-button {
+            width: 100%;
+        }
+    }
+</style>

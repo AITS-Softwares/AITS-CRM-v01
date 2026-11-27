@@ -1,0 +1,1010 @@
+﻿@model Erp_Aits.Models.LeadViewModel
+
+@{
+    ViewData["Title"] = "Create Lead";
+    ViewData["Module"] = "CRM";
+    ViewData["Icon"] = "plus-circle";
+}
+
+<style>
+    :root {
+        --primary:#5c6cff;
+        --primary-dark:#4656e8;
+        --purple:#814de8;
+        --green:#12a66a;
+        --orange:#ef8b22;
+        --red:#e64e69;
+        --blue:#3288e8;
+        --text:#17213a;
+        --muted:#7e8ba6;
+        --border:#e6e9f3;
+        --background:#f5f6fb;
+    }
+
+    * { box-sizing:border-box; }
+
+    .create-lead-page {
+        min-height:100vh;
+        padding:1.4rem;
+        color:var(--text);
+        background:
+            radial-gradient(circle at 95% 0,rgba(153,102,255,.13),transparent 330px),
+            var(--background);
+    }
+
+    .create-header {
+        position:relative;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:1rem;
+        overflow:hidden;
+        margin-bottom:1.1rem;
+        padding:1rem 1.5rem;
+        min-height:130px;
+        border-radius:20px;
+        color:#fff;
+        background:linear-gradient(125deg,#4856df,#6574ff 52%,#8352e8);
+        box-shadow:0 15px 32px rgba(76,87,215,.20);
+    }
+
+    .create-header::before,
+    .create-header::after {
+        content:"";
+        position:absolute;
+        border-radius:50%;
+        background:rgba(255,255,255,.08);
+    }
+
+    .create-header::before {
+        top:-115px;
+        right:190px;
+        width:230px;
+        height:230px;
+    }
+
+    .create-header::after {
+        right:-55px;
+        bottom:-140px;
+        width:260px;
+        height:260px;
+    }
+
+    .header-content,
+    .back-button {
+        position:relative;
+        z-index:1;
+    }
+
+    .header-label {
+        display:flex;
+        align-items:center;
+        gap:.4rem;
+        margin-bottom:.35rem;
+        color:rgba(255,255,255,.76);
+        font-size:.58rem;
+        font-weight:800;
+        letter-spacing:.1em;
+        text-transform:uppercase;
+    }
+
+    .header-dot {
+        width:7px;
+        height:7px;
+        border-radius:50%;
+        background:#91f0c2;
+        box-shadow:0 0 0 4px rgba(145,240,194,.15);
+    }
+
+    .create-header h1 {
+        display:flex;
+        align-items:center;
+        gap:.6rem;
+        margin:0 0 .25rem;
+        color:#fff;
+        font-size:clamp(1.35rem,2.4vw,1.8rem);
+        font-weight:800;
+        line-height:1.1;
+    }
+
+    .create-header h1 i {
+        width:39px;
+        height:39px;
+        display:grid;
+        place-items:center;
+        border-radius:12px;
+        background:rgba(255,255,255,.15);
+        font-size:.9rem;
+    }
+
+    .create-header p {
+        margin:0;
+        color:rgba(255,255,255,.78);
+        font-size:.68rem;
+        line-height:1.4;
+    }
+
+    .back-button {
+        min-height:40px;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:.4rem;
+        padding:0 .9rem;
+        border:1px solid rgba(255,255,255,.25);
+        border-radius:11px;
+        color:var(--primary-dark);
+        background:#fff;
+        box-shadow:0 8px 18px rgba(31,38,116,.15);
+        font-size:.65rem;
+        font-weight:800;
+        text-decoration:none;
+        white-space:nowrap;
+    }
+
+    .back-button:hover {
+        color:var(--primary);
+        transform:translateY(-2px);
+    }
+
+    .create-form-card {
+        padding:1.1rem;
+        border:1px solid var(--border);
+        border-radius:20px;
+        background:#fff;
+        box-shadow:0 11px 28px rgba(35,43,91,.055);
+    }
+
+    .form-intro {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:1rem;
+        margin-bottom:1rem;
+        padding:.8rem 1rem;
+        border:1px solid #e3e6fa;
+        border-radius:15px;
+        background:linear-gradient(100deg,#fafaff,#f6f2ff);
+    }
+
+    .intro-left {
+        display:flex;
+        align-items:center;
+        gap:.7rem;
+    }
+
+    .intro-icon {
+        width:38px;
+        height:38px;
+        display:grid;
+        place-items:center;
+        border-radius:11px;
+        color:#fff;
+        background:linear-gradient(135deg,var(--primary),var(--purple));
+        box-shadow:0 8px 17px rgba(92,108,255,.21);
+        font-size:.9rem;
+    }
+
+    .form-intro h2 {
+        margin:0 0 .12rem;
+        font-size:.84rem;
+        font-weight:800;
+    }
+
+    .form-intro p {
+        margin:0;
+        color:var(--muted);
+        font-size:.6rem;
+    }
+
+    .required-note {
+        color:var(--muted);
+        font-size:.58rem;
+    }
+
+    .required-note strong { color:var(--red); }
+
+    .crm-alert,
+    .validation-summary-errors {
+        margin-bottom:.9rem;
+        padding:.7rem .9rem;
+        border:1px solid #ffd5dc;
+        border-radius:11px;
+        color:#b9344b;
+        background:#fff0f2;
+        font-size:.7rem;
+    }
+
+    .validation-summary-valid { display:none; }
+
+    .lead-section {
+        overflow:hidden;
+        margin-bottom:1rem;
+        border:1px solid var(--section-border);
+        border-radius:16px;
+        background:#fff;
+        transition:box-shadow .2s;
+    }
+
+    .lead-section:hover {
+        box-shadow:0 11px 24px rgba(35,43,91,.065);
+    }
+
+    .lead-section-header {
+        display:flex;
+        align-items:center;
+        gap:.7rem;
+        padding:.75rem 1rem;
+        border-bottom:1px solid var(--section-border);
+        background:var(--section-background);
+    }
+
+    .section-number {
+        width:34px;
+        height:34px;
+        display:grid;
+        place-items:center;
+        flex-shrink:0;
+        border-radius:10px;
+        color:#fff;
+        background:var(--section-gradient);
+        box-shadow:0 7px 14px var(--section-shadow);
+        font-size:.62rem;
+        font-weight:800;
+    }
+
+    .section-title h3 {
+        margin:0 0 .1rem;
+        color:var(--text);
+        font-size:.76rem;
+        font-weight:800;
+    }
+
+    .section-title p {
+        margin:0;
+        color:var(--muted);
+        font-size:.56rem;
+    }
+
+    .section-tag {
+        margin-left:auto;
+        padding:.28rem .55rem;
+        border-radius:20px;
+        color:var(--section-color);
+        background:#fff;
+        font-size:.52rem;
+        font-weight:800;
+    }
+
+    .section-primary {
+        --section-color:#5c6cff;
+        --section-border:#e1e4ff;
+        --section-background:#f8f8ff;
+        --section-gradient:linear-gradient(135deg,#7884ff,#4e5de7);
+        --section-shadow:rgba(92,108,255,.20);
+    }
+
+    .section-contact {
+        --section-color:#3288e8;
+        --section-border:#dcecff;
+        --section-background:#f5faff;
+        --section-gradient:linear-gradient(135deg,#69b0f5,#287bd2);
+        --section-shadow:rgba(50,136,232,.20);
+    }
+
+    .section-organization {
+        --section-color:#814de8;
+        --section-border:#eadffc;
+        --section-background:#fbf8ff;
+        --section-gradient:linear-gradient(135deg,#a675ed,#7441cf);
+        --section-shadow:rgba(129,77,232,.20);
+    }
+
+    .section-address {
+        --section-color:#12a66a;
+        --section-border:#d7f0e4;
+        --section-background:#f5fcf8;
+        --section-gradient:linear-gradient(135deg,#4bce98,#0b9c63);
+        --section-shadow:rgba(18,166,106,.20);
+    }
+
+    .section-classification {
+        --section-color:#ef8b22;
+        --section-border:#fae6c7;
+        --section-background:#fffbf4;
+        --section-gradient:linear-gradient(135deg,#ffb550,#df7a0e);
+        --section-shadow:rgba(239,139,34,.20);
+    }
+
+    .lead-section-body {
+        padding:1rem;
+    }
+
+    .lead-grid {
+        display:grid;
+        grid-template-columns:repeat(12,minmax(0,1fr));
+        align-items:start;
+        column-gap:1rem;
+        row-gap:.85rem;
+    }
+
+    .span-2 { grid-column:span 2; }
+    .span-3 { grid-column:span 3; }
+    .span-4 { grid-column:span 4; }
+    .span-6 { grid-column:span 6; }
+
+    .lead-field {
+        width:100%;
+        min-width:0;
+        margin:0;
+        padding:0;
+    }
+
+    .lead-label {
+        display:block;
+        min-height:15px;
+        margin:0 0 .3rem;
+        color:#45536d;
+        font-size:.62rem;
+        font-weight:700;
+        line-height:1.25;
+    }
+
+    .lead-label.required::after {
+        content:" *";
+        color:var(--red);
+    }
+
+    .lead-control {
+        display:block;
+        width:100% !important;
+        min-width:0;
+        height:39px;
+        min-height:39px;
+        margin:0;
+        padding:.42rem .65rem;
+        border:1.5px solid #dfe3ef;
+        border-radius:9px;
+        outline:none;
+        color:var(--text);
+        background:#fbfcff;
+        font-size:.7rem;
+        line-height:1.2;
+        transition:border-color .2s,box-shadow .2s;
+    }
+
+    select.lead-control { padding-right:1.8rem; }
+
+    input[type="date"].lead-control {
+        padding-right:.45rem;
+    }
+
+    .lead-control::placeholder {
+        color:#a0aabd;
+        font-size:.67rem;
+    }
+
+    .lead-control:hover {
+        border-color:#c9cede;
+    }
+
+    .lead-control:focus {
+        border-color:var(--primary);
+        background:#fff;
+        box-shadow:0 0 0 3px rgba(92,108,255,.10);
+    }
+
+    .lead-control.input-validation-error {
+        border-color:var(--red);
+    }
+
+    .field-error {
+        display:block;
+        min-height:11px;
+        margin-top:.2rem;
+        color:var(--red);
+        font-size:.56rem;
+    }
+
+    .form-actions {
+        position:sticky;
+        bottom:10px;
+        z-index:5;
+        display:flex;
+        justify-content:flex-end;
+        gap:.6rem;
+        padding:.8rem .9rem;
+        border:1px solid #e4e6f2;
+        border-radius:14px;
+        background:rgba(255,255,255,.94);
+        backdrop-filter:blur(14px);
+        box-shadow:0 12px 30px rgba(35,43,91,.12);
+    }
+
+    .action-button {
+        min-height:42px;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:.4rem;
+        padding:0 1.1rem;
+        border:0;
+        border-radius:11px;
+        font-size:.68rem;
+        font-weight:800;
+        text-decoration:none;
+        cursor:pointer;
+    }
+
+    .save-button {
+        color:#fff;
+        background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+        box-shadow:0 9px 19px rgba(92,108,255,.23);
+    }
+
+    .save-button:hover {
+        color:#fff;
+        transform:translateY(-2px);
+    }
+
+    .cancel-button {
+        border:1.5px solid #d9ddea;
+        color:#64728a;
+        background:#fff;
+    }
+
+    .cancel-button:hover {
+        color:var(--primary);
+        border-color:var(--primary);
+    }
+
+    @@media(max-width:1100px) {
+        .span-2,
+        .span-3 { grid-column:span 4; }
+
+        .span-4,
+        .span-6 { grid-column:span 6; }
+    }
+
+    @@media(max-width:768px) {
+        .create-lead-page { padding:.8rem; }
+
+        .create-header {
+            align-items:flex-start;
+            flex-direction:column;
+            min-height:auto;
+            padding:1.1rem;
+        }
+
+        .create-form-card { padding:.8rem; }
+
+        .lead-grid {
+            grid-template-columns:repeat(2,minmax(0,1fr));
+        }
+
+        .span-2,
+        .span-3,
+        .span-4,
+        .span-6 {
+            grid-column:span 1;
+        }
+
+        .section-tag { display:none; }
+        .form-actions { position:static; }
+    }
+
+    @@media(max-width:480px) {
+        .lead-grid { grid-template-columns:1fr; }
+
+        .span-2,
+        .span-3,
+        .span-4,
+        .span-6 {
+            grid-column:1;
+        }
+
+        .form-intro {
+            align-items:flex-start;
+            flex-direction:column;
+        }
+
+        .form-actions {
+            flex-direction:column-reverse;
+        }
+
+        .action-button,
+        .back-button {
+            width:100%;
+        }
+    }
+</style>
+
+<div class="create-lead-page">
+    <section class="create-header">
+        <div class="header-content">
+            <div class="header-label">
+                <span class="header-dot"></span>
+                CRM lead management
+            </div>
+
+            <h1>
+                <i class="fas fa-user-plus"></i>
+                Create New Lead
+            </h1>
+
+            <p>
+                Add a prospect and capture their contact,
+                organization and qualification information.
+            </p>
+        </div>
+
+        <a asp-action="Index" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            Back to Leads
+        </a>
+    </section>
+
+    <section class="create-form-card">
+        <div class="form-intro">
+            <div class="intro-left">
+                <div class="intro-icon">
+                    <i class="fas fa-address-card"></i>
+                </div>
+
+                <div>
+                    <h2>Lead Information</h2>
+                    <p>Complete the sections below to create a CRM lead.</p>
+                </div>
+            </div>
+
+            <div class="required-note">
+                Fields marked <strong>*</strong> are required
+            </div>
+        </div>
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="crm-alert">
+                <i class="fas fa-exclamation-circle"></i>
+                @TempData["Error"]
+            </div>
+        }
+
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"></div>
+
+            <section class="lead-section section-primary">
+                <header class="lead-section-header">
+                    <div class="section-number">01</div>
+
+                    <div class="section-title">
+                        <h3>Primary Contact</h3>
+                        <p>Identity, ownership and job details</p>
+                    </div>
+
+                    <span class="section-tag">Contact details</span>
+                </header>
+
+                <div class="lead-section-body">
+                    <div class="lead-grid">
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.Salutation"
+                                   class="lead-label"></label>
+
+                            <select asp-for="Lead.Salutation"
+                                    class="lead-control"
+                                    asp-items="@(new SelectList(Model.SalutationList))">
+                                <option value="">None</option>
+                            </select>
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.FirstName"
+                                   class="lead-label required"></label>
+
+                            <input asp-for="Lead.FirstName"
+                                   class="lead-control"
+                                   placeholder="First name" />
+
+                            <span asp-validation-for="Lead.FirstName"
+                                  class="field-error"></span>
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.MiddleName"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.MiddleName"
+                                   class="lead-control"
+                                   placeholder="Middle name" />
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.LastName"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.LastName"
+                                   class="lead-control"
+                                   placeholder="Last name" />
+                        </div>
+
+                        <div class="lead-field span-4">
+                            <label asp-for="Lead.JobTitle"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.JobTitle"
+                                   class="lead-control"
+                                   placeholder="Job title" />
+                        </div>
+
+                        <div class="lead-field span-4">
+                            <label asp-for="Lead.Gender"
+                                   class="lead-label"></label>
+
+                            <select asp-for="Lead.Gender"
+                                    class="lead-control"
+                                    asp-items="@(new SelectList(Model.GenderList))">
+                                <option value="">Select gender</option>
+                            </select>
+                        </div>
+
+                        <div class="lead-field span-4">
+                            <label asp-for="Lead.LeadOwner"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.LeadOwner"
+                                   class="lead-control"
+                                   placeholder="Lead owner" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="lead-section section-contact">
+                <header class="lead-section-header">
+                    <div class="section-number">02</div>
+
+                    <div class="section-title">
+                        <h3>Contact & Social</h3>
+                        <p>Email, phone, website and messaging</p>
+                    </div>
+
+                    <span class="section-tag">Communication</span>
+                </header>
+
+                <div class="lead-section-body">
+                    <div class="lead-grid">
+                        <div class="lead-field span-4">
+                            <label asp-for="Lead.Email"
+                                   class="lead-label required"></label>
+
+                            <input asp-for="Lead.Email"
+                                   class="lead-control"
+                                   type="email"
+                                   placeholder="example@company.com" />
+
+                            <span asp-validation-for="Lead.Email"
+                                  class="field-error"></span>
+                        </div>
+
+                        <div class="lead-field span-4">
+                            <label asp-for="Lead.MobileNo"
+                                   class="lead-label required"></label>
+
+                            <input asp-for="Lead.MobileNo"
+                                   class="lead-control"
+                                   placeholder="Mobile number" />
+
+                            <span asp-validation-for="Lead.MobileNo"
+                                  class="field-error"></span>
+                        </div>
+
+                        <div class="lead-field span-4">
+                            <label asp-for="Lead.WhatsApp"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.WhatsApp"
+                                   class="lead-control"
+                                   placeholder="WhatsApp number" />
+                        </div>
+
+                        <div class="lead-field span-4">
+                            <label asp-for="Lead.Website"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.Website"
+                                   class="lead-control"
+                                   placeholder="https://example.com" />
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.Phone"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.Phone"
+                                   class="lead-control"
+                                   placeholder="Phone number" />
+                        </div>
+
+                        <div class="lead-field span-2">
+                            <label asp-for="Lead.PhoneExt"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.PhoneExt"
+                                   class="lead-control"
+                                   placeholder="Ext" />
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.Fax"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.Fax"
+                                   class="lead-control"
+                                   placeholder="Fax number" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="lead-section section-organization">
+                <header class="lead-section-header">
+                    <div class="section-number">03</div>
+
+                    <div class="section-title">
+                        <h3>Organization Details</h3>
+                        <p>Company, industry and business information</p>
+                    </div>
+
+                    <span class="section-tag">Company profile</span>
+                </header>
+
+                <div class="lead-section-body">
+                    <div class="lead-grid">
+                        <div class="lead-field span-6">
+                            <label asp-for="Lead.OrganizationName"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.OrganizationName"
+                                   class="lead-control"
+                                   placeholder="Organization name" />
+                        </div>
+
+                        <div class="lead-field span-6">
+                            <label asp-for="Lead.Industry"
+                                   class="lead-label"></label>
+
+                            <select asp-for="Lead.Industry"
+                                    class="lead-control"
+                                    asp-items="@(new SelectList(Model.IndustryList))">
+                                <option value="">Select industry</option>
+                            </select>
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.AnnualRevenue"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.AnnualRevenue"
+                                   class="lead-control"
+                                   placeholder="Annual revenue" />
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.Employees"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.Employees"
+                                   class="lead-control"
+                                   placeholder="Employees" />
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.MarketSegment"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.MarketSegment"
+                                   class="lead-control"
+                                   placeholder="Market segment" />
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.Territory"
+                                   class="lead-label"></label>
+
+                            <select asp-for="Lead.Territory"
+                                    class="lead-control"
+                                    asp-items="@(new SelectList(Model.TerritoryList))">
+                                <option value="">Select territory</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="lead-section section-address">
+                <header class="lead-section-header">
+                    <div class="section-number">04</div>
+
+                    <div class="section-title">
+                        <h3>Address Information</h3>
+                        <p>Area, city, state and country</p>
+                    </div>
+
+                    <span class="section-tag">Location</span>
+                </header>
+
+                <div class="lead-section-body">
+                    <div class="lead-grid">
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.Area"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.Area"
+                                   class="lead-control"
+                                   placeholder="Area or locality" />
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.City"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.City"
+                                   class="lead-control"
+                                   placeholder="City" />
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.State"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.State"
+                                   class="lead-control"
+                                   placeholder="State" />
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.Country"
+                                   class="lead-label"></label>
+
+                            <select asp-for="Lead.Country"
+                                    class="lead-control"
+                                    asp-items="@(new SelectList(Model.CountryList))">
+                                <option value="">Select country</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="lead-section section-classification">
+                <header class="lead-section-header">
+                    <div class="section-number">05</div>
+
+                    <div class="section-title">
+                        <h3>Lead Classification</h3>
+                        <p>Status, source and qualification details</p>
+                    </div>
+
+                    <span class="section-tag">CRM classification</span>
+                </header>
+
+                <div class="lead-section-body">
+                    <div class="lead-grid">
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.Status"
+                                   class="lead-label required"></label>
+
+                            <select asp-for="Lead.Status"
+                                    class="lead-control"
+                                    asp-items="@(new SelectList(Model.StatusList))">
+                                <option value="">Select status</option>
+                            </select>
+
+                            <span asp-validation-for="Lead.Status"
+                                  class="field-error"></span>
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.LeadType"
+                                   class="lead-label"></label>
+
+                            <select asp-for="Lead.LeadType"
+                                    class="lead-control"
+                                    asp-items="@(new SelectList(Model.LeadTypeList))">
+                                <option value="">Select type</option>
+                            </select>
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.Source"
+                                   class="lead-label"></label>
+
+                            <select asp-for="Lead.Source"
+                                    class="lead-control"
+                                    asp-items="@(new SelectList(Model.SourceList))">
+                                <option value="">Select source</option>
+                            </select>
+                        </div>
+
+                        <div class="lead-field span-3">
+                            <label asp-for="Lead.RequestType"
+                                   class="lead-label"></label>
+
+                            <select asp-for="Lead.RequestType"
+                                    class="lead-control"
+                                    asp-items="@(new SelectList(Model.RequestTypeList))">
+                                <option value="">Select request type</option>
+                            </select>
+                        </div>
+
+                        <div class="lead-field span-4">
+                            <label asp-for="Lead.QualificationStatus"
+                                   class="lead-label"></label>
+
+                            <select asp-for="Lead.QualificationStatus"
+                                    class="lead-control"
+                                    asp-items="@(new SelectList(Model.QualificationStatusList))">
+                                <option value="">Select qualification</option>
+                            </select>
+                        </div>
+
+                        <div class="lead-field span-4">
+                            <label asp-for="Lead.QualifiedBy"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.QualifiedBy"
+                                   class="lead-control"
+                                   placeholder="Qualified by" />
+                        </div>
+
+                        <div class="lead-field span-4">
+                            <label asp-for="Lead.QualifiedOn"
+                                   class="lead-label"></label>
+
+                            <input asp-for="Lead.QualifiedOn"
+                                   class="lead-control"
+                                   type="date" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <a asp-action="Index"
+                   class="action-button cancel-button">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="action-button save-button">
+                    <i class="fas fa-save"></i>
+                    Create Lead
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+            setTimeout(function () {
+                $('.crm-alert').fadeOut('slow');
+            }, 5000);
+
+            $('.lead-control').on('input change', function () {
+                if ($(this).val()) {
+                    $(this).removeClass('input-validation-error');
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,108 @@
+@model Erp_Aits.Models.EventDetailsViewModel
+
+@{
+    ViewData["Title"] = "Event Details";
+    ViewData["Module"] = "Events";
+    ViewData["Icon"] = "calendar-check";
+    var item = Model.Event;
+    var isLeadEvent = item.LeadId.HasValue;
+    var relatedName = isLeadEvent ? item.LeadName : item.OpportunityName;
+    var backController = isLeadEvent ? "LeadEvents" : "OpportunityEvents";
+    var backRoute = isLeadEvent
+        ? new Microsoft.AspNetCore.Routing.RouteValueDictionary { ["leadId"] = item.LeadId }
+        : new Microsoft.AspNetCore.Routing.RouteValueDictionary { ["opportunityId"] = item.OpportunityId };
+    var hasLocation = Model.CheckInLatitude.HasValue && Model.CheckInLongitude.HasValue;
+}
+
+<div class="event-details-page">
+    <header class="details-hero">
+        <div>
+            <span class="details-kicker">CRM EVENT DETAILS</span>
+            <h1>@item.Summary</h1>
+            <p>@item.EventType event for @(relatedName ?? "CRM record")</p>
+        </div>
+        <div class="details-actions">
+            <a href="@Url.Action("Index", backController, backRoute)" class="action-button back-button-details">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </header>
+
+    <section class="detail-card summary-card-details">
+        <div class="section-heading">
+            <i class="fas fa-align-left"></i>
+            <div><h2>Summary</h2><p>Event purpose and description</p></div>
+        </div>
+        <div class="summary-text">@item.Summary</div>
+    </section>
+
+    <div class="details-grid">
+        <section class="detail-card">
+            <div class="section-heading"><i class="fas fa-calendar-days"></i><div><h2>Event Information</h2><p>Scheduling and ownership details</p></div></div>
+            <dl class="detail-list">
+                <div><dt>Event ID</dt><dd>#@item.Id</dd></div>
+                <div><dt>Event Type</dt><dd>@item.EventType</dd></div>
+                <div><dt>Event Date</dt><dd>@item.EventDate.ToString("dd MMM yyyy, hh:mm tt")</dd></div>
+                <div><dt>Status</dt><dd><span class="status-pill">@item.Status</span></dd></div>
+                <div><dt>Assigned To</dt><dd>@(item.AssignedToName ?? "Unassigned")</dd></div>
+                <div><dt>@(isLeadEvent ? "Lead" : "Opportunity")</dt><dd>@(relatedName ?? "N/A")</dd></div>
+            </dl>
+        </section>
+
+        <section class="detail-card">
+            <div class="section-heading"><i class="fas fa-users"></i><div><h2>Co-Partners</h2><p>People attending this event</p></div></div>
+            @if (item.CoPartners.Any())
+            {
+                <div class="partner-list">
+                    @foreach (var partner in item.CoPartners)
+                    {
+                        <span><i class="fas fa-user"></i>@partner</span>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-detail">No co-partners were added.</div>
+            }
+        </section>
+
+        <section class="detail-card">
+            <div class="section-heading"><i class="fas fa-location-crosshairs"></i><div><h2>Attendance & Location</h2><p>Check-in and check-out tracking</p></div></div>
+            <dl class="detail-list">
+                <div><dt>Check In</dt><dd id="checkInValue">@(Model.CheckInTime?.ToString("dd MMM yyyy, hh:mm tt") ?? "Not checked in")</dd></div>
+                <div><dt>Check Out</dt><dd id="checkOutValue">@(Model.CheckOutTime?.ToString("dd MMM yyyy, hh:mm tt") ?? "Not checked out")</dd></div>
+                <div><dt>Latitude</dt><dd id="latitudeValue">@(Model.CheckInLatitude?.ToString() ?? "N/A")</dd></div>
+                <div><dt>Longitude</dt><dd id="longitudeValue">@(Model.CheckInLongitude?.ToString() ?? "N/A")</dd></div>
+            </dl>
+        </section>
+
+        <section class="detail-card">
+            <div class="section-heading"><i class="fas fa-clock-rotate-left"></i><div><h2>System Information</h2><p>Creation and modification history</p></div></div>
+            <dl class="detail-list">
+                <div><dt>Created By</dt><dd>@(item.CreatedBy ?? "N/A")</dd></div>
+                <div><dt>Created Date</dt><dd>@(item.CreatedDate == DateTime.MinValue ? "N/A" : item.CreatedDate.ToString("dd MMM yyyy, hh:mm tt"))</dd></div>
+                <div><dt>Modified By</dt><dd>@(item.ModifiedBy ?? "N/A")</dd></div>
+                <div><dt>Modified Date</dt><dd>@(item.ModifiedDate?.ToString("dd MMM yyyy, hh:mm tt") ?? "Never")</dd></div>
+                <div><dt>Attachment</dt><dd>
+                    @if (!string.IsNullOrWhiteSpace(item.AttachmentPath))
+                    { <a href="@item.AttachmentPath" target="_blank">View attachment</a> }
+                    else
+                    { <span>N/A</span> }
+                </dd></div>
+            </dl>
+        </section>
+    </div>
+</div>
+
+<style>
+    .event-details-page{min-height:100vh;padding:26px;background:#f5f6fb;color:#34405a;font-family:Inter,"Segoe UI",sans-serif}
+    .details-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:18px;padding:25px 28px;border-radius:21px;color:#fff;background:linear-gradient(120deg,#4656e8,#6472ff 58%,#814de8);box-shadow:0 15px 38px rgba(70,86,232,.2)}
+    .details-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.8}.details-hero h1{margin:5px 0;font-size:28px;font-weight:800}.details-hero p{margin:0;opacity:.82}
+    .details-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.action-button{display:inline-flex;min-height:42px;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border:0;border-radius:11px;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}
+    .check-button{color:#fff;background:#0fa968}.checkout-button{color:#fff;background:#ef8b22}.completed-button{color:#fff;background:#64748b}.location-button,.back-button-details{color:#4656e8;background:#fff}.action-button.disabled{pointer-events:none;opacity:.5}
+    .details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.detail-card{padding:20px;border:1px solid #e3e7f0;border-radius:17px;background:#fff;box-shadow:0 8px 24px rgba(29,42,81,.05)}.summary-card-details{margin-bottom:16px}
+    .section-heading{display:flex;align-items:center;gap:11px;margin-bottom:15px}.section-heading>i{display:grid;width:40px;height:40px;place-items:center;border-radius:11px;color:#fff;background:linear-gradient(135deg,#5c6cff,#814de8)}.section-heading h2{margin:0;color:#14213d;font-size:16px;font-weight:800}.section-heading p{margin:2px 0 0;color:#8691aa;font-size:11px}.summary-text{padding:14px;border-radius:11px;background:#f7f8fc;white-space:pre-wrap}
+    .detail-list{margin:0}.detail-list>div{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid #edf0f5}.detail-list>div:last-child{border-bottom:0}.detail-list dt{color:#8691aa;font-size:11px}.detail-list dd{margin:0;color:#14213d;font-size:12px;font-weight:700;text-align:right}.status-pill{padding:5px 9px;border-radius:999px;color:#9a6200;background:#fff1cf}.partner-list{display:flex;flex-wrap:wrap;gap:9px}.partner-list span{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border-radius:10px;color:#4656e8;background:#eef0ff;font-weight:700}.empty-detail{padding:20px;text-align:center;color:#8691aa;background:#f7f8fc;border-radius:11px}
+    @@media(max-width:900px){.details-hero{align-items:flex-start;flex-direction:column}.details-actions{justify-content:flex-start}.details-grid{grid-template-columns:1fr}}
+</style>
+

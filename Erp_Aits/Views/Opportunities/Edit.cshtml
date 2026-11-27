@@ -1,0 +1,1326 @@
+﻿@model Erp_Aits.Models.OpportunityViewModel
+
+@{
+    ViewData["Title"] = "Edit Opportunity";
+    ViewData["Module"] = "CRM";
+    ViewData["Icon"] = "edit";
+}
+
+<style>
+    :root {
+        --primary: #5c6cff;
+        --primary-dark: #4656e8;
+        --purple: #814de8;
+        --green: #12a66a;
+        --orange: #ef8b22;
+        --blue: #3288e8;
+        --red: #e64e69;
+        --text: #17213a;
+        --muted: #7e8ba6;
+        --border: #e4e7f1;
+        --background: #f5f6fb;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    .opportunity-edit-page {
+        min-height: 100vh;
+        padding: 1.2rem;
+        color: var(--text);
+        background:
+            radial-gradient(
+                circle at 97% 0,
+                rgba(129, 77, 232, .12),
+                transparent 320px
+            ),
+            var(--background);
+    }
+
+    .edit-container {
+        width: 100%;
+        max-width: 1450px;
+        margin: 0 auto;
+    }
+
+    .edit-hero {
+        position: relative;
+        min-height: 122px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        overflow: hidden;
+        margin-bottom: .9rem;
+        padding: 1rem 1.4rem;
+        border-radius: 20px;
+        color: #fff;
+        background:
+            linear-gradient(
+                120deg,
+                #4654dd 0%,
+                #6473ff 52%,
+                #844fe7 100%
+            );
+        box-shadow: 0 16px 35px rgba(76, 87, 215, .21);
+    }
+
+    .edit-hero::before,
+    .edit-hero::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .08);
+    }
+
+    .edit-hero::before {
+        top: -115px;
+        right: 165px;
+        width: 245px;
+        height: 245px;
+    }
+
+    .edit-hero::after {
+        right: -65px;
+        bottom: -160px;
+        width: 290px;
+        height: 290px;
+    }
+
+    .hero-content,
+    .hero-actions {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-label {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        margin-bottom: .38rem;
+        color: rgba(255, 255, 255, .78);
+        font-size: .6rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .hero-label::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #8df0bf;
+        box-shadow: 0 0 0 5px rgba(141, 240, 191, .15);
+    }
+
+    .hero-title-row {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+    }
+
+    .hero-icon {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 14px;
+        color: #fff;
+        background: rgba(255, 255, 255, .16);
+        font-size: 1.1rem;
+    }
+
+    .edit-hero h1 {
+        margin: 0 0 .15rem;
+        color: #fff;
+        font-size: 1.55rem;
+        line-height: 1.1;
+        font-weight: 800;
+    }
+
+    .edit-hero p {
+        margin: 0;
+        color: rgba(255, 255, 255, .80);
+        font-size: .67rem;
+    }
+
+    .hero-actions {
+        display: flex;
+        align-items: center;
+        gap: .42rem;
+    }
+
+    .hero-button {
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .35rem;
+        padding: 0 .82rem;
+        border: 1px solid rgba(255, 255, 255, .25);
+        border-radius: 10px;
+        color: #fff;
+        background: rgba(255, 255, 255, .14);
+        font-size: .62rem;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .hero-button.back {
+        color: var(--primary-dark);
+        background: #fff;
+    }
+
+    .hero-button:hover {
+        color: var(--primary-dark);
+        background: #fff;
+        transform: translateY(-2px);
+    }
+
+    .edit-card {
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 19px;
+        background: #fff;
+        box-shadow: 0 11px 30px rgba(35, 43, 91, .06);
+    }
+
+    .edit-card-header {
+        min-height: 67px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .8rem 1rem;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(100deg, #fafaff, #f6f2ff);
+    }
+
+    .card-heading {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+    }
+
+    .heading-icon {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 11px;
+        color: #fff;
+        background: linear-gradient(135deg, var(--primary), var(--purple));
+    }
+
+    .edit-card-header h2 {
+        margin: 0 0 .08rem;
+        font-size: .82rem;
+        font-weight: 800;
+    }
+
+    .edit-card-header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: .57rem;
+    }
+
+    .opportunity-number {
+        padding: .32rem .65rem;
+        border-radius: 20px;
+        color: var(--primary);
+        background: #eef0ff;
+        font-size: .57rem;
+        font-weight: 800;
+    }
+
+    .edit-card-body {
+        padding: .9rem;
+    }
+
+    .crm-alert {
+        position: relative;
+        margin-bottom: .8rem;
+        padding: .7rem 2.4rem .7rem .85rem;
+        border: 0;
+        border-radius: 11px;
+        color: #b63249;
+        background: #ffe9ed;
+        font-size: .64rem;
+    }
+
+    .crm-alert .btn-close {
+        position: absolute;
+        top: 50%;
+        right: .65rem;
+        transform: translateY(-50%) scale(.7);
+    }
+
+    .validation-summary-errors {
+        margin-bottom: .8rem;
+        padding: .7rem .85rem;
+        border-radius: 11px;
+        color: #b63249;
+        background: #ffe9ed;
+        font-size: .62rem;
+    }
+
+    .validation-summary-errors ul {
+        margin: .25rem 0 0;
+        padding-left: 1rem;
+    }
+
+    .form-sections {
+        display: grid;
+        gap: .8rem;
+    }
+
+    .form-section {
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: #fff;
+    }
+
+    .section-header {
+        min-height: 53px;
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        padding: .65rem .8rem;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(105deg, #fafaff, #f7f4ff);
+    }
+
+    .section-number {
+        width: 35px;
+        height: 35px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 10px;
+        color: #fff;
+        background: linear-gradient(135deg, var(--primary), var(--purple));
+        font-size: .62rem;
+        font-weight: 800;
+    }
+
+    .section-number.purple {
+        background: linear-gradient(135deg, #9362ef, #7141d8);
+    }
+
+    .section-number.orange {
+        background: linear-gradient(135deg, #f4a12a, #e47b14);
+    }
+
+    .section-number.blue {
+        background: linear-gradient(135deg, #4094ed, #2674d3);
+    }
+
+    .section-number.gray {
+        background: linear-gradient(135deg, #8795ad, #64748b);
+    }
+
+    .section-header h3 {
+        margin: 0 0 .05rem;
+        font-size: .74rem;
+        font-weight: 800;
+    }
+
+    .section-header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: .54rem;
+    }
+
+    .section-tag {
+        margin-left: auto;
+        padding: .27rem .56rem;
+        border-radius: 20px;
+        color: var(--primary);
+        background: #eef0ff;
+        font-size: .53rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .section-body {
+        padding: .8rem;
+    }
+
+    .opportunity-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: .65rem .75rem;
+        align-items: start;
+    }
+
+    .span-3 {
+        grid-column: span 3;
+    }
+
+    .span-4 {
+        grid-column: span 4;
+    }
+
+    .span-6 {
+        grid-column: span 6;
+    }
+
+    .span-12 {
+        grid-column: span 12;
+    }
+
+    .form-field {
+        min-width: 0;
+    }
+
+    .field-label {
+        display: block;
+        min-height: 15px;
+        margin-bottom: .28rem;
+        color: #44516a;
+        font-size: .59rem;
+        line-height: 1.25;
+        font-weight: 800;
+    }
+
+    .required::after {
+        content: " *";
+        color: var(--red);
+    }
+
+    .field-control {
+        width: 100%;
+        height: 39px;
+        padding: 0 .72rem;
+        border: 1.5px solid #dfe3ef;
+        border-radius: 10px;
+        outline: none;
+        color: var(--text);
+        background: #fff;
+        font-size: .67rem;
+        transition: .2s ease;
+    }
+
+    .field-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(92, 108, 255, .10);
+    }
+
+    .field-control:disabled {
+        color: #66758e;
+        background: #f3f5f9;
+        cursor: not-allowed;
+    }
+
+    .field-validation {
+        display: block;
+        min-height: 13px;
+        margin-top: .2rem;
+        color: var(--red);
+        font-size: .52rem;
+        font-weight: 700;
+    }
+
+    .form-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        margin-top: .8rem;
+        padding: .75rem .9rem;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, .96);
+        box-shadow: 0 -8px 24px rgba(35, 43, 91, .07);
+        backdrop-filter: blur(10px);
+    }
+
+    .action-note {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        color: var(--muted);
+        font-size: .56rem;
+    }
+
+    .action-note i {
+        color: var(--primary);
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: .45rem;
+    }
+
+    .form-button {
+        height: 39px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .35rem;
+        padding: 0 .9rem;
+        border-radius: 10px;
+        font-size: .63rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .cancel-button {
+        border: 1.5px solid #d9ddea;
+        color: #64728a;
+        background: #fff;
+    }
+
+    .cancel-button:hover {
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .delete-button {
+        border: 0;
+        color: #fff;
+        background: linear-gradient(135deg, var(--red), #d73d59);
+    }
+
+    .update-button {
+        border: 0;
+        color: #fff;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        box-shadow: 0 8px 18px rgba(92, 108, 255, .23);
+    }
+
+    .update-button:hover,
+    .delete-button:hover {
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+    @@media (max-width: 1000px) {
+        .span-3,
+        .span-4 {
+            grid-column: span 6;
+        }
+    }
+
+    @@media (max-width: 750px) {
+        .opportunity-edit-page {
+            padding: .8rem;
+        }
+
+        .edit-hero {
+            min-height: auto;
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        .edit-hero h1 {
+            font-size: 1.35rem;
+        }
+
+        .hero-actions {
+            width: 100%;
+        }
+
+        .hero-button {
+            flex: 1;
+        }
+
+        .section-tag,
+        .opportunity-number {
+            display: none;
+        }
+
+        .span-3,
+        .span-4,
+        .span-6,
+        .span-12 {
+            grid-column: span 12;
+        }
+
+        .form-actions {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .action-note {
+            display: none;
+        }
+
+        .action-buttons {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .form-button {
+            flex: 1;
+        }
+    }
+</style>
+
+<div class="opportunity-edit-page">
+    <div class="edit-container">
+
+        <section class="edit-hero">
+            <div class="hero-content">
+                <div class="hero-label">
+                    CRM Sales Management
+                </div>
+
+                <div class="hero-title-row">
+                    <div class="hero-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+
+                    <div>
+                        <h1>Edit Opportunity</h1>
+                        <p>
+                            Update pipeline, organization and financial
+                            details for this opportunity.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-actions">
+                <a asp-action="Details"
+                   asp-route-id="@Model.Opportunity.Id"
+                   class="hero-button">
+                    <i class="fas fa-eye"></i>
+                    View Details
+                </a>
+
+                <a asp-action="Index"
+                   class="hero-button back">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Opportunities
+                </a>
+            </div>
+        </section>
+
+        <section class="edit-card">
+            <header class="edit-card-header">
+                <div class="card-heading">
+                    <div class="heading-icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+
+                    <div>
+                        <h2>Opportunity Information</h2>
+                        <p>
+                            Update the information in the sections below.
+                        </p>
+                    </div>
+                </div>
+
+                <span class="opportunity-number">
+                    Opportunity #@Model.Opportunity.Id
+                </span>
+            </header>
+
+            <div class="edit-card-body">
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger crm-alert">
+                        <i class="fas fa-exclamation-circle"></i>
+                        @TempData["Error"]
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+                    </div>
+                }
+
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly"></div>
+
+                    <input type="hidden"
+                           asp-for="Opportunity.Id" />
+
+                    <div class="form-sections">
+
+                        <section class="form-section">
+                            <header class="section-header">
+                                <div class="section-number">01</div>
+
+                                <div>
+                                    <h3>Opportunity Details</h3>
+                                    <p>
+                                        Pipeline stage and opportunity source
+                                    </p>
+                                </div>
+
+                                <span class="section-tag">
+                                    Pipeline details
+                                </span>
+                            </header>
+
+                            <div class="section-body">
+                                <div class="opportunity-grid">
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.OpportunityFrom"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="
+                                                    Opportunity.OpportunityFrom"
+                                                class="field-control"
+                                                asp-items="@(
+                                                    new SelectList(
+                                                        Model.OpportunityFromList
+                                                    )
+                                                )">
+                                            <option value="">
+                                                Select origin
+                                            </option>
+                                        </select>
+
+                                        <span asp-validation-for="
+                                                  Opportunity.OpportunityFrom"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.OpportunityType"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="
+                                                    Opportunity.OpportunityType"
+                                                class="field-control"
+                                                asp-items="@(
+                                                    new SelectList(
+                                                        Model.OpportunityTypeList
+                                                    )
+                                                )">
+                                            <option value="">
+                                                Select type
+                                            </option>
+                                        </select>
+
+                                        <span asp-validation-for="
+                                                  Opportunity.OpportunityType"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.SalesStage"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="
+                                                    Opportunity.SalesStage"
+                                                class="field-control"
+                                                asp-items="@(
+                                                    new SelectList(
+                                                        Model.SalesStageList
+                                                    )
+                                                )">
+                                            <option value="">
+                                                Select sales stage
+                                            </option>
+                                        </select>
+
+                                        <span asp-validation-for="
+                                                  Opportunity.SalesStage"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.ExpectedClosingDate"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="
+                                                   Opportunity.ExpectedClosingDate"
+                                               class="field-control"
+                                               type="date" />
+
+                                        <span asp-validation-for="
+                                                  Opportunity.ExpectedClosingDate"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.Probability"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="
+                                                   Opportunity.Probability"
+                                               class="field-control"
+                                               type="number"
+                                               min="0"
+                                               max="100"
+                                               placeholder="0 - 100" />
+
+                                        <span asp-validation-for="
+                                                  Opportunity.Probability"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.Source"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="
+                                                    Opportunity.Source"
+                                                class="field-control"
+                                                asp-items="@(
+                                                    new SelectList(
+                                                        Model.SourceList
+                                                    )
+                                                )">
+                                            <option value="">
+                                                Select source
+                                            </option>
+                                        </select>
+
+                                        <span asp-validation-for="
+                                                  Opportunity.Source"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="form-section">
+                            <header class="section-header">
+                                <div class="section-number purple">02</div>
+
+                                <div>
+                                    <h3>Organization Information</h3>
+                                    <p>
+                                        Company, market and location details
+                                    </p>
+                                </div>
+
+                                <span class="section-tag">
+                                    Business details
+                                </span>
+                            </header>
+
+                            <div class="section-body">
+                                <div class="opportunity-grid">
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.Employees"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="
+                                                   Opportunity.Employees"
+                                               class="field-control"
+                                               type="number"
+                                               placeholder="Employees" />
+
+                                        <span asp-validation-for="
+                                                  Opportunity.Employees"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.Industry"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="
+                                                    Opportunity.Industry"
+                                                class="field-control"
+                                                asp-items="@(
+                                                    new SelectList(
+                                                        Model.IndustryList
+                                                    )
+                                                )">
+                                            <option value="">
+                                                Select industry
+                                            </option>
+                                        </select>
+
+                                        <span asp-validation-for="
+                                                  Opportunity.Industry"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="Opportunity.City"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="Opportunity.City"
+                                               class="field-control"
+                                               placeholder="City" />
+
+                                        <span asp-validation-for="
+                                                  Opportunity.City"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="Opportunity.State"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="Opportunity.State"
+                                               class="field-control"
+                                               placeholder="State" />
+
+                                        <span asp-validation-for="
+                                                  Opportunity.State"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.Country"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="
+                                                    Opportunity.Country"
+                                                class="field-control"
+                                                asp-items="@(
+                                                    new SelectList(
+                                                        Model.CountryList
+                                                    )
+                                                )">
+                                            <option value="">
+                                                Select country
+                                            </option>
+                                        </select>
+
+                                        <span asp-validation-for="
+                                                  Opportunity.Country"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.AnnualRevenue"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="
+                                                   Opportunity.AnnualRevenue"
+                                               class="field-control"
+                                               type="number"
+                                               step="0.01"
+                                               placeholder="Annual revenue" />
+
+                                        <span asp-validation-for="
+                                                  Opportunity.AnnualRevenue"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.MarketSegment"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="
+                                                    Opportunity.MarketSegment"
+                                                class="field-control"
+                                                asp-items="@(
+                                                    new SelectList(
+                                                        Model.MarketSegmentList
+                                                    )
+                                                )">
+                                            <option value="">
+                                                Select market segment
+                                            </option>
+                                        </select>
+
+                                        <span asp-validation-for="
+                                                  Opportunity.MarketSegment"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.Website"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="
+                                                   Opportunity.Website"
+                                               class="field-control"
+                                               placeholder="https://..." />
+
+                                        <span asp-validation-for="
+                                                  Opportunity.Website"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.Territory"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="
+                                                    Opportunity.Territory"
+                                                class="field-control"
+                                                asp-items="@(
+                                                    new SelectList(
+                                                        Model.TerritoryList
+                                                    )
+                                                )">
+                                            <option value="">
+                                                Select territory
+                                            </option>
+                                        </select>
+
+                                        <span asp-validation-for="
+                                                  Opportunity.Territory"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="form-section">
+                            <header class="section-header">
+                                <div class="section-number orange">03</div>
+
+                                <div>
+                                    <h3>Opportunity Value</h3>
+                                    <p>
+                                        Currency and estimated sales value
+                                    </p>
+                                </div>
+
+                                <span class="section-tag">
+                                    Financial details
+                                </span>
+                            </header>
+
+                            <div class="section-body">
+                                <div class="opportunity-grid">
+                                    <div class="form-field span-6">
+                                        <label asp-for="
+                                            Opportunity.Currency"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="
+                                                    Opportunity.Currency"
+                                                class="field-control"
+                                                asp-items="@(
+                                                    new SelectList(
+                                                        Model.CurrencyList
+                                                    )
+                                                )">
+                                            <option value="">
+                                                Select currency
+                                            </option>
+                                        </select>
+
+                                        <span asp-validation-for="
+                                                  Opportunity.Currency"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-6">
+                                        <label asp-for="
+                                            Opportunity.Amount"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="
+                                                   Opportunity.Amount"
+                                               class="field-control"
+                                               type="number"
+                                               step="0.01"
+                                               min="0"
+                                               placeholder="Opportunity amount" />
+
+                                        <span asp-validation-for="
+                                                  Opportunity.Amount"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="form-section">
+                            <header class="section-header">
+                                <div class="section-number blue">04</div>
+
+                                <div>
+                                    <h3>Additional Information</h3>
+                                    <p>
+                                        Company, date and print language
+                                    </p>
+                                </div>
+
+                                <span class="section-tag">
+                                    Additional details
+                                </span>
+                            </header>
+
+                            <div class="section-body">
+                                <div class="opportunity-grid">
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.Company"
+                                               class="
+                                                   field-label
+                                                   required">
+                                        </label>
+
+                                        <input asp-for="
+                                                   Opportunity.Company"
+                                               class="field-control"
+                                               placeholder="Company name" />
+
+                                        <span asp-validation-for="
+                                                  Opportunity.Company"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.OpportunityDate"
+                                               class="field-label">
+                                        </label>
+
+                                        <input asp-for="
+                                                   Opportunity.OpportunityDate"
+                                               class="field-control"
+                                               type="date" />
+
+                                        <span asp-validation-for="
+                                                  Opportunity.OpportunityDate"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+
+                                    <div class="form-field span-4">
+                                        <label asp-for="
+                                            Opportunity.PrintLanguage"
+                                               class="field-label">
+                                        </label>
+
+                                        <select asp-for="
+                                                    Opportunity.PrintLanguage"
+                                                class="field-control"
+                                                asp-items="@(
+                                                    new SelectList(
+                                                        Model.LanguageList
+                                                    )
+                                                )">
+                                            <option value="">
+                                                Select language
+                                            </option>
+                                        </select>
+
+                                        <span asp-validation-for="
+                                                  Opportunity.PrintLanguage"
+                                              class="field-validation">
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="form-section">
+                            <header class="section-header">
+                                <div class="section-number gray">05</div>
+
+                                <div>
+                                    <h3>System Information</h3>
+                                    <p>
+                                        Read-only audit details
+                                    </p>
+                                </div>
+
+                                <span class="section-tag">
+                                    Audit information
+                                </span>
+                            </header>
+
+                            <div class="section-body">
+                                <div class="opportunity-grid">
+                                    <div class="form-field span-3">
+                                        <label class="field-label">
+                                            Created Date
+                                        </label>
+
+                                        <input class="field-control"
+                                               value="@Model.Opportunity.CreatedDate.ToString("dd MMM yyyy HH:mm")"
+                                               disabled />
+
+                                        <span class="field-validation"></span>
+                                    </div>
+
+                                    <div class="form-field span-3">
+                                        <label class="field-label">
+                                            Created By
+                                        </label>
+
+                                        <input class="field-control"
+                                               value="@(Model.Opportunity.CreatedBy ?? "System")"
+                                               disabled />
+
+                                        <span class="field-validation"></span>
+                                    </div>
+
+                                    <div class="form-field span-3">
+                                        <label class="field-label">
+                                            Modified Date
+                                        </label>
+
+                                        <input class="field-control"
+                                               value="@(Model.Opportunity.ModifiedDate?.ToString("dd MMM yyyy HH:mm") ?? "Never")"
+                                               disabled />
+
+                                        <span class="field-validation"></span>
+                                    </div>
+
+                                    <div class="form-field span-3">
+                                        <label class="field-label">
+                                            Modified By
+                                        </label>
+
+                                        <input class="field-control"
+                                               value="@(Model.Opportunity.ModifiedBy ?? "Never")"
+                                               disabled />
+
+                                        <span class="field-validation"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="form-actions">
+                        <div class="action-note">
+                            <i class="fas fa-shield-alt"></i>
+                            Review all changes before updating.
+                        </div>
+
+                        <div class="action-buttons">
+                            <a asp-action="Delete"
+                               asp-route-id="@Model.Opportunity.Id"
+                               class="form-button delete-button"
+                               id="deleteOpportunityButton">
+                                <i class="fas fa-trash"></i>
+                                Delete
+                            </a>
+
+                            <a asp-action="Index"
+                               class="form-button cancel-button">
+                                <i class="fas fa-times"></i>
+                                Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="form-button update-button">
+                                <i class="fas fa-save"></i>
+                                Update Opportunity
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+            setTimeout(function () {
+                $('.crm-alert').fadeOut('slow');
+            }, 5000);
+
+            $('#Opportunity_Probability').on(
+                'change',
+                function () {
+                    let value = parseInt($(this).val());
+
+                    if (isNaN(value)) {
+                        $(this).val(50);
+                        return;
+                    }
+
+                    if (value < 0) {
+                        $(this).val(0);
+                    }
+
+                    if (value > 100) {
+                        $(this).val(100);
+                    }
+                }
+            );
+
+            $('#Opportunity_Amount').on(
+                'change',
+                function () {
+                    const value = parseFloat($(this).val());
+
+                    if (isNaN(value) || value < 0) {
+                        $(this).val('');
+                    }
+                }
+            );
+
+            $('#deleteOpportunityButton').on(
+                'click',
+                function (event) {
+                    if (!confirm(
+                        'Are you sure you want to delete this opportunity?'
+                    )) {
+                        event.preventDefault();
+                    }
+                }
+            );
+        });
+    </script>
+}

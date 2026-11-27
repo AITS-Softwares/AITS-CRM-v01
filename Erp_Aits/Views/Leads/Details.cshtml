@@ -1,0 +1,1675 @@
+﻿@using Microsoft.Extensions.Configuration
+@using Microsoft.Data.SqlClient
+@inject IConfiguration _configuration
+@model Erp_Aits.Models.Lead
+
+@{
+    ViewData["Title"] = "Lead Details";
+    ViewData["Module"] = "CRM";
+    ViewData["Icon"] = "user";
+
+    var loginType = Context.Session.GetString("LoginType") ?? "User";
+    var userRole = Context.Session.GetString("UserRole") ?? "User";
+    var isFullAccess = loginType == "Company" || userRole == "Admin";
+    var userId = Context.Session.GetString("UserId");
+
+    var canAccessOpportunities = false;
+    var canAccessTasks = false;
+    var canAccessEvents = false;
+
+    if (!string.IsNullOrEmpty(userId))
+    {
+        try
+        {
+            var connectionString =
+                _configuration.GetConnectionString("DefaultConnection");
+
+            using (var connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                const string opportunityQuery = @"
+                    SELECT CASE WHEN EXISTS (
+                        SELECT 1
+                        FROM Permissions p
+                        INNER JOIN UserPermissions up
+                            ON p.Id = up.PermissionId
+                        WHERE up.UserId = @UserId
+                          AND p.ControllerName = 'Opportunities'
+                          AND p.ActionName IN ('Create','Index')
+                          AND up.CanView = 1
+                    ) THEN 1 ELSE 0 END";
+
+                using (var command =
+                    new SqlCommand(opportunityQuery, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@UserId",
+                        int.Parse(userId)
+                    );
+
+                    canAccessOpportunities =
+                        Convert.ToInt32(command.ExecuteScalar()) == 1;
+                }
+
+                const string taskQuery = @"
+                    SELECT CASE WHEN EXISTS (
+                        SELECT 1
+                        FROM Permissions p
+                        INNER JOIN UserPermissions up
+                            ON p.Id = up.PermissionId
+                        WHERE up.UserId = @UserId
+                          AND p.ControllerName IN ('LeadTasks','Tasks')
+                          AND p.ActionName IN ('Create','Index')
+                          AND up.CanView = 1
+                    ) THEN 1 ELSE 0 END";
+
+                using (var command =
+                    new SqlCommand(taskQuery, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@UserId",
+                        int.Parse(userId)
+                    );
+
+                    canAccessTasks =
+                        Convert.ToInt32(command.ExecuteScalar()) == 1;
+                }
+
+                const string eventQuery = @"
+                    SELECT CASE WHEN EXISTS (
+                        SELECT 1
+                        FROM Permissions p
+                        INNER JOIN UserPermissions up
+                            ON p.Id = up.PermissionId
+                        WHERE up.UserId = @UserId
+                          AND p.ControllerName IN ('LeadEvents','Events')
+                          AND p.ActionName IN ('Create','Index')
+                          AND up.CanView = 1
+                    ) THEN 1 ELSE 0 END";
+
+                using (var command =
+                    new SqlCommand(eventQuery, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@UserId",
+                        int.Parse(userId)
+                    );
+
+                    canAccessEvents =
+                        Convert.ToInt32(command.ExecuteScalar()) == 1;
+                }
+            }
+        }
+        catch
+        {
+            canAccessOpportunities =
+                isFullAccess || userRole == "Manager" || userRole == "User";
+
+            canAccessTasks =
+                isFullAccess || userRole == "Manager" || userRole == "User";
+
+            canAccessEvents =
+                isFullAccess || userRole == "Manager" || userRole == "User";
+        }
+    }
+    else
+    {
+        canAccessOpportunities =
+            isFullAccess || userRole == "Manager" || userRole == "User";
+
+        canAccessTasks =
+            isFullAccess || userRole == "Manager" || userRole == "User";
+
+        canAccessEvents =
+            isFullAccess || userRole == "Manager" || userRole == "User";
+    }
+
+    var leadStages = new[] { "New", "Working", "Teaser", "NBO", "Converted" };
+    var currentLeadStage = string.IsNullOrWhiteSpace(Model.Status) ? "New" : Model.Status;
+    var currentLeadStageIndex = Array.FindIndex(
+        leadStages,
+        stage => stage.Equals(currentLeadStage, StringComparison.OrdinalIgnoreCase));
+    if (currentLeadStageIndex < 0)
+    {
+        currentLeadStageIndex = 0;
+        currentLeadStage = "New";
+    }
+}
+
+<style>
+    :root {
+        --crm-primary: #5c6cff;
+        --crm-primary-dark: #4656e8;
+        --crm-purple: #814de8;
+        --crm-blue: #3288e8;
+        --crm-green: #12a66a;
+        --crm-orange: #ef8b22;
+        --crm-red: #e64e69;
+        --crm-text: #17213a;
+        --crm-muted: #7e8ba6;
+        --crm-border: #e4e7f1;
+        --crm-background: #f5f6fb;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    .lead-profile-page {
+        min-height: 100vh;
+        padding: 1.2rem;
+        color: var(--crm-text);
+        background:
+            radial-gradient(
+                circle at 100% 0,
+                rgba(129, 77, 232, .13),
+                transparent 320px
+            ),
+            var(--crm-background);
+    }
+
+    .lead-profile-container {
+        width: 100%;
+        max-width: 1480px;
+        margin: 0 auto;
+    }
+
+    .profile-header {
+        position: relative;
+        min-height: 128px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        overflow: hidden;
+        margin-bottom: .85rem;
+        padding: 1rem 1.4rem;
+        border-radius: 20px;
+        color: #fff;
+        background:
+            linear-gradient(
+                120deg,
+                #414fd7 0%,
+                #606fff 48%,
+                #854fe7 100%
+            );
+        box-shadow: 0 16px 35px rgba(76, 87, 215, .22);
+    }
+
+    .profile-header::before,
+    .profile-header::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .08);
+    }
+
+    .profile-header::before {
+        top: -120px;
+        right: 160px;
+        width: 250px;
+        height: 250px;
+    }
+
+    .profile-header::after {
+        right: -75px;
+        bottom: -165px;
+        width: 300px;
+        height: 300px;
+    }
+
+    .profile-identity,
+    .profile-actions {
+        position: relative;
+        z-index: 2;
+    }
+
+    .profile-label {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        margin-bottom: .4rem;
+        color: rgba(255, 255, 255, .78);
+        font-size: .6rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .profile-label::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #8df0bf;
+        box-shadow: 0 0 0 5px rgba(141, 240, 191, .15);
+    }
+
+    .profile-title {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+    }
+
+    .profile-avatar {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border: 1px solid rgba(255, 255, 255, .2);
+        border-radius: 14px;
+        color: #fff;
+        background: rgba(255, 255, 255, .16);
+        font-size: 1.15rem;
+    }
+
+    .profile-title h1 {
+        margin: 0 0 .18rem;
+        color: #fff;
+        font-size: 1.55rem;
+        line-height: 1.1;
+        font-weight: 800;
+    }
+
+    .profile-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .45rem;
+        color: rgba(255, 255, 255, .78);
+        font-size: .65rem;
+    }
+
+    .profile-status {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        padding: .25rem .55rem;
+        border-radius: 20px;
+        color: #fff;
+        background: rgba(255, 255, 255, .17);
+        font-size: .58rem;
+        font-weight: 800;
+    }
+
+    .profile-status::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #8df0bf;
+    }
+
+    .profile-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: .4rem;
+        max-width: 540px;
+    }
+
+    .profile-button {
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .35rem;
+        padding: 0 .75rem;
+        border: 1px solid rgba(255, 255, 255, .25);
+        border-radius: 10px;
+        color: #fff;
+        background: rgba(255, 255, 255, .13);
+        font-size: .62rem;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .profile-button:hover:not(.disabled) {
+        color: var(--crm-primary-dark);
+        background: #fff;
+        transform: translateY(-2px);
+    }
+
+    .profile-button.back {
+        color: var(--crm-primary-dark);
+        background: #fff;
+    }
+
+    .profile-button.disabled {
+        opacity: .42;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    .lead-stage-panel {
+        margin-bottom: .9rem;
+        padding: 1rem 1.1rem 1.1rem;
+        border: 1px solid #e1e5f3;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #fff, #f8f9ff);
+        box-shadow: 0 9px 25px rgba(35, 43, 91, .06);
+    }
+
+    .lead-stage-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: .8rem;
+    }
+
+    .lead-stage-heading h2 {
+        margin: 0;
+        color: var(--crm-text);
+        font-size: .92rem;
+        font-weight: 800;
+    }
+
+    .lead-stage-heading span {
+        color: #8790a7;
+        font-size: .68rem;
+        font-weight: 600;
+    }
+
+    .lead-stage-track {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    .lead-stage-step {
+        position: relative;
+        min-height: 42px;
+        padding: .65rem 1.2rem;
+        border: 0;
+        color: #727c94;
+        background: #edf0f6;
+        font-size: .73rem;
+        font-weight: 800;
+        cursor: pointer;
+        clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%);
+        transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+    }
+
+    .lead-stage-step:first-child {
+        border-radius: 11px 0 0 11px;
+        clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+    }
+
+    .lead-stage-step:last-child {
+        border-radius: 0 11px 11px 0;
+    }
+
+    .lead-stage-step:hover { transform: translateY(-2px); filter: brightness(.98); }
+    .lead-stage-step.is-complete,
+    .lead-stage-step.is-current { color: #fff; }
+    .lead-stage-step.stage-new.is-complete,
+    .lead-stage-step.stage-new.is-current { background: #3d8df5; }
+    .lead-stage-step.stage-working.is-complete,
+    .lead-stage-step.stage-working.is-current { background: #5868e8; }
+    .lead-stage-step.stage-teaser.is-complete,
+    .lead-stage-step.stage-teaser.is-current { background: #8758db; }
+    .lead-stage-step.stage-nbo.is-complete,
+    .lead-stage-step.stage-nbo.is-current { background: #ea8a2f; }
+    .lead-stage-step.stage-converted.is-complete,
+    .lead-stage-step.stage-converted.is-current { background: #16a875; }
+    .lead-stage-step.is-current { box-shadow: inset 0 0 0 2px rgba(255,255,255,.75); }
+    .lead-stage-step.is-saving { opacity: .65; cursor: wait; }
+
+    .summary-card {
+        min-width: 0;
+        min-height: 74px;
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        padding: .75rem;
+        border: 1px solid var(--crm-border);
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 7px 20px rgba(35, 43, 91, .05);
+    }
+
+    .summary-icon {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 11px;
+    }
+
+    .summary-icon.blue {
+        color: var(--crm-blue);
+        background: #e7f2ff;
+    }
+
+    .summary-icon.green {
+        color: var(--crm-green);
+        background: #e1f8ed;
+    }
+
+    .summary-icon.purple {
+        color: var(--crm-purple);
+        background: #f1e9ff;
+    }
+
+    .summary-icon.orange {
+        color: var(--crm-orange);
+        background: #fff2da;
+    }
+
+    .summary-content {
+        min-width: 0;
+    }
+
+    .summary-label {
+        display: block;
+        margin-bottom: .1rem;
+        color: var(--crm-muted);
+        font-size: .54rem;
+        font-weight: 800;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+    }
+
+    .summary-value {
+        display: block;
+        overflow: hidden;
+        color: var(--crm-text);
+        font-size: .68rem;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .information-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: .8rem;
+        margin-bottom: .8rem;
+    }
+
+    .information-column {
+        min-width: 0;
+        display: grid;
+        gap: .8rem;
+    }
+
+    .information-card {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid var(--crm-border);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 7px 20px rgba(35, 43, 91, .045);
+    }
+
+    .information-header {
+        min-height: 51px;
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        padding: .6rem .8rem;
+        border-bottom: 1px solid var(--crm-border);
+        background: linear-gradient(105deg, #fafaff, #f6f2ff);
+    }
+
+    .information-icon {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 10px;
+        color: #fff;
+        background:
+            linear-gradient(
+                135deg,
+                var(--crm-primary),
+                var(--crm-purple)
+            );
+        font-size: .74rem;
+    }
+
+    .information-icon.blue {
+        background: linear-gradient(135deg, #4094ed, #2674d3);
+    }
+
+    .information-icon.green {
+        background: linear-gradient(135deg, #18b97c, #0c9360);
+    }
+
+    .information-icon.red {
+        background: linear-gradient(135deg, #ef657c, #d94460);
+    }
+
+    .information-icon.orange {
+        background: linear-gradient(135deg, #f4a12a, #e47b14);
+    }
+
+    .information-icon.gray {
+        background: linear-gradient(135deg, #8795ad, #64748b);
+    }
+
+    .information-header h2 {
+        margin: 0 0 .05rem;
+        color: var(--crm-text);
+        font-size: .74rem;
+        font-weight: 800;
+    }
+
+    .information-header p {
+        margin: 0;
+        color: var(--crm-muted);
+        font-size: .54rem;
+    }
+
+    .information-body {
+        padding: .5rem .8rem;
+    }
+
+    .information-row {
+        min-height: 34px;
+        display: grid;
+        grid-template-columns: minmax(110px, 38%) minmax(0, 1fr);
+        align-items: center;
+        gap: .7rem;
+        padding: .4rem 0;
+        border-bottom: 1px solid #f0f2f6;
+    }
+
+    .information-row:last-child {
+        border-bottom: 0;
+    }
+
+    .information-label {
+        color: var(--crm-muted);
+        font-size: .59rem;
+        font-weight: 700;
+    }
+
+    .information-value {
+        min-width: 0;
+        color: var(--crm-text);
+        font-size: .64rem;
+        font-weight: 700;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .information-value a {
+        color: var(--crm-primary-dark);
+        text-decoration: none;
+    }
+
+    .information-value a:hover {
+        text-decoration: underline;
+    }
+
+    .record-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        padding: .24rem .5rem;
+        border-radius: 20px;
+        color: #365ed1;
+        background: #e5ebff;
+        font-size: .56rem;
+        font-weight: 800;
+    }
+
+    .record-badge.success {
+        color: #087d51;
+        background: #dcf7e9;
+    }
+
+    .record-badge.danger {
+        color: #c33850;
+        background: #ffe7eb;
+    }
+
+    .activity-card {
+        margin-bottom: .8rem;
+    }
+
+    .activity-button {
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .3rem;
+        margin-left: auto;
+        padding: 0 .65rem;
+        border: 0;
+        border-radius: 9px;
+        color: #fff;
+        background:
+            linear-gradient(
+                135deg,
+                var(--crm-primary),
+                var(--crm-primary-dark)
+            );
+        font-size: .57rem;
+        font-weight: 800;
+    }
+
+    .activity-button.green {
+        background: linear-gradient(135deg, #16b97b, #0b9561);
+    }
+
+    .activity-button.disabled {
+        opacity: .4;
+        pointer-events: none;
+    }
+
+    .activity-content {
+        overflow-x: auto;
+    }
+
+    .activity-table {
+        width: 100%;
+        min-width: 720px;
+        margin: 0;
+        border-collapse: collapse;
+    }
+
+    .activity-table th {
+        padding: .62rem .7rem;
+        border-bottom: 1px solid var(--crm-border);
+        color: #596780;
+        background: #f7f8fc;
+        font-size: .54rem;
+        font-weight: 800;
+        letter-spacing: .05em;
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .activity-table td {
+        padding: .6rem .7rem;
+        border-bottom: 1px solid #eef0f5;
+        color: #34425b;
+        font-size: .61rem;
+        vertical-align: middle;
+    }
+
+    .activity-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .activity-table tbody tr:hover {
+        background: #fafaff;
+    }
+
+    .table-badge {
+        display: inline-flex;
+        padding: .22rem .46rem;
+        border-radius: 20px;
+        font-size: .54rem;
+        font-weight: 800;
+    }
+
+    .badge-success {
+        color: #087d51;
+        background: #dcf7e9;
+    }
+
+    .badge-warning {
+        color: #ad6808;
+        background: #fff0d4;
+    }
+
+    .badge-danger {
+        color: #c33850;
+        background: #ffe7eb;
+    }
+
+    .badge-info {
+        color: #2867ad;
+        background: #e2efff;
+    }
+
+    .badge-secondary {
+        color: #607089;
+        background: #e9edf3;
+    }
+
+    .activity-state {
+        padding: 1.5rem 1rem;
+        color: var(--crm-muted);
+        font-size: .64rem;
+        text-align: center;
+    }
+
+    .activity-state i {
+        display: block;
+        margin-bottom: .4rem;
+        color: var(--crm-primary);
+        font-size: 1.15rem;
+    }
+
+    @@media (max-width: 1150px) {
+        .profile-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .profile-actions {
+            justify-content: flex-start;
+            max-width: none;
+        }
+
+        .summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 850px) {
+        .lead-profile-page {
+            padding: .8rem;
+        }
+
+        .information-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .profile-header {
+            padding: 1rem;
+        }
+
+        .profile-title h1 {
+            font-size: 1.3rem;
+        }
+
+        .profile-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            width: 100%;
+        }
+
+        .profile-button {
+            width: 100%;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .lead-stage-heading { align-items: flex-start; flex-direction: column; gap: .2rem; }
+        .lead-stage-track { grid-template-columns: 1fr; gap: 7px; }
+        .lead-stage-step,
+        .lead-stage-step:first-child,
+        .lead-stage-step:last-child { border-radius: 9px; clip-path: none; }
+
+        .information-row {
+            grid-template-columns: 1fr;
+            gap: .12rem;
+        }
+
+        .information-value {
+            text-align: left;
+        }
+    }
+</style>
+
+<div class="lead-profile-page">
+    <div class="lead-profile-container">
+
+        <section class="profile-header">
+            <div class="profile-identity">
+                <div class="profile-label">
+                    CRM Lead Profile
+                </div>
+
+                <div class="profile-title">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+
+                    <div>
+                        <h1>
+                            @(string.IsNullOrWhiteSpace(Model.FullName)
+                                ? "Lead Details"
+                                : Model.FullName)
+                        </h1>
+
+                        <div class="profile-meta">
+                            <span>Lead #@Model.Id</span>
+
+                            <span class="profile-status" id="profileLeadStatus">
+                                @(Model.Status ?? "Not specified")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                @if (canAccessTasks)
+                {
+                    <button type="button"
+                            class="profile-button"
+                            onclick="openCreateTaskModal(@Model.Id)">
+                        <i class="fas fa-tasks"></i>
+                        Task
+                    </button>
+                }
+                else
+                {
+                    <button type="button"
+                            class="profile-button disabled"
+                            disabled>
+                        <i class="fas fa-tasks"></i>
+                        Task
+                    </button>
+                }
+
+                @if (canAccessEvents)
+                {
+                    <button type="button"
+                            class="profile-button"
+                            onclick="openCreateEventModal(@Model.Id)">
+                        <i class="fas fa-calendar-plus"></i>
+                        Event
+                    </button>
+                }
+                else
+                {
+                    <button type="button"
+                            class="profile-button disabled"
+                            disabled>
+                        <i class="fas fa-calendar-plus"></i>
+                        Event
+                    </button>
+                }
+
+                @if (canAccessOpportunities)
+                {
+                    <a asp-action="CopyToOpportunity"
+                       asp-route-id="@Model.Id"
+                       class="profile-button">
+                        <i class="fas fa-copy"></i>
+                        Copy
+                    </a>
+                }
+                else
+                {
+                    <button type="button"
+                            class="profile-button disabled"
+                            disabled>
+                        <i class="fas fa-copy"></i>
+                        Copy
+                    </button>
+                }
+
+                @if (isFullAccess)
+                {
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.Id"
+                       class="profile-button">
+                        <i class="fas fa-edit"></i>
+                        Edit
+                    </a>
+                }
+                else
+                {
+                    <button type="button"
+                            class="profile-button disabled"
+                            disabled>
+                        <i class="fas fa-edit"></i>
+                        Edit
+                    </button>
+                }
+
+                <a asp-action="Index"
+                   class="profile-button back">
+                    <i class="fas fa-arrow-left"></i>
+                    Back
+                </a>
+            </div>
+        </section>
+
+        <section class="lead-stage-panel" aria-label="Lead progress">
+            <div class="lead-stage-heading">
+                <h2><i class="fas fa-chart-line"></i> Lead Progress</h2>
+                <span>Select a stage to update this lead</span>
+            </div>
+            <div class="lead-stage-track" id="leadStageTrack" data-current-stage="@currentLeadStage">
+                @for (var stageIndex = 0; stageIndex < leadStages.Length; stageIndex++)
+                {
+                    var stage = leadStages[stageIndex];
+                    var stageCss = stage.ToLowerInvariant().Replace(" ", "-");
+                    var stateCss = stageIndex < currentLeadStageIndex
+                        ? "is-complete"
+                        : stageIndex == currentLeadStageIndex ? "is-current" : "";
+                    <button type="button"
+                            class="lead-stage-step stage-@stageCss @stateCss"
+                            data-stage="@stage"
+                            onclick="updateLeadStage('@stage')">
+                        @if (stageIndex <= currentLeadStageIndex)
+                        {
+                            <i class="fas fa-check"></i>
+                        }
+                        <span>@stage</span>
+                    </button>
+                }
+            </div>
+        </section>
+
+        <div class="information-grid">
+            <div class="information-column">
+
+                <section class="information-card">
+                    <header class="information-header">
+                        <div class="information-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+
+                        <div>
+                            <h2>Personal Information</h2>
+                            <p>Identity and ownership details</p>
+                        </div>
+                    </header>
+
+                    <div class="information-body">
+                        <div class="information-row">
+                            <span class="information-label">Full Name</span>
+                            <span class="information-value">
+                                @(Model.FullName ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">Salutation</span>
+                            <span class="information-value">
+                                @(Model.Salutation ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">Job Title</span>
+                            <span class="information-value">
+                                @(Model.JobTitle ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">Gender</span>
+                            <span class="information-value">
+                                @(Model.Gender ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">Lead Owner</span>
+                            <span class="information-value">
+                                @(Model.LeadOwner ?? "Unassigned")
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="information-card">
+                    <header class="information-header">
+                        <div class="information-icon blue">
+                            <i class="fas fa-address-book"></i>
+                        </div>
+
+                        <div>
+                            <h2>Contact Information</h2>
+                            <p>Communication and online details</p>
+                        </div>
+                    </header>
+
+                    <div class="information-body">
+                        <div class="information-row">
+                            <span class="information-label">Email</span>
+                            <span class="information-value">
+                                @if (!string.IsNullOrWhiteSpace(Model.Email))
+                                {
+                                    <a href="mailto:@Model.Email">
+                                        <i class="fas fa-envelope"></i>
+                                        @Model.Email
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span>N/A</span>
+                                }
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">Mobile</span>
+                            <span class="information-value">
+                                @if (!string.IsNullOrWhiteSpace(Model.MobileNo))
+                                {
+                                    <a href="tel:@Model.MobileNo">
+                                        <i class="fas fa-phone"></i>
+                                        @Model.MobileNo
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span>N/A</span>
+                                }
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">Phone</span>
+                            <span class="information-value">
+                                @(Model.Phone ?? "N/A")
+
+                                @if (!string.IsNullOrWhiteSpace(Model.PhoneExt))
+                                {
+                                    <span>Ext: @Model.PhoneExt</span>
+                                }
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">WhatsApp</span>
+                            <span class="information-value">
+                                @(Model.WhatsApp ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">Website</span>
+                            <span class="information-value">
+                                @if (!string.IsNullOrWhiteSpace(Model.Website))
+                                {
+                                    <a href="@Model.Website"
+                                       target="_blank"
+                                       rel="noopener">
+                                        <i class="fas fa-globe"></i>
+                                        @Model.Website
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span>N/A</span>
+                                }
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">Fax</span>
+                            <span class="information-value">
+                                @(Model.Fax ?? "N/A")
+                            </span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="information-column">
+
+                <section class="information-card">
+                    <header class="information-header">
+                        <div class="information-icon green">
+                            <i class="fas fa-building"></i>
+                        </div>
+
+                        <div>
+                            <h2>Organization Details</h2>
+                            <p>Company and commercial information</p>
+                        </div>
+                    </header>
+
+                    <div class="information-body">
+                        <div class="information-row">
+                            <span class="information-label">Organization</span>
+                            <span class="information-value">
+                                @(Model.OrganizationName ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">Industry</span>
+                            <span class="information-value">
+                                @(Model.Industry ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">
+                                Annual Revenue
+                            </span>
+                            <span class="information-value">
+                                @(Model.AnnualRevenue?.ToString("C") ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">Employees</span>
+                            <span class="information-value">
+                                @(Model.Employees?.ToString() ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">
+                                Market Segment
+                            </span>
+                            <span class="information-value">
+                                @(Model.MarketSegment ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">Territory</span>
+                            <span class="information-value">
+                                @(Model.Territory ?? "N/A")
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="information-card">
+                    <header class="information-header">
+                        <div class="information-icon red">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+
+                        <div>
+                            <h2>Address Information</h2>
+                            <p>Lead location and regional details</p>
+                        </div>
+                    </header>
+
+                    <div class="information-body">
+                        <div class="information-row">
+                            <span class="information-label">
+                                Area/Locality
+                            </span>
+                            <span class="information-value">
+                                @(Model.Area ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">City</span>
+                            <span class="information-value">
+                                @(Model.City ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">State</span>
+                            <span class="information-value">
+                                @(Model.State ?? "N/A")
+                            </span>
+                        </div>
+
+                        <div class="information-row">
+                            <span class="information-label">Country</span>
+                            <span class="information-value">
+                                @(Model.Country ?? "N/A")
+                            </span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="information-grid">
+            <section class="information-card">
+                <header class="information-header">
+                    <div class="information-icon orange">
+                        <i class="fas fa-tags"></i>
+                    </div>
+
+                    <div>
+                        <h2>Lead Classification</h2>
+                        <p>Status, source and qualification details</p>
+                    </div>
+                </header>
+
+                <div class="information-body">
+                    <div class="information-row">
+                        <span class="information-label">Status</span>
+                        <span class="information-value">
+                            <span class="record-badge" id="classificationLeadStatus">
+                                @(Model.Status ?? "N/A")
+                            </span>
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Lead Type</span>
+                        <span class="information-value">
+                            @(Model.LeadType ?? "N/A")
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Source</span>
+                        <span class="information-value">
+                            @(Model.Source ?? "N/A")
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Request Type</span>
+                        <span class="information-value">
+                            @(Model.RequestType ?? "N/A")
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">
+                            Qualification Status
+                        </span>
+                        <span class="information-value">
+                            @(Model.QualificationStatus ?? "N/A")
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Qualified By</span>
+                        <span class="information-value">
+                            @(Model.QualifiedBy ?? "N/A")
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Qualified On</span>
+                        <span class="information-value">
+                            @(Model.QualifiedOn?.ToString("dd MMM yyyy")
+                                ?? "N/A")
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="information-card">
+                <header class="information-header">
+                    <div class="information-icon gray">
+                        <i class="fas fa-clock"></i>
+                    </div>
+
+                    <div>
+                        <h2>System Information</h2>
+                        <p>Creation and modification details</p>
+                    </div>
+                </header>
+
+                <div class="information-body">
+                    <div class="information-row">
+                        <span class="information-label">Created Date</span>
+                        <span class="information-value">
+                            @Model.CreatedDate.ToString(
+                                "dd MMM yyyy HH:mm"
+                            )
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Created By</span>
+                        <span class="information-value">
+                            @(Model.CreatedBy ?? "System")
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Modified Date</span>
+                        <span class="information-value">
+                            @(Model.ModifiedDate?.ToString(
+                                "dd MMM yyyy HH:mm"
+                            ) ?? "Never")
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Modified By</span>
+                        <span class="information-value">
+                            @(Model.ModifiedBy ?? "Never")
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Record Status</span>
+                        <span class="information-value">
+                            @if (Model.IsActive)
+                            {
+                                <span class="record-badge success">
+                                    <i class="fas fa-check-circle"></i>
+                                    Active
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="record-badge danger">
+                                    <i class="fas fa-times-circle"></i>
+                                    Inactive
+                                </span>
+                            }
+                        </span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="information-card activity-card">
+            <header class="information-header">
+                <div class="information-icon">
+                    <i class="fas fa-tasks"></i>
+                </div>
+
+                <div>
+                    <h2>Lead Tasks</h2>
+                    <p>Tasks associated with this lead</p>
+                </div>
+
+                @if (canAccessTasks)
+                {
+                    <button type="button"
+                            class="activity-button"
+                            onclick="openCreateTaskModal(@Model.Id)">
+                        <i class="fas fa-plus"></i>
+                        Add Task
+                    </button>
+                }
+                else
+                {
+                    <button type="button"
+                            class="activity-button disabled"
+                            disabled>
+                        <i class="fas fa-plus"></i>
+                        Add Task
+                    </button>
+                }
+            </header>
+
+            <div id="tasksList" class="activity-content">
+                <div class="activity-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    Loading tasks...
+                </div>
+            </div>
+        </section>
+
+        <section class="information-card activity-card">
+            <header class="information-header">
+                <div class="information-icon green">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+
+                <div>
+                    <h2>Lead Events</h2>
+                    <p>Events associated with this lead</p>
+                </div>
+
+                @if (canAccessEvents)
+                {
+                    <button type="button"
+                            class="activity-button green"
+                            onclick="openCreateEventModal(@Model.Id)">
+                        <i class="fas fa-plus"></i>
+                        Add Event
+                    </button>
+                }
+                else
+                {
+                    <button type="button"
+                            class="activity-button green disabled"
+                            disabled>
+                        <i class="fas fa-plus"></i>
+                        Add Event
+                    </button>
+                }
+            </header>
+
+            <div id="eventsList" class="activity-content">
+                <div class="activity-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    Loading events...
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div id="createTaskModalContainer"></div>
+<div id="createEventModalContainer"></div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            const leadId = @Model.Id;
+            loadTasks(leadId);
+            loadEvents(leadId);
+        });
+
+        function updateLeadStage(stage) {
+            const track = document.getElementById('leadStageTrack');
+            const buttons = Array.from(track.querySelectorAll('.lead-stage-step'));
+            buttons.forEach(button => button.classList.add('is-saving'));
+
+            fetch('@Url.Action("UpdateStatus", "Leads")?id=@Model.Id&status=' + encodeURIComponent(stage), {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(async response => {
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Unable to update lead status.');
+                }
+                return result;
+            })
+            .then(result => {
+                const selectedIndex = buttons.findIndex(button => button.dataset.stage === result.status);
+                buttons.forEach((button, index) => {
+                    button.classList.remove('is-complete', 'is-current', 'is-saving');
+                    button.querySelectorAll('i.fa-check').forEach(icon => icon.remove());
+
+                    if (index < selectedIndex) button.classList.add('is-complete');
+                    if (index === selectedIndex) button.classList.add('is-current');
+                    if (index <= selectedIndex) {
+                        button.insertAdjacentHTML('afterbegin', '<i class="fas fa-check"></i>');
+                    }
+                });
+
+                track.dataset.currentStage = result.status;
+                document.getElementById('profileLeadStatus').textContent = result.status;
+                document.getElementById('classificationLeadStatus').textContent = result.status;
+            })
+            .catch(error => {
+                buttons.forEach(button => button.classList.remove('is-saving'));
+                alert(error.message || 'Unable to update lead status.');
+            });
+        }
+
+        function escapeHtml(value) {
+            return $('<div>').text(value ?? '').html();
+        }
+
+        function badgeClass(value) {
+            const text = (value || '').toLowerCase();
+
+            if (text === 'completed') {
+                return 'badge-success';
+            }
+
+            if (text === 'in progress' ||
+                text === 'high' ||
+                text === 'postponed') {
+                return 'badge-warning';
+            }
+
+            if (text === 'cancelled' || text === 'urgent') {
+                return 'badge-danger';
+            }
+
+            if (text === 'normal') {
+                return 'badge-info';
+            }
+
+            return 'badge-secondary';
+        }
+
+        function openCreateTaskModal(leadId) {
+            $.ajax({
+                url: '@Url.Action("CreateTaskModal", "Tasks")',
+                type: 'GET',
+                data: { leadId: leadId },
+                success: function (data) {
+                    $('#createTaskModalContainer').html(data);
+                    $('#createTaskModal').modal('show');
+                },
+                error: function () {
+                    alert('Error loading task form.');
+                }
+            });
+        }
+
+        function loadTasks(leadId) {
+            $.ajax({
+                url: '@Url.Action("GetTasks", "Tasks")',
+                type: 'GET',
+                data: { leadId: leadId },
+                success: function (data) {
+                    if (!data || data.length === 0) {
+                        $('#tasksList').html(
+                            '<div class="activity-state">' +
+                            '<i class="fas fa-inbox"></i>' +
+                            'No tasks found.' +
+                            '</div>'
+                        );
+                        return;
+                    }
+
+                    let html =
+                        '<table class="activity-table">' +
+                        '<thead><tr>' +
+                        '<th>Assigned To</th>' +
+                        '<th>Date</th>' +
+                        '<th>Summary</th>' +
+                        '<th>Status</th>' +
+                        '<th>Priority</th>' +
+                        '</tr></thead><tbody>';
+
+                    $.each(data, function (_, task) {
+                        html +=
+                            '<tr>' +
+                            '<td>' +
+                            escapeHtml(task.assignedTo) +
+                            '</td>' +
+                            '<td>' +
+                            escapeHtml(task.taskDate) +
+                            '</td>' +
+                            '<td>' +
+                            escapeHtml(task.summary) +
+                            '</td>' +
+                            '<td><span class="table-badge ' +
+                            badgeClass(task.status) + '">' +
+                            escapeHtml(task.status || 'N/A') +
+                            '</span></td>' +
+                            '<td><span class="table-badge ' +
+                            badgeClass(task.priority) + '">' +
+                            escapeHtml(task.priority || 'N/A') +
+                            '</span></td>' +
+                            '</tr>';
+                    });
+
+                    html += '</tbody></table>';
+                    $('#tasksList').html(html);
+                },
+                error: function () {
+                    $('#tasksList').html(
+                        '<div class="activity-state">' +
+                        'Error loading tasks.' +
+                        '</div>'
+                    );
+                }
+            });
+        }
+
+        function openCreateEventModal(leadId) {
+            $.ajax({
+                url: '@Url.Action("CreateEventModal", "Events")',
+                type: 'GET',
+                data: { leadId: leadId },
+                success: function (data) {
+                    $('#createEventModalContainer').html(data);
+                    $('#createEventModal').modal('show');
+                },
+                error: function () {
+                    alert('Error loading event form.');
+                }
+            });
+        }
+
+        function loadEvents(leadId) {
+            $.ajax({
+                url: '@Url.Action("GetEvents", "Events")',
+                type: 'GET',
+                data: { leadId: leadId },
+                success: function (data) {
+                    if (!data || data.length === 0) {
+                        $('#eventsList').html(
+                            '<div class="activity-state">' +
+                            '<i class="fas fa-calendar-times"></i>' +
+                            'No events found.' +
+                            '</div>'
+                        );
+                        return;
+                    }
+
+                    let html =
+                        '<table class="activity-table">' +
+                        '<thead><tr>' +
+                        '<th>Type</th>' +
+                        '<th>Assigned To</th>' +
+                        '<th>Date</th>' +
+                        '<th>Summary</th>' +
+                        '<th>Status</th>' +
+                        '</tr></thead><tbody>';
+
+                    $.each(data, function (_, eventItem) {
+                        html +=
+                            '<tr>' +
+                            '<td>' +
+                            escapeHtml(eventItem.eventType) +
+                            '</td>' +
+                            '<td>' +
+                            escapeHtml(eventItem.assignedTo) +
+                            '</td>' +
+                            '<td>' +
+                            escapeHtml(eventItem.eventDate) +
+                            '</td>' +
+                            '<td>' +
+                            escapeHtml(eventItem.summary) +
+                            '</td>' +
+                            '<td><span class="table-badge ' +
+                            badgeClass(eventItem.status) + '">' +
+                            escapeHtml(eventItem.status || 'N/A') +
+                            '</span></td>' +
+                            '</tr>';
+                    });
+
+                    html += '</tbody></table>';
+                    $('#eventsList').html(html);
+                },
+                error: function () {
+                    $('#eventsList').html(
+                        '<div class="activity-state">' +
+                        'Error loading events.' +
+                        '</div>'
+                    );
+                }
+            });
+        }
+    </script>
+}

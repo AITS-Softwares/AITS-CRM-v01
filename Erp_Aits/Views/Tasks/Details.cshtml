@@ -1,0 +1,149 @@
+@model Erp_Aits.Models.TaskDetailsViewModel
+
+@{
+    ViewData["Title"] = "Task Details";
+    ViewData["Module"] = "Tasks";
+    ViewData["Icon"] = "list-check";
+    var task = Model.Task;
+    var isLeadTask = task.LeadId.HasValue;
+    var relatedName = isLeadTask ? task.LeadName : task.OpportunityName;
+    var backController = isLeadTask ? "LeadTasks" : "OpportunityTasks";
+    var backRoute = isLeadTask
+        ? new Microsoft.AspNetCore.Routing.RouteValueDictionary { ["leadId"] = task.LeadId }
+        : new Microsoft.AspNetCore.Routing.RouteValueDictionary { ["opportunityId"] = task.OpportunityId };
+    var chainUserIds = Model.DelegationChain
+        .SelectMany(step => new int?[] { step.FromUserId, step.ToUserId })
+        .Where(id => id.HasValue).Select(id => id!.Value).ToHashSet();
+    if (task.AssignedTo.HasValue) chainUserIds.Add(task.AssignedTo.Value);
+}
+
+<div class="task-details-page">
+    <header class="task-details-hero">
+        <div><span>CRM TASK DETAILS</span><h1>@task.Summary</h1><p>Task for @(relatedName ?? "CRM record")</p></div>
+        <div style="display:flex;gap:9px">
+            @if (Model.CanCorrectAssignment)
+            { <button type="button" class="task-correct" onclick="openCorrectionDialog()"><i class="fas fa-user-pen"></i> Correct Assignment</button> }
+            @if (Model.CanDelegate)
+            { <button type="button" class="task-delegate" onclick="openDelegateDialog()"><i class="fas fa-share-nodes"></i> Delegate</button> }
+            <a href="@Url.Action("Index", backController, backRoute)" class="task-back"><i class="fas fa-arrow-left"></i> Back</a>
+        </div>
+    </header>
+
+    <section class="task-detail-card task-summary-card">
+        <div class="task-section-title"><i class="fas fa-align-left"></i><div><h2>Summary</h2><p>Complete task description</p></div></div>
+        <div class="task-summary">@task.Summary</div>
+    </section>
+
+    <div class="task-detail-grid">
+        <section class="task-detail-card">
+            <div class="task-section-title"><i class="fas fa-list-check"></i><div><h2>Task Information</h2><p>Assignment and scheduling details</p></div></div>
+            <dl class="task-detail-list">
+                <div><dt>Task ID</dt><dd>#@task.Id</dd></div>
+                <div><dt>Task Date</dt><dd>@task.TaskDate.ToString("dd MMM yyyy, hh:mm tt")</dd></div>
+                <div><dt>Assigned To</dt><dd>@(task.AssignedToName ?? "Unassigned")</dd></div>
+                <div><dt>Status</dt><dd><span class="task-status">@task.Status</span></dd></div>
+                <div><dt>Priority</dt><dd><span class="task-priority">@(task.Priority ?? "N/A")</span></dd></div>
+                <div><dt>@(isLeadTask ? "Lead" : "Opportunity")</dt><dd>@(relatedName ?? "N/A")</dd></div>
+            </dl>
+        </section>
+
+        <section class="task-detail-card">
+            <div class="task-section-title"><i class="fas fa-clock-rotate-left"></i><div><h2>System Information</h2><p>Creation and modification history</p></div></div>
+            <dl class="task-detail-list">
+                <div><dt>Created By</dt><dd>@(task.CreatedBy ?? "N/A")</dd></div>
+                <div><dt>Created Date</dt><dd>@(task.CreatedDate == DateTime.MinValue ? "N/A" : task.CreatedDate.ToString("dd MMM yyyy, hh:mm tt"))</dd></div>
+                <div><dt>Modified By</dt><dd>@(task.ModifiedBy ?? "N/A")</dd></div>
+                <div><dt>Modified Date</dt><dd>@(task.ModifiedDate?.ToString("dd MMM yyyy, hh:mm tt") ?? "Never")</dd></div>
+                <div><dt>Attachment</dt><dd>
+                    @if (!string.IsNullOrWhiteSpace(task.AttachmentPath))
+                    { <a href="@task.AttachmentPath" target="_blank">View attachment</a> }
+                    else
+                    { <span>N/A</span> }
+                </dd></div>
+            </dl>
+        </section>
+    </div>
+
+    <section class="task-detail-card delegation-card">
+        <div class="task-section-title"><i class="fas fa-people-arrows"></i><div><h2>Delegation Chain</h2><p>Assignment path and responsibility history</p></div></div>
+        <div class="delegation-chain">
+            @if (Model.DelegationChain.Any())
+            {
+                var names = new List<string>();
+                foreach (var step in Model.DelegationChain)
+                {
+                    if (!names.Any() && !string.IsNullOrWhiteSpace(step.FromName)) names.Add(step.FromName);
+                    if (!string.IsNullOrWhiteSpace(step.ToName) && (!names.Any() || names.Last() != step.ToName)) names.Add(step.ToName);
+                }
+                for (var i = 0; i < names.Count; i++)
+                {
+                    <span class="chain-person @(i == names.Count - 1 ? "current" : "")">@(i == names.Count - 1 ? "✓ " : "")@names[i]</span>
+                    @if (i < names.Count - 1) { <i class="fas fa-arrow-right chain-arrow"></i> }
+                }
+            }
+        </div>
+        <div class="delegation-timeline">
+            @foreach (var step in Model.DelegationChain)
+            {
+                <div class="timeline-entry"><span class="timeline-dot"></span><div><strong>@step.FromName → @step.ToName</strong><small>@(step.DelegatedDate == default ? "Original assignment" : step.DelegatedDate.ToString("dd MMM yyyy, hh:mm tt"))</small>@if (!string.IsNullOrWhiteSpace(step.Remark)) { <p>@step.Remark</p> }</div></div>
+            }
+        </div>
+    </section>
+</div>
+
+@if (Model.CanDelegate)
+{
+<div id="delegateTaskDialog" hidden class="delegate-overlay">
+    <div class="delegate-dialog">
+        <div class="delegate-heading"><span><i class="fas fa-share-nodes"></i></span><div><h3>Delegate Task</h3><p>Pass responsibility to the next team member.</p></div></div>
+        <div class="delegate-body">
+            <label>Assign To <em>*</em></label>
+            <select id="delegateAssignedTo"><option value="">Select user</option>@foreach (var user in Model.UserList.Where(u => !chainUserIds.Contains(u.Id))){<option value="@user.Id">@user.Name</option>}</select>
+            <label>Delegation Remark <em>*</em></label>
+            <textarea id="delegateRemark" maxlength="1000" rows="4" placeholder="Add instructions or reason for delegation..."></textarea>
+            <small id="delegateError" hidden>Please select a user and enter a remark.</small>
+        </div>
+        <div class="delegate-actions"><button type="button" onclick="closeDelegateDialog()">Cancel</button><button type="button" class="confirm" onclick="delegateTask()">Delegate Task</button></div>
+    </div>
+</div>
+}
+
+@if (Model.CanCorrectAssignment)
+{
+<div id="correctAssignmentDialog" hidden class="delegate-overlay">
+    <div class="delegate-dialog correction-dialog">
+        <div class="delegate-heading correction-heading"><span><i class="fas fa-user-pen"></i></span><div><h3>Correct Task Assignment</h3><p>Replace the latest mistaken assignee without extending the chain.</p></div></div>
+        <div class="delegate-body">
+            <div class="correction-current"><small>Current assignee</small><strong>@(task.AssignedToName ?? "Unassigned")</strong></div>
+            <label>Replace With <em>*</em></label>
+            <select id="correctionAssignedTo"><option value="">Select correct user</option>@foreach (var user in Model.UserList.Where(u => !chainUserIds.Contains(u.Id))){<option value="@user.Id">@user.Name</option>}</select>
+            <div class="correction-note"><i class="fas fa-shield-halved"></i> This correction will be saved in the audit history.</div>
+            <small id="correctionError" hidden>Please select the correct assignee.</small>
+        </div>
+        <div class="delegate-actions"><button type="button" onclick="closeCorrectionDialog()">Cancel</button><button type="button" id="confirmCorrectionButton" class="confirm correction-confirm" onclick="correctAssignment()">Confirm Correction</button></div>
+    </div>
+</div>
+}
+
+<style>
+    .task-details-page{min-height:100vh;padding:26px;background:#f5f6fb;color:#34405a;font-family:Inter,"Segoe UI",sans-serif}.task-details-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:18px;padding:25px 28px;border-radius:21px;color:#fff;background:linear-gradient(120deg,#4656e8,#6472ff 58%,#814de8);box-shadow:0 15px 38px rgba(70,86,232,.2)}.task-details-hero span{font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.8}.task-details-hero h1{margin:5px 0;font-size:28px;font-weight:800}.task-details-hero p{margin:0;opacity:.82}.task-back,.task-delegate,.task-correct{display:inline-flex;min-height:42px;align-items:center;gap:7px;padding:10px 14px;border:0;border-radius:11px;color:#4656e8;background:#fff;font-size:12px;font-weight:800;text-decoration:none}.task-delegate{color:#fff;background:#12a66a}.task-correct{color:#fff;background:#f59e0b}.task-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.task-detail-card{padding:20px;border:1px solid #e3e7f0;border-radius:17px;background:#fff;box-shadow:0 8px 24px rgba(29,42,81,.05)}.task-summary-card{margin-bottom:16px}.delegation-card{margin-top:16px}.task-section-title{display:flex;align-items:center;gap:11px;margin-bottom:15px}.task-section-title>i{display:grid;width:40px;height:40px;place-items:center;border-radius:11px;color:#fff;background:linear-gradient(135deg,#5c6cff,#814de8)}.task-section-title h2{margin:0;color:#14213d;font-size:16px;font-weight:800}.task-section-title p{margin:2px 0 0;color:#8691aa;font-size:11px}.task-summary{padding:14px;border-radius:11px;background:#f7f8fc;white-space:pre-wrap}.task-detail-list{margin:0}.task-detail-list>div{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid #edf0f5}.task-detail-list>div:last-child{border-bottom:0}.task-detail-list dt{color:#8691aa;font-size:11px}.task-detail-list dd{margin:0;color:#14213d;font-size:12px;font-weight:700;text-align:right}.task-status,.task-priority{padding:5px 9px;border-radius:999px;background:#eef0ff;color:#4656e8}.delegation-chain{display:flex;align-items:center;gap:9px;overflow:auto;padding:16px;border-radius:13px;background:#f7f8ff}.chain-person{flex:none;padding:8px 11px;border:1px solid #dfe3f4;border-radius:999px;background:#fff;color:#52607b;font-size:11px;font-weight:800}.chain-person.current{border-color:#bcebd7;color:#087b4a;background:#e9fbf3;box-shadow:0 0 0 3px rgba(18,166,106,.08)}.chain-arrow{color:#9aa5bc}.delegation-timeline{margin-top:17px}.timeline-entry{display:flex;gap:11px;padding:10px 3px}.timeline-dot{width:10px;height:10px;margin-top:4px;border:3px solid #dfe3ff;border-radius:50%;background:#5c6cff}.timeline-entry strong,.timeline-entry small{display:block}.timeline-entry strong{color:#243052;font-size:12px}.timeline-entry small{margin-top:2px;color:#8b96ab;font-size:10px}.timeline-entry p{margin:5px 0 0;color:#52607b;font-size:11px}.delegate-overlay{position:fixed;z-index:100000;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,30,60,.5);backdrop-filter:blur(3px)}.delegate-dialog{width:min(500px,100%);overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 25px 80px rgba(20,30,60,.35)}.delegate-heading{display:flex;gap:12px;padding:20px;background:#f5f6ff}.delegate-heading>span{display:grid;width:42px;height:42px;place-items:center;border-radius:12px;color:#fff;background:linear-gradient(135deg,#5c6cff,#814de8)}.delegate-heading h3,.delegate-heading p{margin:0}.delegate-heading h3{color:#243052;font-size:16px}.delegate-heading p{margin-top:3px;color:#7c879f;font-size:11px}.delegate-body{display:grid;gap:8px;padding:20px}.delegate-body label{margin-top:5px;color:#34405c;font-size:12px;font-weight:800}.delegate-body em{color:#e64e69}.delegate-body select,.delegate-body textarea{width:100%;padding:11px;border:1px solid #dce2ef;border-radius:10px;background:#fafbff;color:#243052}.delegate-body small{color:#e64e69}.delegate-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid #edf0f5;background:#fafbff}.delegate-actions button{padding:9px 14px;border:1px solid #dce2ef;border-radius:9px;background:#fff;color:#69758e;font-weight:800}.delegate-actions .confirm{border:0;color:#fff;background:linear-gradient(135deg,#5c6cff,#814de8)}.correction-heading{background:#fff8ed}.correction-heading>span{background:linear-gradient(135deg,#f59e0b,#f97316)}.correction-current{display:flex;justify-content:space-between;padding:11px;border-radius:10px;background:#f7f8fc}.correction-current small{color:#7c879f}.correction-current strong{color:#243052}.correction-note{display:flex;gap:7px;padding:10px;border-radius:9px;color:#69758e;background:#f7f8fc;font-size:11px}.delegate-actions .correction-confirm{background:#10ad72}@@media(max-width:800px){.task-details-hero{align-items:flex-start;flex-direction:column}.task-detail-grid{grid-template-columns:1fr}}
+</style>
+
+@if (Model.CanDelegate)
+{
+<script>
+function openDelegateDialog(){var d=document.getElementById('delegateTaskDialog');d.hidden=false;document.getElementById('delegateError').hidden=true;setTimeout(function(){document.getElementById('delegateAssignedTo').focus();},50);}
+function closeDelegateDialog(){document.getElementById('delegateTaskDialog').hidden=true;}
+function delegateTask(){var assignedTo=parseInt(document.getElementById('delegateAssignedTo').value),remark=document.getElementById('delegateRemark').value.trim();if(!assignedTo||!remark){document.getElementById('delegateError').hidden=false;return;}fetch('@Url.Action("Delegate", "Tasks")',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({TaskId:@task.Id,AssignedTo:assignedTo,Remark:remark})}).then(r=>r.json()).then(r=>{if(r.success){window.crmNotify(r.message,'success');setTimeout(function(){window.location.reload();},700);}else window.crmNotify(r.message,'error');}).catch(()=>window.crmNotify('Unable to delegate task.','error'));}
+</script>
+}
+
+@if (Model.CanCorrectAssignment)
+{
+<script>
+let correctingAssignment=false;
+function openCorrectionDialog(){var d=document.getElementById('correctAssignmentDialog');d.hidden=false;document.getElementById('correctionError').hidden=true;setTimeout(function(){document.getElementById('correctionAssignedTo').focus();},50);}
+function closeCorrectionDialog(){if(!correctingAssignment)document.getElementById('correctAssignmentDialog').hidden=true;}
+function correctAssignment(){var assignedTo=parseInt(document.getElementById('correctionAssignedTo').value),button=document.getElementById('confirmCorrectionButton');if(!assignedTo){document.getElementById('correctionError').hidden=false;return;}if(correctingAssignment)return;correctingAssignment=true;button.disabled=true;button.innerHTML='<i class="fas fa-spinner fa-spin"></i> Correcting...';fetch('@Url.Action("CorrectAssignment", "Tasks")',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({TaskId:@task.Id,AssignedTo:assignedTo,Reason:'Mistaken assignment corrected from Task Details'})}).then(r=>r.json()).then(r=>{if(r.success){window.crmNotify(r.message,'success');setTimeout(function(){window.location.reload();},700);}else{window.crmNotify(r.message,'error');correctingAssignment=false;button.disabled=false;button.textContent='Confirm Correction';}}).catch(()=>{window.crmNotify('Unable to correct the assignment.','error');correctingAssignment=false;button.disabled=false;button.textContent='Confirm Correction';});}
+</script>
+}

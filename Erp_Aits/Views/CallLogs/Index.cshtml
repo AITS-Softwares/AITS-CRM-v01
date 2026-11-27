@@ -1,0 +1,1166 @@
+@model List<(Erp_Aits.Models.CallLog Log, string CampaignName, string? ContactName)>
+
+@{
+    ViewData["Title"] = "Call Logs";
+    ViewData["Module"] = "CRM";
+    ViewData["Icon"] = "history";
+
+    var campaigns = ViewBag.Campaigns as List<(Guid Id, string Name)>;
+    var totalLogs = Model?.Count ?? 0;
+
+    var answeredCalls = Model?.Count(x =>
+        x.Log.Status == "Answered" ||
+        x.Log.Status == "Interested") ?? 0;
+
+    var callbackCalls = Model?.Count(x =>
+        x.Log.Status == "CallbackRequested") ?? 0;
+
+    var missedCalls = Model?.Count(x =>
+        x.Log.Status == "NoAnswer" ||
+        x.Log.Status == "NoResponse" ||
+        x.Log.Status == "Failed" ||
+        x.Log.Status == "Busy") ?? 0;
+}
+
+<div class="call-logs-page">
+    <div class="call-logs-container">
+
+        <!-- Compact Page Header -->
+        <section class="call-page-header">
+            <div class="call-header-content">
+                <div class="call-header-label">
+                    <span class="call-header-dot"></span>
+                    CRM Communication
+                </div>
+
+                <h1>
+                    <i class="fas fa-history"></i>
+                    Call Logs
+                </h1>
+
+                <p>
+                    Search, review and monitor customer call activity
+                    from your CRM communication workspace.
+                </p>
+            </div>
+
+            <div class="call-header-badge">
+                <strong>Call Management</strong>
+                <span>Customer communication history</span>
+            </div>
+        </section>
+
+        <!-- Summary -->
+        <section class="call-stat-grid">
+            <article class="call-stat-card stat-total">
+                <div class="call-stat-content">
+                    <div>
+                        <div class="call-stat-number">@totalLogs</div>
+                        <div class="call-stat-label">Total Call Logs</div>
+                    </div>
+
+                    <div class="call-stat-icon">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                </div>
+            </article>
+
+            <article class="call-stat-card stat-answered">
+                <div class="call-stat-content">
+                    <div>
+                        <div class="call-stat-number">@answeredCalls</div>
+                        <div class="call-stat-label">Answered Calls</div>
+                    </div>
+
+                    <div class="call-stat-icon">
+                        <i class="fas fa-phone-volume"></i>
+                    </div>
+                </div>
+            </article>
+
+            <article class="call-stat-card stat-callback">
+                <div class="call-stat-content">
+                    <div>
+                        <div class="call-stat-number">@callbackCalls</div>
+                        <div class="call-stat-label">Callbacks Requested</div>
+                    </div>
+
+                    <div class="call-stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+            </article>
+
+            <article class="call-stat-card stat-missed">
+                <div class="call-stat-content">
+                    <div>
+                        <div class="call-stat-number">@missedCalls</div>
+                        <div class="call-stat-label">Missed or Failed</div>
+                    </div>
+
+                    <div class="call-stat-icon">
+                        <i class="fas fa-phone-slash"></i>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <section class="logs-card">
+            <header class="logs-card-header">
+                <div class="logs-heading">
+                    <div class="logs-heading-icon">
+                        <i class="fas fa-list-ul"></i>
+                    </div>
+
+                    <div>
+                        <h2>Call Log Records</h2>
+                        <p>Filter and review your customer call history.</p>
+                    </div>
+                </div>
+
+                <span class="record-count">
+                    @totalLogs record@(totalLogs == 1 ? "" : "s")
+                </span>
+            </header>
+
+            <div class="logs-card-body">
+                <form asp-action="Index"
+                      method="get"
+                      class="logs-filter-panel">
+
+                    <div class="filter-title">
+                        <i class="fas fa-filter"></i>
+                        Search and filter call records
+                    </div>
+
+                    <div class="filter-grid">
+                        <div class="filter-field search-field">
+                            <label for="logSearch">Search Calls</label>
+
+                            <input id="logSearch"
+                                   type="text"
+                                   name="search"
+                                   class="filter-control"
+                                   placeholder="Contact, phone or campaign..."
+                                   value="@ViewBag.Search" />
+                        </div>
+
+                        <div class="filter-field">
+                            <label for="campaignId">Campaign</label>
+
+                            <select id="campaignId"
+                                    name="campaignId"
+                                    class="filter-control">
+                                <option value="">All Campaigns</option>
+
+                                @foreach (var campaign in campaigns ?? new())
+                                {
+                                    if (ViewBag.SelectedCampaignId == campaign.Id)
+                                    {
+                                        <option value="@campaign.Id" selected>
+                                            @campaign.Name
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@campaign.Id">
+                                            @campaign.Name
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="filter-field">
+                            <label for="logStatus">Call Status</label>
+
+                            <select id="logStatus"
+                                    name="status"
+                                    class="filter-control">
+                                <option value="">All Statuses</option>
+
+                                @foreach (var status in new[]
+                                {
+                                    "Answered",
+                                    "Interested",
+                                    "NotInterested",
+                                    "NoAnswer",
+                                    "Busy",
+                                    "Failed",
+                                    "CallbackRequested"
+                                })
+                                {
+                                    var statusText = status switch
+                                    {
+                                        "NotInterested" => "Not Interested",
+                                        "NoAnswer" => "No Answer",
+                                        "CallbackRequested" => "Callback Requested",
+                                        _ => status
+                                    };
+
+                                    if (ViewBag.SelectedStatus == status)
+                                    {
+                                        <option value="@status" selected>
+                                            @statusText
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@status">
+                                            @statusText
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="logs-filter-actions">
+                            <button type="submit"
+                                    class="filter-button search-button">
+                                <i class="fas fa-search"></i>
+                                Search
+                            </button>
+
+                            <a asp-action="Index"
+                               class="filter-button reset-button">
+                                <i class="fas fa-undo"></i>
+                                Reset
+                            </a>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="logs-table-wrap">
+                    <table class="logs-table">
+                        <thead>
+                            <tr>
+                                <th>Contact</th>
+                                <th>Phone</th>
+                                <th>Campaign</th>
+                                <th>Direction</th>
+                                <th>Status</th>
+                                <th>Duration</th>
+                                <th>Mood</th>
+                                <th>Called At</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var (log, campaignName, contactName) in Model)
+                                {
+                                    var statusClass = log.Status switch
+                                    {
+                                        "Interested" => "log-status-interested",
+                                        "NotInterested" => "log-status-not-interested",
+                                        "Failed" => "log-status-failed",
+                                        "Answered" => "log-status-answered",
+                                        "CallbackRequested" => "log-status-callback",
+                                        "Busy" => "log-status-busy",
+                                        _ => "log-status-default"
+                                    };
+
+                                    var statusText = log.Status switch
+                                    {
+                                        "NotInterested" => "Not Interested",
+                                        "NoAnswer" => "No Answer",
+                                        "NoResponse" => "No Response",
+                                        "CallbackRequested" => "Callback Requested",
+                                        _ => log.Status
+                                    };
+
+                                    var inbound = string.Equals(
+                                        log.Direction,
+                                        "Inbound",
+                                        StringComparison.OrdinalIgnoreCase);
+
+                                    var directionClass = inbound
+                                        ? "direction-inbound"
+                                        : "direction-outbound";
+
+                                    var moodText = string.IsNullOrWhiteSpace(log.Mood)
+                                        ? "—"
+                                        : log.Mood;
+
+                                    var moodClass = moodText.ToLowerInvariant() switch
+                                    {
+                                        "positive" => "mood-positive",
+                                        "happy" => "mood-positive",
+                                        "negative" => "mood-negative",
+                                        "angry" => "mood-negative",
+                                        "neutral" => "mood-neutral",
+                                        _ => ""
+                                    };
+
+                                    var displayContact =
+                                        string.IsNullOrWhiteSpace(contactName)
+                                            ? "Unknown"
+                                            : contactName;
+
+                                    var contactInitial = displayContact == "Unknown"
+                                        ? "?"
+                                        : displayContact.Substring(0, 1).ToUpperInvariant();
+
+                                    <tr>
+                                        <td>
+                                            <div class="contact-cell">
+                                                <span class="contact-avatar">
+                                                    @contactInitial
+                                                </span>
+
+                                                <span class="log-contact">
+                                                    @displayContact
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <span class="phone-number">
+                                                @log.PhoneNumber
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="campaign-badge">
+                                                @campaignName
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="direction-badge @directionClass">
+                                                <i class="fas @(inbound
+                                                    ? "fa-arrow-down"
+                                                    : "fa-arrow-up")"></i>
+
+                                                @log.Direction
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="log-status @statusClass">
+                                                @statusText
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="duration-value">
+                                                <i class="far fa-clock"></i>
+                                                @log.DurationSeconds s
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="mood-badge @moodClass">
+                                                @moodText
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="called-date">
+                                                @log.CalledAt.ToString("dd MMM yyyy")
+                                            </span>
+
+                                            <span class="called-time">
+                                                @log.CalledAt.ToString("hh:mm tt")
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8" class="logs-empty">
+                                        <div class="empty-icon">
+                                            <i class="fas fa-phone-slash"></i>
+                                        </div>
+
+                                        <strong>No call logs found</strong>
+
+                                        <span>
+                                            Try changing your search or filter criteria.
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model != null && Model.Any())
+                {
+                    <footer class="logs-footer">
+                        <span>
+                            Showing <strong>@totalLogs</strong>
+                            call record@(totalLogs == 1 ? "" : "s")
+                        </span>
+
+                        <span>
+                            <i class="fas fa-database"></i>
+                            Total Records: <strong>@totalLogs</strong>
+                        </span>
+                    </footer>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+<style>
+    :root {
+        --call-primary: #5c6cff;
+        --call-primary-dark: #4656e8;
+        --call-purple: #814de8;
+        --call-blue: #3288e8;
+        --call-green: #12a66a;
+        --call-orange: #ef8b22;
+        --call-red: #e64e69;
+        --call-text: #17213a;
+        --call-muted: #7e8ba6;
+        --call-border: #e6e9f3;
+        --call-background: #f5f6fb;
+    }
+
+    .call-logs-page {
+        width: 100%;
+        min-width: 0;
+        min-height: 100vh;
+        padding: 24px;
+        color: var(--call-text);
+        background:
+            radial-gradient(
+                circle at 95% 0,
+                rgba(153,102,255,.13),
+                transparent 330px
+            ),
+            var(--call-background);
+        box-sizing: border-box;
+        font-family: Inter, "Segoe UI", sans-serif;
+    }
+
+    .call-logs-page *,
+    .call-logs-page *::before,
+    .call-logs-page *::after {
+        box-sizing: border-box;
+    }
+
+    .call-logs-container {
+        width: 100%;
+        max-width: 1500px;
+        min-width: 0;
+        margin: 0 auto;
+    }
+
+    /* Reduced header height */
+    .call-page-header {
+        position: relative;
+        display: flex;
+        width: 100%;
+        min-height: 120px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 18px;
+        padding: 15px 23px;
+        overflow: hidden;
+        color: #fff;
+        background: linear-gradient(
+            125deg,
+            #4856df 0%,
+            #6574ff 52%,
+            #8352e8 100%
+        );
+        border-radius: 19px;
+        box-shadow: 0 14px 34px rgba(76,87,215,.20);
+    }
+
+    .call-page-header::before,
+    .call-page-header::after {
+        position: absolute;
+        content: "";
+        background: rgba(255,255,255,.08);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .call-page-header::before {
+        top: -140px;
+        right: 150px;
+        width: 230px;
+        height: 230px;
+    }
+
+    .call-page-header::after {
+        right: -50px;
+        bottom: -150px;
+        width: 270px;
+        height: 270px;
+    }
+
+    .call-header-content,
+    .call-header-badge {
+        position: relative;
+        z-index: 1;
+    }
+
+    .call-header-content {
+        min-width: 0;
+    }
+
+    .call-header-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 5px;
+        color: rgba(255,255,255,.76);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .call-header-dot {
+        width: 7px;
+        height: 7px;
+        background: #91f0c2;
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px rgba(145,240,194,.15);
+    }
+
+    .call-page-header h1 {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 3px;
+        color: #fff;
+        font-size: clamp(23px,2.6vw,30px);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -.035em;
+    }
+
+    .call-page-header h1 i {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        background: rgba(255,255,255,.15);
+        border-radius: 11px;
+        font-size: 15px;
+    }
+
+    .call-page-header p {
+        max-width: 650px;
+        margin: 0;
+        color: rgba(255,255,255,.78);
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .call-header-badge {
+        flex: 0 0 auto;
+        min-width: 175px;
+        padding: 10px 13px;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.17);
+        border-radius: 13px;
+        backdrop-filter: blur(12px);
+    }
+
+    .call-header-badge strong {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 11px;
+    }
+
+    .call-header-badge span {
+        color: rgba(255,255,255,.70);
+        font-size: 9px;
+    }
+
+    .call-stat-grid {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .call-stat-card {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        min-height: 102px;
+        padding: 16px;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--call-border);
+        border-radius: 16px;
+        box-shadow: 0 8px 23px rgba(35,43,91,.055);
+        transition: .2s ease;
+    }
+
+    .call-stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 13px 27px rgba(42,50,111,.10);
+    }
+
+    .call-stat-card::after {
+        position: absolute;
+        top: -43px;
+        right: -43px;
+        width: 105px;
+        height: 105px;
+        content: "";
+        background: var(--stat-soft);
+        border-radius: 50%;
+    }
+
+    .call-stat-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        min-width: 0;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .call-stat-number {
+        margin-bottom: 4px;
+        color: var(--call-text);
+        font-size: 23px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .call-stat-label {
+        color: var(--call-muted);
+        font-size: 10px;
+        font-weight: 650;
+    }
+
+    .call-stat-icon {
+        display: grid;
+        flex: 0 0 40px;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        color: var(--stat-color);
+        background: var(--stat-soft);
+        border-radius: 12px;
+        font-size: 14px;
+    }
+
+    .stat-total {
+        --stat-color: #5c6cff;
+        --stat-soft: #eef0ff;
+    }
+
+    .stat-answered {
+        --stat-color: #0ca66b;
+        --stat-soft: #e1f8ed;
+    }
+
+    .stat-callback {
+        --stat-color: #e98819;
+        --stat-soft: #fff3dc;
+    }
+
+    .stat-missed {
+        --stat-color: #e64e69;
+        --stat-soft: #ffecef;
+    }
+
+    .logs-card {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--call-border);
+        border-radius: 19px;
+        box-shadow: 0 11px 30px rgba(35,43,91,.06);
+    }
+
+    .logs-card-header {
+        display: flex;
+        min-height: 72px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 18px;
+        background: linear-gradient(100deg,#fafaff,#f6f2ff);
+        border-bottom: 1px solid var(--call-border);
+    }
+
+    .logs-heading {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .logs-heading-icon {
+        display: grid;
+        flex: 0 0 39px;
+        width: 39px;
+        height: 39px;
+        place-items: center;
+        color: #fff;
+        background: linear-gradient(
+            135deg,
+            var(--call-primary),
+            var(--call-purple)
+        );
+        border-radius: 11px;
+        box-shadow: 0 8px 18px rgba(92,108,255,.23);
+    }
+
+    .logs-card-header h2 {
+        margin: 0 0 2px;
+        color: var(--call-text);
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .logs-card-header p {
+        margin: 0;
+        color: var(--call-muted);
+        font-size: 9px;
+    }
+
+    .record-count {
+        flex-shrink: 0;
+        padding: 6px 10px;
+        color: var(--call-primary);
+        background: #eef0ff;
+        border-radius: 20px;
+        font-size: 9px;
+        font-weight: 800;
+    }
+
+    .logs-card-body {
+        width: 100%;
+        min-width: 0;
+        padding: 17px;
+    }
+
+    .logs-filter-panel {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        margin-bottom: 16px;
+        padding: 14px;
+        overflow: hidden;
+        background: linear-gradient(110deg,#fafbff,#f7f4ff);
+        border: 1px solid #e3e6f4;
+        border-radius: 14px;
+    }
+
+    .filter-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 11px;
+        color: var(--call-text);
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .filter-title i {
+        color: var(--call-primary);
+    }
+
+    .filter-grid {
+        display: grid;
+        width: 100%;
+        min-width: 0;
+        grid-template-columns:
+            minmax(210px,1.3fr)
+            minmax(160px,.8fr)
+            minmax(160px,.8fr)
+            auto;
+        align-items: end;
+        gap: 11px;
+    }
+
+    .filter-field {
+        min-width: 0;
+    }
+
+    .filter-field label {
+        display: block;
+        margin-bottom: 6px;
+        color: #53627c;
+        font-size: 9px;
+        font-weight: 750;
+    }
+
+    .filter-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 39px;
+        padding: 8px 11px;
+        color: var(--call-text);
+        background: rgba(255,255,255,.95);
+        border: 1px solid #dfe3ef;
+        border-radius: 10px;
+        outline: none;
+        font-size: 10px;
+    }
+
+    .filter-control:focus {
+        background: #fff;
+        border-color: var(--call-primary);
+        box-shadow: 0 0 0 3px rgba(92,108,255,.10);
+    }
+
+    .logs-filter-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .filter-button {
+        display: inline-flex;
+        min-height: 39px;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-size: 9px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .search-button {
+        color: #fff;
+        background: linear-gradient(
+            135deg,
+            var(--call-primary),
+            var(--call-primary-dark)
+        );
+        border: 0;
+        box-shadow: 0 8px 18px rgba(92,108,255,.22);
+    }
+
+    .reset-button {
+        color: #64728a;
+        background: #fff;
+        border: 1px solid #d9ddea;
+    }
+
+    .logs-table-wrap {
+        width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        background: #fff;
+        border: 1px solid var(--call-border);
+        border-radius: 13px;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd0e0 transparent;
+    }
+
+    .logs-table {
+        width: 100%;
+        min-width: 970px;
+        margin: 0;
+        border-spacing: 0;
+        border-collapse: collapse;
+    }
+
+    .logs-table th {
+        padding: 11px 12px;
+        color: #596780;
+        background: linear-gradient(180deg,#f7f8fc,#f1f3f9);
+        border-bottom: 1px solid #e0e4ef;
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: .05em;
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .logs-table td {
+        max-width: 210px;
+        padding: 11px 12px;
+        color: #34425b;
+        border-bottom: 1px solid #eef0f5;
+        font-size: 10px;
+        vertical-align: middle;
+    }
+
+    .logs-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .logs-table tbody tr:hover {
+        background: #fafaff;
+    }
+
+    .contact-cell {
+        display: flex;
+        min-width: 130px;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .contact-avatar {
+        display: grid;
+        flex: 0 0 31px;
+        width: 31px;
+        height: 31px;
+        place-items: center;
+        color: var(--call-primary);
+        background: #eef0ff;
+        border-radius: 9px;
+        font-size: 9px;
+        font-weight: 800;
+    }
+
+    .log-contact {
+        display: block;
+        overflow: hidden;
+        color: var(--call-text);
+        font-weight: 750;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .phone-number {
+        color: #4d5f7b;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .campaign-badge,
+    .direction-badge,
+    .log-status,
+    .mood-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 8px;
+        border-radius: 20px;
+        font-size: 8px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .campaign-badge {
+        max-width: 150px;
+        overflow: hidden;
+        color: #6942bd;
+        background: #f1e9ff;
+        text-overflow: ellipsis;
+    }
+
+    .campaign-badge::before,
+    .log-status::before {
+        flex: 0 0 6px;
+        width: 6px;
+        height: 6px;
+        background: currentColor;
+        border-radius: 50%;
+        content: "";
+    }
+
+    .direction-inbound {
+        color: #087c53;
+        background: #e2f8ed;
+    }
+
+    .direction-outbound {
+        color: #3658bd;
+        background: #e9edff;
+    }
+
+    .log-status-interested {
+        color: #087d51;
+        background: #dcf7e9;
+    }
+
+    .log-status-not-interested,
+    .log-status-failed {
+        color: #c33850;
+        background: #ffe7eb;
+    }
+
+    .log-status-answered {
+        color: #1469b8;
+        background: #e0f0ff;
+    }
+
+    .log-status-callback {
+        color: #b36c0a;
+        background: #fff0d4;
+    }
+
+    .log-status-busy {
+        color: #8448c9;
+        background: #f0e5ff;
+    }
+
+    .log-status-default {
+        color: #607089;
+        background: #e9edf3;
+    }
+
+    .duration-value {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: #506079;
+        white-space: nowrap;
+    }
+
+    .duration-value i {
+        color: var(--call-primary);
+    }
+
+    .mood-badge {
+        color: #586780;
+        background: #f0f2f6;
+        text-transform: capitalize;
+    }
+
+    .mood-positive {
+        color: #087d51;
+        background: #def7ea;
+    }
+
+    .mood-negative {
+        color: #c33850;
+        background: #ffe7eb;
+    }
+
+    .mood-neutral {
+        color: #6c5cb5;
+        background: #eeeafd;
+    }
+
+    .called-date {
+        display: block;
+        color: #35445c;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .called-time {
+        display: block;
+        margin-top: 2px;
+        color: #98a2b5;
+        font-size: 8px;
+    }
+
+    .logs-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 2px 0;
+        color: var(--call-muted);
+        font-size: 9px;
+    }
+
+    .logs-footer strong {
+        color: var(--call-text);
+    }
+
+    .logs-empty {
+        height: 280px;
+        padding: 35px 20px !important;
+        text-align: center;
+    }
+
+    .empty-icon {
+        display: grid;
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 12px;
+        place-items: center;
+        color: var(--call-primary);
+        background: linear-gradient(135deg,#eef0ff,#f1e8ff);
+        border-radius: 18px;
+        font-size: 20px;
+    }
+
+    .logs-empty strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--call-text);
+        font-size: 12px;
+    }
+
+    .logs-empty span {
+        color: var(--call-muted);
+        font-size: 9px;
+    }
+
+    @@media (max-width: 1150px) {
+        .call-stat-grid {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+        .filter-grid {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+        .logs-filter-actions {
+            align-self: end;
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .call-logs-page {
+            padding: 14px;
+        }
+
+        .call-page-header {
+            min-height: auto;
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 15px 18px;
+        }
+
+        .call-header-badge {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .logs-filter-actions {
+            width: 100%;
+        }
+
+        .filter-button {
+            flex: 1;
+        }
+
+        .logs-card-header,
+        .logs-footer {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .call-stat-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .logs-filter-actions {
+            flex-direction: column;
+        }
+
+        .filter-button {
+            width: 100%;
+        }
+    }
+</style>

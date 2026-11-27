@@ -1,0 +1,722 @@
+@model List<Erp_Aits.Models.CallCampaign>
+
+@{
+    ViewData["Title"] = "Call Campaigns";
+    ViewData["Module"] = "CRM";
+    ViewData["Icon"] = "phone";
+
+    var campaigns = Model ?? new List<Erp_Aits.Models.CallCampaign>();
+    var totalContacts = campaigns.Sum(c => c.TotalContacts);
+    var interested = campaigns.Sum(c => c.InterestedCount);
+    var notInterested = campaigns.Sum(c => c.NotInterestedCount);
+    var pending = campaigns.Sum(c => c.PendingCount);
+}
+
+<div class="campaign-page">
+    <div class="campaign-container">
+
+        <section class="campaign-hero">
+            <div class="campaign-hero-content">
+                <span class="campaign-eyebrow">
+                    <i class="fas fa-headset"></i>
+                    CRM · Calling Agent
+                </span>
+
+                <h1>Call Campaigns</h1>
+
+                <p>
+                    Track campaign progress, contact outcomes and follow-up
+                    activity from Calling Agent.
+                </p>
+            </div>
+        </section>
+
+        <section class="campaign-stats-grid">
+            <article class="campaign-stat stat-purple">
+                <div class="campaign-stat-top">
+                    <div>
+                        <span class="campaign-stat-label">Total Campaigns</span>
+                        <span class="campaign-stat-value">@campaigns.Count</span>
+                    </div>
+
+                    <span class="campaign-stat-icon">
+                        <i class="fas fa-bullhorn"></i>
+                    </span>
+                </div>
+            </article>
+
+            <article class="campaign-stat stat-teal">
+                <div class="campaign-stat-top">
+                    <div>
+                        <span class="campaign-stat-label">Total Contacts</span>
+                        <span class="campaign-stat-value">@totalContacts</span>
+                    </div>
+
+                    <span class="campaign-stat-icon">
+                        <i class="fas fa-address-book"></i>
+                    </span>
+                </div>
+            </article>
+
+            <article class="campaign-stat stat-pink">
+                <div class="campaign-stat-top">
+                    <div>
+                        <span class="campaign-stat-label">Interested</span>
+                        <span class="campaign-stat-value">@interested</span>
+                    </div>
+
+                    <span class="campaign-stat-icon">
+                        <i class="fas fa-heart"></i>
+                    </span>
+                </div>
+            </article>
+
+            <article class="campaign-stat stat-blue">
+                <div class="campaign-stat-top">
+                    <div>
+                        <span class="campaign-stat-label">Pending Follow-ups</span>
+                        <span class="campaign-stat-value">@pending</span>
+                    </div>
+
+                    <span class="campaign-stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </span>
+                </div>
+            </article>
+        </section>
+
+        <section class="campaign-table-card">
+            <div class="campaign-table-heading">
+                <div>
+                    <h2>
+                        <i class="fas fa-list-ul"></i>
+                        Campaign Overview
+                    </h2>
+                    <p>Performance and activity for your calling campaigns.</p>
+                </div>
+
+                <span class="campaign-count">
+                    @campaigns.Count campaign@(campaigns.Count == 1 ? "" : "s")
+                </span>
+            </div>
+
+            <div class="campaign-table-wrapper">
+                <table class="campaign-table">
+                    <thead>
+                        <tr>
+                            <th class="campaign-column">Campaign</th>
+                            <th>Status</th>
+                            <th>Contacts</th>
+                            <th>Interested</th>
+                            <th>Not Interested</th>
+                            <th>Pending</th>
+                            <th>Max Retries</th>
+                            <th>Started</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (campaigns.Any())
+                        {
+                            foreach (var campaign in campaigns)
+                            {
+                                var statusClass = campaign.Status switch
+                                {
+                                    "Active" => "status-active",
+                                    "Completed" => "status-completed",
+                                    "Paused" => "status-paused",
+                                    "Failed" => "status-failed",
+                                    _ => "status-default"
+                                };
+
+                                <tr>
+                                    <td>
+                                        <span class="campaign-name">
+                                            @campaign.Name
+                                        </span>
+
+                                        @if (!string.IsNullOrWhiteSpace(campaign.Description))
+                                        {
+                                            <span class="campaign-description"
+                                                  title="@campaign.Description">
+                                                @campaign.Description
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <span class="campaign-status @statusClass">
+                                            @campaign.Status
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="campaign-number">
+                                            @campaign.TotalContacts
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="campaign-number number-interested">
+                                            @campaign.InterestedCount
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="campaign-number number-not-interested">
+                                            @campaign.NotInterestedCount
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="campaign-number number-pending">
+                                            @campaign.PendingCount
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="campaign-number">
+                                            @campaign.MaxRetries
+                                        </span>
+                                    </td>
+
+                                    <td class="campaign-date">
+                                        @(campaign.StartedAt?.ToString("dd MMM yyyy, HH:mm") ?? "—")
+                                    </td>
+
+                                    <td class="campaign-date">
+                                        @(campaign.CreatedAt?.ToString("dd MMM yyyy") ?? "—")
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="9" class="campaign-empty">
+                                    <div class="campaign-empty-icon">
+                                        <i class="fas fa-inbox"></i>
+                                    </div>
+
+                                    <strong>No campaigns found</strong>
+
+                                    <span>
+                                        Calling Agent campaigns will appear here
+                                        when available.
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (campaigns.Any())
+            {
+                <footer class="campaign-table-footer">
+                    <span>
+                        Showing <strong>@campaigns.Count</strong>
+                        campaign@(campaigns.Count == 1 ? "" : "s")
+                    </span>
+
+                    <span>
+                        <i class="fas fa-address-book"></i>
+                        Total Contacts: <strong>@totalContacts</strong>
+                    </span>
+                </footer>
+            }
+        </section>
+    </div>
+</div>
+
+<style>
+    .campaign-page {
+        --campaign-ink: #20264a;
+        --campaign-muted: #777f9c;
+        --campaign-purple: #7158e2;
+        --campaign-blue: #3978f6;
+        --campaign-teal: #16b8a6;
+        --campaign-pink: #e6539b;
+        --campaign-border: #edf0f7;
+
+        width: 100%;
+        min-width: 0;
+        min-height: 100vh;
+        padding: 24px;
+        color: var(--campaign-ink);
+        background: #f5f6fb;
+        box-sizing: border-box;
+        font-family: Inter, "Segoe UI", sans-serif;
+    }
+
+    .campaign-page *,
+    .campaign-page *::before,
+    .campaign-page *::after {
+        box-sizing: border-box;
+    }
+
+    .campaign-container {
+        width: 100%;
+        max-width: 1500px;
+        min-width: 0;
+        margin: 0 auto;
+    }
+
+    /* Reduced height */
+    .campaign-hero {
+        position: relative;
+        display: flex;
+        width: 100%;
+        min-height: 118px;
+        align-items: center;
+        margin-bottom: 18px;
+        padding: 16px 24px;
+        overflow: hidden;
+        color: #fff;
+        background: linear-gradient(
+            120deg,
+            #5746ce 0%,
+            #7761ed 48%,
+            #4388f5 100%
+        );
+        border-radius: 19px;
+        box-shadow: 0 13px 32px rgba(90,79,207,.20);
+    }
+
+    .campaign-hero::before,
+    .campaign-hero::after {
+        position: absolute;
+        content: "";
+        pointer-events: none;
+        background: rgba(255,255,255,.09);
+        border-radius: 50%;
+    }
+
+    .campaign-hero::before {
+        top: -165px;
+        right: 8%;
+        width: 260px;
+        height: 260px;
+    }
+
+    .campaign-hero::after {
+        right: -45px;
+        bottom: -120px;
+        width: 170px;
+        height: 170px;
+    }
+
+    .campaign-hero-content {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 680px;
+    }
+
+    .campaign-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 9px;
+        color: #fff;
+        background: rgba(255,255,255,.14);
+        border: 1px solid rgba(255,255,255,.28);
+        border-radius: 999px;
+        font-size: 9px;
+        font-weight: 750;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .campaign-hero h1 {
+        margin: 8px 0 3px;
+        color: #fff;
+        font-size: clamp(23px,2.6vw,30px);
+        line-height: 1.08;
+        font-weight: 800;
+        letter-spacing: -.035em;
+    }
+
+    .campaign-hero p {
+        max-width: 620px;
+        margin: 0;
+        color: rgba(255,255,255,.84);
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .campaign-stats-grid {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .campaign-stat {
+        width: 100%;
+        min-width: 0;
+        min-height: 105px;
+        padding: 17px;
+        background: #fff;
+        border: 1px solid var(--campaign-border);
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(34,44,89,.06);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .campaign-stat:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 26px rgba(34,44,89,.09);
+    }
+
+    .campaign-stat-top {
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .campaign-stat-top > div {
+        min-width: 0;
+    }
+
+    .campaign-stat-label {
+        display: block;
+        overflow: hidden;
+        color: var(--campaign-muted);
+        font-size: 10px;
+        font-weight: 650;
+        line-height: 1.3;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .campaign-stat-value {
+        display: block;
+        margin-top: 8px;
+        color: var(--campaign-ink);
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .campaign-stat-icon {
+        display: grid;
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border-radius: 13px;
+        font-size: 15px;
+    }
+
+    .stat-purple .campaign-stat-icon {
+        color: #684fd8;
+        background: #eeeaff;
+    }
+
+    .stat-teal .campaign-stat-icon {
+        color: #078f80;
+        background: #ddf8f3;
+    }
+
+    .stat-pink .campaign-stat-icon {
+        color: #cb397f;
+        background: #ffebf4;
+    }
+
+    .stat-blue .campaign-stat-icon {
+        color: #2c66d5;
+        background: #e7efff;
+    }
+
+    .campaign-table-card {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--campaign-border);
+        border-radius: 19px;
+        box-shadow: 0 10px 30px rgba(34,44,89,.06);
+    }
+
+    .campaign-table-heading {
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        min-height: 72px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 15px 19px;
+        border-bottom: 1px solid var(--campaign-border);
+    }
+
+    .campaign-table-heading > div {
+        min-width: 0;
+    }
+
+    .campaign-table-heading h2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        color: var(--campaign-ink);
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .campaign-table-heading h2 i {
+        color: var(--campaign-purple);
+    }
+
+    .campaign-table-heading p {
+        margin: 3px 0 0;
+        color: var(--campaign-muted);
+        font-size: 10px;
+    }
+
+    .campaign-count {
+        flex-shrink: 0;
+        padding: 6px 10px;
+        color: #5d49cc;
+        background: #f0edff;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .campaign-table-wrapper {
+        width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd0e0 transparent;
+    }
+
+    .campaign-table {
+        width: 100%;
+        min-width: 980px;
+        margin: 0;
+        border-spacing: 0;
+        border-collapse: collapse;
+        table-layout: auto;
+    }
+
+    /* Increased by 1px */
+    .campaign-table th {
+        padding: 11px 12px;
+        color: #79809b;
+        background: #f8f9fd;
+        border-bottom: 1px solid var(--campaign-border);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .05em;
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    /* Increased by 1px */
+    .campaign-table td {
+        max-width: 245px;
+        padding: 12px;
+        color: #404765;
+        border-bottom: 1px solid #f0f2f8;
+        font-size: 11px;
+        vertical-align: middle;
+    }
+
+    .campaign-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .campaign-table tbody tr {
+        transition: background-color .18s ease;
+    }
+
+    .campaign-table tbody tr:hover {
+        background: #faf9ff;
+    }
+
+    .campaign-column {
+        width: 25%;
+        min-width: 200px;
+    }
+
+    .campaign-name {
+        display: block;
+        overflow: hidden;
+        color: #252b50;
+        font-size: 11px;
+        font-weight: 750;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .campaign-description {
+        display: block;
+        max-width: 235px;
+        margin-top: 3px;
+        overflow: hidden;
+        color: #858ba3;
+        font-size: 9px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .campaign-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 8px;
+        border-radius: 999px;
+        font-size: 9px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .campaign-status::before {
+        width: 6px;
+        height: 6px;
+        background: currentColor;
+        border-radius: 50%;
+        content: "";
+    }
+
+    .status-active {
+        color: #12835d;
+        background: #e2f8ee;
+    }
+
+    .status-completed {
+        color: #365fc4;
+        background: #e8efff;
+    }
+
+    .status-paused {
+        color: #a36a00;
+        background: #fff3d8;
+    }
+
+    .status-failed {
+        color: #c33d55;
+        background: #ffeaed;
+    }
+
+    .status-default {
+        color: #68708b;
+        background: #eef0f5;
+    }
+
+    .campaign-number {
+        color: #313856;
+        font-size: 11px;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .number-interested {
+        color: #078c78;
+    }
+
+    .number-not-interested {
+        color: #cf4775;
+    }
+
+    .number-pending {
+        color: #a36a00;
+    }
+
+    .campaign-date {
+        color: #6e7590 !important;
+        font-size: 10px !important;
+        white-space: nowrap;
+    }
+
+    .campaign-table-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 18px;
+        color: var(--campaign-muted);
+        background: #fbfbfe;
+        border-top: 1px solid var(--campaign-border);
+        font-size: 10px;
+    }
+
+    .campaign-table-footer strong {
+        color: var(--campaign-ink);
+    }
+
+    .campaign-empty {
+        height: 280px;
+        padding: 35px 20px !important;
+        text-align: center;
+    }
+
+    .campaign-empty-icon {
+        display: grid;
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 12px;
+        place-items: center;
+        color: var(--campaign-purple);
+        background: linear-gradient(135deg,#eeeaff,#e6f0ff);
+        border-radius: 18px;
+        font-size: 21px;
+    }
+
+    .campaign-empty strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #303653;
+        font-size: 13px;
+    }
+
+    .campaign-empty span {
+        color: var(--campaign-muted);
+        font-size: 10px;
+    }
+
+    @@media (max-width: 1100px) {
+        .campaign-stats-grid {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .campaign-page {
+            padding: 14px;
+        }
+
+        .campaign-hero {
+            min-height: 110px;
+            padding: 15px 18px;
+            border-radius: 17px;
+        }
+
+        .campaign-table-heading,
+        .campaign-table-footer {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .campaign-stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .campaign-stat {
+            min-height: 90px;
+        }
+    }
+</style>

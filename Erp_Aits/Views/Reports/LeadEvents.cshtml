@@ -1,0 +1,396 @@
+@model LeadEventsReportViewModel
+@{
+    ViewData["Title"] = "Lead-Events Report";
+
+    string SortUrl(string column)
+    {
+        var nextDirection = Model.Filter.SortBy.Equals(column, StringComparison.OrdinalIgnoreCase)
+            && Model.Filter.SortDirection.Equals("asc", StringComparison.OrdinalIgnoreCase)
+                ? "desc"
+                : "asc";
+        return Url.Action("LeadEvents", "Reports", new
+        {
+            searchTerm = Model.Filter.SearchTerm,
+            source = Model.Filter.Source,
+            eventType = Model.Filter.EventType,
+            assignedTo = Model.Filter.AssignedTo,
+            fromDate = Model.Filter.FromDate?.ToString("yyyy-MM-dd"),
+            toDate = Model.Filter.ToDate?.ToString("yyyy-MM-dd"),
+            sortBy = column,
+            sortDirection = nextDirection,
+            page = 1,
+            pageSize = Model.Filter.PageSize
+        }) ?? "#";
+    }
+
+    string SortIcon(string column)
+    {
+        if (!Model.Filter.SortBy.Equals(column, StringComparison.OrdinalIgnoreCase)) return "fa-sort";
+        return Model.Filter.SortDirection.Equals("asc", StringComparison.OrdinalIgnoreCase)
+            ? "fa-sort-up"
+            : "fa-sort-down";
+    }
+
+    string PageUrl(int page)
+    {
+        return Url.Action("LeadEvents", "Reports", new
+        {
+            searchTerm = Model.Filter.SearchTerm,
+            source = Model.Filter.Source,
+            eventType = Model.Filter.EventType,
+            assignedTo = Model.Filter.AssignedTo,
+            fromDate = Model.Filter.FromDate?.ToString("yyyy-MM-dd"),
+            toDate = Model.Filter.ToDate?.ToString("yyyy-MM-dd"),
+            sortBy = Model.Filter.SortBy,
+            sortDirection = Model.Filter.SortDirection,
+            page,
+            pageSize = Model.Filter.PageSize
+        }) ?? "#";
+    }
+}
+
+<div class="lead-events-report-page">
+    <header class="report-heading">
+        <div>
+            <div class="report-eyebrow"><i class="fas fa-chart-column"></i> Reports</div>
+            <h1>Lead-Events Report</h1>
+            <p>
+                @if (Model.CanFilterByUser)
+                {
+                    <span>Review lead activity across users in your company.</span>
+                }
+                else
+                {
+                    <span>Lead activity assigned to <strong>@Model.CurrentUserName</strong>.</span>
+                }
+            </p>
+        </div>
+        <div class="report-actions no-print">
+            <a asp-controller="Reports"
+               asp-action="ExportLeadEventsExcel"
+               asp-route-searchTerm="@Model.Filter.SearchTerm"
+               asp-route-source="@Model.Filter.Source"
+               asp-route-eventType="@Model.Filter.EventType"
+               asp-route-assignedTo="@Model.Filter.AssignedTo"
+               asp-route-fromDate="@(Model.Filter.FromDate?.ToString("yyyy-MM-dd"))"
+               asp-route-toDate="@(Model.Filter.ToDate?.ToString("yyyy-MM-dd"))"
+               asp-route-sortBy="@Model.Filter.SortBy"
+               asp-route-sortDirection="@Model.Filter.SortDirection"
+               class="report-btn report-btn-light">
+                <i class="fas fa-file-excel"></i> Export Excel
+            </a>
+            <button type="button" class="report-btn report-btn-primary" onclick="window.print()">
+                <i class="fas fa-file-pdf"></i> Print / PDF
+            </button>
+        </div>
+    </header>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="report-alert" role="alert"><i class="fas fa-circle-exclamation"></i> @TempData["Error"]</div>
+    }
+
+    <section class="report-stats" aria-label="Filtered report totals">
+        <article class="report-stat">
+            <div class="stat-icon purple"><i class="fas fa-calendar-check"></i></div>
+            <div><span>Event rows</span><strong>@Model.TotalRows</strong></div>
+        </article>
+        <article class="report-stat">
+            <div class="stat-icon blue"><i class="fas fa-user-tag"></i></div>
+            <div><span>Unique leads</span><strong>@Model.UniqueLeads</strong></div>
+        </article>
+        <article class="report-stat">
+            <div class="stat-icon amber"><i class="fas fa-clock"></i></div>
+            <div><span>Scheduled</span><strong>@Model.ScheduledEvents</strong></div>
+        </article>
+        <article class="report-stat">
+            <div class="stat-icon green"><i class="fas fa-circle-check"></i></div>
+            <div><span>Completed</span><strong>@Model.CompletedEvents</strong></div>
+        </article>
+    </section>
+
+    <section class="report-card">
+        <form method="get" asp-controller="Reports" asp-action="LeadEvents" class="report-filter-panel no-print" id="reportFilters">
+            <input type="hidden" name="SortBy" value="@Model.Filter.SortBy" />
+            <input type="hidden" name="SortDirection" value="@Model.Filter.SortDirection" />
+            <input type="hidden" name="Page" value="1" />
+
+            <div class="filter-field search-field">
+                <label for="reportSearch">Search report</label>
+                <div class="search-control">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input id="reportSearch" name="SearchTerm" value="@Model.Filter.SearchTerm"
+                           placeholder="Lead, organization, event, user…" autocomplete="off" />
+                </div>
+            </div>
+
+            @if (Model.CanFilterByUser)
+            {
+                <div class="filter-field">
+                    <label for="assignedTo">Assigned to</label>
+                    <select id="assignedTo" name="AssignedTo">
+                        <option value="">All users</option>
+                        @foreach (var user in Model.Users)
+                        {
+                            <option value="@user.Id" selected="@(Model.Filter.AssignedTo == user.Id)">@user.Name</option>
+                        }
+                    </select>
+                </div>
+            }
+            else
+            {
+                <div class="filter-field">
+                    <label>Assigned to</label>
+                    <div class="locked-filter"><i class="fas fa-lock"></i> @Model.CurrentUserName</div>
+                </div>
+            }
+
+            <div class="filter-field">
+                <label for="eventType">Event type</label>
+                <select id="eventType" name="EventType">
+                    <option value="">All types</option>
+                    @foreach (var type in Model.EventTypes)
+                    {
+                        <option value="@type" selected="@(Model.Filter.EventType == type)">@type</option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="source">Lead source</label>
+                <select id="source" name="Source">
+                    <option value="">All sources</option>
+                    @foreach (var source in Model.Sources)
+                    {
+                        <option value="@source" selected="@(Model.Filter.Source == source)">@source</option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-field date-filter">
+                <label>Event date range</label>
+                <div class="date-range">
+                    <input type="date" name="FromDate" aria-label="Event date from" value="@(Model.Filter.FromDate?.ToString("yyyy-MM-dd"))" />
+                    <span>to</span>
+                    <input type="date" name="ToDate" aria-label="Event date to" value="@(Model.Filter.ToDate?.ToString("yyyy-MM-dd"))" />
+                </div>
+            </div>
+
+            <div class="filter-field page-size-field">
+                <label for="pageSize">Rows</label>
+                <select id="pageSize" name="PageSize">
+                    @foreach (var size in new[] { 10, 25, 50, 100 })
+                    {
+                        <option value="@size" selected="@(Model.Filter.PageSize == size)">@size</option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="report-btn report-btn-primary"><i class="fas fa-filter"></i> Apply</button>
+                <a asp-controller="Reports" asp-action="LeadEvents" class="report-btn report-btn-light" title="Clear all filters">
+                    <i class="fas fa-rotate-left"></i> Reset
+                </a>
+            </div>
+        </form>
+
+        <div class="report-table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th><a href="@SortUrl("leadName")">Lead name <i class="fas @SortIcon("leadName")"></i></a></th>
+                        <th><a href="@SortUrl("organization")">Organization <i class="fas @SortIcon("organization")"></i></a></th>
+                        <th><a href="@SortUrl("source")">Source <i class="fas @SortIcon("source")"></i></a></th>
+                        <th><a href="@SortUrl("leadCreated")">Lead created <i class="fas @SortIcon("leadCreated")"></i></a></th>
+                        <th><a href="@SortUrl("event")">Event <i class="fas @SortIcon("event")"></i></a></th>
+                        <th><a href="@SortUrl("eventType")">Event type <i class="fas @SortIcon("eventType")"></i></a></th>
+                        <th><a href="@SortUrl("assignedTo")">Assigned to <i class="fas @SortIcon("assignedTo")"></i></a></th>
+                        <th><a href="@SortUrl("eventDate")">Event date <i class="fas @SortIcon("eventDate")"></i></a></th>
+                        <th><a href="@SortUrl("status")">Status <i class="fas @SortIcon("status")"></i></a></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Rows.Any())
+                    {
+                        @foreach (var row in Model.Rows)
+                        {
+                            var statusClass = row.EventStatus.ToLowerInvariant() switch
+                            {
+                                "completed" => "completed",
+                                "cancelled" => "cancelled",
+                                "postponed" => "postponed",
+                                _ => "scheduled"
+                            };
+                            <tr>
+                                <td>
+                                    <a asp-controller="Leads" asp-action="Details" asp-route-id="@row.LeadId" class="lead-link">
+                                        <span class="lead-avatar">@(string.IsNullOrWhiteSpace(row.LeadName) ? "L" : row.LeadName[..1].ToUpperInvariant())</span>
+                                        <span>@row.LeadName</span>
+                                    </a>
+                                </td>
+                                <td class="organization-cell">@row.Organization</td>
+                                <td><span class="source-text">@row.Source</span></td>
+                                <td class="date-cell">@row.LeadCreatedDate.ToString("dd MMM yyyy")</td>
+                                <td class="event-cell">@row.EventSummary</td>
+                                <td><span class="type-badge">@row.EventType</span></td>
+                                <td><span class="assignee"><i class="fas fa-circle-user"></i> @row.AssignedToName</span></td>
+                                <td class="date-cell">
+                                    <strong>@row.EventDate.ToString("dd MMM yyyy")</strong>
+                                    <small>@row.EventDate.ToString("hh:mm tt")</small>
+                                </td>
+                                <td><span class="status-badge @statusClass">@row.EventStatus</span></td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="empty-state">
+                                <div class="empty-icon"><i class="fas fa-calendar-xmark"></i></div>
+                                <strong>No lead events found</strong>
+                                <span>Try adjusting the search or filter values.</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <footer class="report-footer no-print">
+            <div>
+                Showing <strong>@Model.FirstRowNumber</strong>–<strong>@Model.LastRowNumber</strong>
+                of <strong>@Model.TotalRows</strong> event rows
+                <span class="footer-note">One row per event; leads repeat when they have multiple events.</span>
+            </div>
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="pagination" aria-label="Report pages">
+                    <a class="page-link @(Model.Filter.Page <= 1 ? "disabled" : "")"
+                       href="@(Model.Filter.Page <= 1 ? "#" : PageUrl(Model.Filter.Page - 1))" aria-label="Previous page">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    @for (var page = Math.Max(1, Model.Filter.Page - 2); page <= Math.Min(Model.TotalPages, Model.Filter.Page + 2); page++)
+                    {
+                        <a class="page-link @(page == Model.Filter.Page ? "active" : "")" href="@PageUrl(page)">@(page)</a>
+                    }
+                    <a class="page-link @(Model.Filter.Page >= Model.TotalPages ? "disabled" : "")"
+                       href="@(Model.Filter.Page >= Model.TotalPages ? "#" : PageUrl(Model.Filter.Page + 1))" aria-label="Next page">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </nav>
+            }
+        </footer>
+    </section>
+</div>
+
+<style>
+    .lead-events-report-page { color: #182035; font-family: Inter, "Segoe UI", sans-serif; }
+    .report-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+    .report-eyebrow { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; color: #5b4cf0; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    .report-heading h1 { margin: 0 0 5px; color: #172036; font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
+    .report-heading p { margin: 0; color: #69758f; font-size: 14px; }
+    .report-actions, .filter-actions { display: flex; align-items: center; gap: 8px; }
+    .report-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 9px 14px; border: 1px solid transparent; border-radius: 9px; font-size: 13px; font-weight: 600; text-decoration: none; transition: .18s ease; white-space: nowrap; }
+    .report-btn-primary { border-color: #5b4cf0; color: #fff; background: #5b4cf0; }
+    .report-btn-primary:hover { border-color: #493adf; color: #fff; background: #493adf; transform: translateY(-1px); }
+    .report-btn-light { border-color: #dfe3ee; color: #34405a; background: #fff; }
+    .report-btn-light:hover { border-color: #c8cde0; color: #5b4cf0; background: #f8f7ff; }
+    .report-alert { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 12px 15px; border: 1px solid #fecaca; border-radius: 10px; color: #991b1b; background: #fef2f2; font-size: 13px; }
+    .report-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .report-stat { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px; border: 1px solid #e5e8f1; border-radius: 13px; background: #fff; box-shadow: 0 2px 8px rgba(29, 38, 70, .035); }
+    .stat-icon { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 10px; font-size: 16px; flex: 0 0 auto; }
+    .stat-icon.purple { color: #5b4cf0; background: #eeecff; } .stat-icon.blue { color: #2868cc; background: #e9f1ff; }
+    .stat-icon.amber { color: #ae690b; background: #fff3db; } .stat-icon.green { color: #13805f; background: #e6f7f1; }
+    .report-stat span { display: block; margin-bottom: 2px; color: #7a859d; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .report-stat strong { display: block; color: #182035; font-size: 23px; line-height: 1; }
+    .report-card { overflow: hidden; border: 1px solid #e2e6f0; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgba(29, 38, 70, .055); }
+    .report-filter-panel { display: grid; grid-template-columns: minmax(210px, 1.4fr) repeat(3, minmax(135px, .75fr)) minmax(230px, 1.2fr) 75px auto; gap: 10px; align-items: end; padding: 15px; border-bottom: 1px solid #e8eaf2; background: #f8f9fd; }
+    .filter-field { min-width: 0; }
+    .filter-field label { display: block; margin-bottom: 6px; color: #66718a; font-size: 11px; font-weight: 700; }
+    .filter-field input, .filter-field select, .locked-filter { width: 100%; height: 39px; padding: 8px 10px; border: 1px solid #dfe3ed; border-radius: 8px; outline: none; color: #25304a; background: #fff; font: inherit; font-size: 12px; }
+    .filter-field input:focus, .filter-field select:focus { border-color: #7669f4; box-shadow: 0 0 0 3px rgba(91, 76, 240, .1); }
+    .search-control { position: relative; }
+    .search-control i { position: absolute; top: 50%; left: 11px; color: #8993a8; font-size: 12px; transform: translateY(-50%); }
+    .search-control input { padding-left: 32px; }
+    .locked-filter { display: flex; align-items: center; gap: 7px; color: #5b4cf0; background: #f1efff; }
+    .date-range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
+    .date-range span { color: #8a94a8; font-size: 11px; }
+    .report-table-wrap { overflow-x: auto; }
+    .report-table { width: 100%; min-width: 1120px; border-collapse: collapse; font-size: 12.5px; }
+    .report-table th { padding: 12px 13px; border-bottom: 1px solid #dfe3ed; color: #68738b; background: #f7f8fc; font-size: 11px; font-weight: 700; text-align: left; text-transform: uppercase; letter-spacing: .035em; white-space: nowrap; }
+    .report-table th a { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
+    .report-table th a:hover { color: #5b4cf0; }
+    .report-table th i { font-size: 10px; }
+    .report-table td { padding: 12px 13px; border-bottom: 1px solid #edf0f5; color: #35405a; vertical-align: middle; }
+    .report-table tbody tr { transition: background .16s ease; }
+    .report-table tbody tr:hover { background: #fafaff; }
+    .lead-link { display: inline-flex; align-items: center; gap: 9px; color: #27324c; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .lead-link:hover { color: #5b4cf0; }
+    .lead-avatar { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; color: #5b4cf0; background: #eeecff; font-size: 11px; }
+    .organization-cell { max-width: 180px; color: #626e87 !important; }
+    .event-cell { min-width: 155px; max-width: 245px; font-weight: 600; }
+    .source-text { color: #53607a; }
+    .type-badge, .status-badge { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .type-badge { color: #5747e4; background: #eeecff; }
+    .status-badge.scheduled { color: #9a5d0a; background: #fff2d8; }
+    .status-badge.completed { color: #0b7958; background: #e1f7ef; }
+    .status-badge.cancelled { color: #ae3030; background: #feeaea; }
+    .status-badge.postponed { color: #53607a; background: #edf0f5; }
+    .assignee { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .assignee i { color: #7f8ba5; }
+    .date-cell { white-space: nowrap; }
+    .date-cell strong, .date-cell small { display: block; }
+    .date-cell strong { color: #34405a; font-size: 12px; }
+    .date-cell small { margin-top: 2px; color: #8993a8; font-size: 10.5px; }
+    .empty-state { padding: 55px 20px !important; text-align: center; }
+    .empty-state strong, .empty-state span { display: block; }
+    .empty-state strong { margin: 10px 0 4px; color: #34405a; font-size: 15px; }
+    .empty-state span { color: #8791a7; }
+    .empty-icon { display: grid; place-items: center; width: 46px; height: 46px; margin: auto; border-radius: 13px; color: #7164ed; background: #eeecff; font-size: 19px; }
+    .report-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 15px; color: #748097; background: #fafbfe; font-size: 12px; }
+    .footer-note { margin-left: 12px; color: #929aad; }
+    .pagination { display: flex; gap: 4px; }
+    .page-link { display: grid; place-items: center; min-width: 31px; height: 31px; padding: 0 8px; border: 1px solid #dfe3ed; border-radius: 7px; color: #53607a; background: #fff; font-size: 11px; font-weight: 700; text-decoration: none; }
+    .page-link.active { border-color: #5b4cf0; color: #fff; background: #5b4cf0; }
+    .page-link.disabled { pointer-events: none; opacity: .45; }
+
+    @@media (max-width: 1400px) {
+        .report-filter-panel { grid-template-columns: repeat(4, minmax(150px, 1fr)); }
+        .filter-actions { align-self: end; }
+    }
+    @@media (max-width: 900px) {
+        .report-heading { flex-direction: column; }
+        .report-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .report-filter-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .report-footer { align-items: flex-start; flex-direction: column; }
+        .footer-note { display: block; margin: 4px 0 0; }
+    }
+    @@media (max-width: 560px) {
+        .report-heading h1 { font-size: 23px; }
+        .report-actions, .filter-actions { width: 100%; flex-wrap: wrap; }
+        .report-actions .report-btn, .filter-actions .report-btn { flex: 1; }
+        .report-stats, .report-filter-panel { grid-template-columns: 1fr; }
+    }
+    @@media print {
+        .sidebar, .top-navbar, .no-print { display: none !important; }
+        .main-content { margin: 0 !important; padding: 0 !important; }
+        body { background: #fff !important; }
+        .report-heading { margin-bottom: 12px; }
+        .report-card, .report-stat { box-shadow: none; }
+        .report-table { min-width: 0; font-size: 9px; }
+        .report-table th, .report-table td { padding: 6px; }
+        .lead-avatar { display: none; }
+        @@page { size: landscape; margin: 10mm; }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        (() => {
+            const form = document.getElementById('reportFilters');
+            if (!form) return;
+            const automaticFilters = form.querySelectorAll('select[name="AssignedTo"], select[name="EventType"], select[name="Source"], select[name="PageSize"]');
+            automaticFilters.forEach(filter => filter.addEventListener('change', () => form.submit()));
+        })();
+    </script>
+}

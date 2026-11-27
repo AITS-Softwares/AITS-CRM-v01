@@ -1,0 +1,1180 @@
+﻿@model Erp_Aits.Models.Campaign
+
+@{
+    ViewData["Title"] = "Campaign Details";
+    ViewData["Module"] = "CRM";
+    ViewData["Icon"] = "bullhorn";
+
+    var stats = ViewBag.Stats as Erp_Aits.Models.CampaignStats;
+    var logs = ViewBag.Logs as List<Erp_Aits.Models.EmailLog>;
+
+    var scheduledTime = Model.ScheduledTime.HasValue
+        ? Model.ScheduledTime.Value.ToString("dd MMM yyyy, hh:mm tt")
+        : "N/A";
+
+    var createdDate = Model.CreatedDate.HasValue
+        ? Model.CreatedDate.Value.ToString("dd MMM yyyy, hh:mm tt")
+        : "N/A";
+}
+
+<div class="campaign-details-page">
+    <div class="campaign-container">
+
+        <header class="campaign-hero">
+            <div class="hero-content">
+                <div class="hero-icon">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+
+                <div>
+                    <span class="hero-kicker">CRM Campaign Management</span>
+
+                    <div class="hero-title">
+                        <h1>@Model.CampaignName</h1>
+                        <span class="campaign-status status-@Model.Status?.ToLower()">
+                            @Model.Status
+                        </span>
+                    </div>
+
+                    <p>Review campaign configuration, content and delivery performance.</p>
+                </div>
+            </div>
+
+            <div class="hero-actions">
+                @if (Model.Status != "Sent" && Model.Status != "Failed")
+                {
+                    <a asp-action="SendNow"
+                       asp-route-id="@Model.Id"
+                       class="action-button send-button"
+                       id="sendImmediateBtn">
+                        <i class="fas fa-bolt"></i>
+                        Send Immediately
+                    </a>
+                }
+
+                <a asp-action="Index" class="action-button back-button">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Campaigns
+                </a>
+            </div>
+        </header>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="page-alert success-alert">
+                <i class="fas fa-circle-check"></i>
+                <span>@TempData["Success"]</span>
+                <button type="button" class="alert-close">&times;</button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="page-alert error-alert">
+                <i class="fas fa-circle-exclamation"></i>
+                <span>@TempData["Error"]</span>
+                <button type="button" class="alert-close">&times;</button>
+            </div>
+        }
+
+        <div class="overview-grid">
+
+            <!-- Campaign Information -->
+            <section class="details-card">
+                <div class="card-heading">
+                    <div class="heading-icon indigo-icon">
+                        <i class="fas fa-circle-info"></i>
+                    </div>
+
+                    <div>
+                        <h2>Campaign Information</h2>
+                        <p>Identity, channel and scheduling details</p>
+                    </div>
+                </div>
+
+                <div class="information-list">
+                    <div class="information-row">
+                        <span class="information-label">Campaign Name</span>
+                        <strong class="information-value">@Model.CampaignName</strong>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Channel</span>
+
+                        <span class="information-value">
+                            @if (Model.CampaignChannel == "email")
+                            {
+                                <span class="channel-badge email-channel">
+                                    <i class="fas fa-envelope"></i>
+                                    Email
+                                </span>
+                            }
+                            else if (Model.CampaignChannel == "whatsapp")
+                            {
+                                <span class="channel-badge whatsapp-channel">
+                                    <i class="fab fa-whatsapp"></i>
+                                    WhatsApp
+                                </span>
+                            }
+                            else if (Model.CampaignChannel == "both")
+                            {
+                                <span class="channel-badge both-channel">
+                                    <i class="fas fa-layer-group"></i>
+                                    Email + WhatsApp
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="channel-badge">
+                                    @Model.CampaignChannel
+                                </span>
+                            }
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Scheduled Time</span>
+                        <span class="information-value">
+                            <i class="far fa-calendar information-icon"></i>
+                            @scheduledTime
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Status</span>
+                        <span class="information-value">
+                            <span class="campaign-status status-@Model.Status?.ToLower()">
+                                @Model.Status
+                            </span>
+                        </span>
+                    </div>
+
+                    @if (Model.SentAt.HasValue)
+                    {
+                        <div class="information-row">
+                            <span class="information-label">Sent At</span>
+                            <span class="information-value">
+                                <i class="far fa-clock information-icon"></i>
+                                @Model.SentAt.Value.ToString("dd MMM yyyy, hh:mm tt")
+                            </span>
+                        </div>
+                    }
+
+                    <div class="information-row">
+                        <span class="information-label">Sender Brand</span>
+                        <span class="information-value">
+                            @(string.IsNullOrWhiteSpace(Model.Sender) ? "N/A" : Model.Sender)
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Email Subject</span>
+                        <span class="information-value wrap-value">
+                            @(string.IsNullOrWhiteSpace(Model.EmailSubject) ? "N/A" : Model.EmailSubject)
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">CTA Text</span>
+                        <span class="information-value">
+                            @(string.IsNullOrWhiteSpace(Model.CtaText) ? "N/A" : Model.CtaText)
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Recipient Source</span>
+                        <span class="source-badge">
+                            <i class="fas fa-users"></i>
+                            @(string.IsNullOrWhiteSpace(Model.RecipientSource)
+                                ? "N/A"
+                                : Model.RecipientSource)
+                        </span>
+                    </div>
+
+                    <div class="information-row">
+                        <span class="information-label">Created Date</span>
+                        <span class="information-value">
+                            <i class="far fa-calendar-plus information-icon"></i>
+                            @createdDate
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Statistics -->
+            <section class="details-card">
+                <div class="card-heading">
+                    <div class="heading-icon green-icon">
+                        <i class="fas fa-chart-column"></i>
+                    </div>
+
+                    <div>
+                        <h2>Campaign Performance</h2>
+                        <p>Current delivery and engagement results</p>
+                    </div>
+                </div>
+
+                @if (stats != null)
+                {
+                    <div class="statistics-grid">
+                        <div class="stat-card primary-stat">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div>
+                                <strong>@stats.Total</strong>
+                                <span>Total Recipients</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card green-stat">
+                            <div class="stat-icon">
+                                <i class="fas fa-envelope-open"></i>
+                            </div>
+                            <div>
+                                <strong>@stats.Opens</strong>
+                                <span>Email Opens</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card purple-stat">
+                            <div class="stat-icon">
+                                <i class="fas fa-arrow-pointer"></i>
+                            </div>
+                            <div>
+                                <strong>@stats.Clicks</strong>
+                                <span>Link Clicks</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card orange-stat">
+                            <div class="stat-icon">
+                                <i class="fas fa-paperclip"></i>
+                            </div>
+                            <div>
+                                <strong>@stats.Attachments</strong>
+                                <span>Attachments Opened</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="performance-list">
+                        <div class="performance-item">
+                            <div class="performance-heading">
+                                <span>Open Rate</span>
+                                <strong>@stats.OpenRate.ToString("0.00")%</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill green-progress"
+                                     style="width:@Math.Min(stats.OpenRate, 100)%"></div>
+                            </div>
+                        </div>
+
+                        <div class="performance-item">
+                            <div class="performance-heading">
+                                <span>Click Rate</span>
+                                <strong>@stats.ClickRate.ToString("0.00")%</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill purple-progress"
+                                     style="width:@Math.Min(stats.ClickRate, 100)%"></div>
+                            </div>
+                        </div>
+
+                        <div class="failure-summary">
+                            <span>
+                                <i class="fas fa-triangle-exclamation"></i>
+                                Failed Deliveries
+                            </span>
+                            <strong>@stats.Failed</strong>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-chart-line"></i>
+                        <strong>No statistics available</strong>
+                        <span>Performance data will appear after the campaign is sent.</span>
+                    </div>
+                }
+            </section>
+        </div>
+
+        <!-- Content Preview -->
+        <section class="details-card content-card">
+            <div class="card-heading">
+                <div class="heading-icon orange-icon">
+                    <i class="fas fa-file-lines"></i>
+                </div>
+
+                <div>
+                    <h2>Campaign Content</h2>
+                    <p>Preview of the message delivered to recipients</p>
+                </div>
+
+                <span class="preview-label">
+                    <i class="fas fa-eye"></i>
+                    Preview
+                </span>
+            </div>
+
+            <div class="content-preview">
+                @if (!string.IsNullOrWhiteSpace(Model.Content))
+                {
+                    @Html.Raw(Model.Content)
+                }
+                else
+                {
+                    <div class="empty-content">
+                        <i class="fas fa-file-circle-xmark"></i>
+                        <span>No campaign content available.</span>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- Recent Logs -->
+        @if (logs != null && logs.Any())
+        {
+            <section class="details-card logs-card">
+                <div class="card-heading">
+                    <div class="heading-icon blue-icon">
+                        <i class="fas fa-clock-rotate-left"></i>
+                    </div>
+
+                    <div>
+                        <h2>Recent Delivery Logs</h2>
+                        <p>Latest campaign delivery activity</p>
+                    </div>
+
+                    <a asp-action="ExportReport"
+                       asp-route-id="@Model.Id"
+                       class="export-button">
+                        <i class="fas fa-file-export"></i>
+                        Export CSV
+                    </a>
+                </div>
+
+                <div class="table-container">
+                    <table class="logs-table">
+                        <thead>
+                            <tr>
+                                <th>Recipient</th>
+                                <th>Status</th>
+                                <th>Opened</th>
+                                <th>Link Clicked</th>
+                                <th>Sent At</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var log in logs.Take(10))
+                            {
+                                var sentAt = log.SentAt.HasValue
+                                    ? log.SentAt.Value.ToString("dd MMM yyyy, hh:mm tt")
+                                    : "N/A";
+
+                                <tr>
+                                    <td>
+                                        <div class="recipient-cell">
+                                            <span class="recipient-icon">
+                                                <i class="fas fa-envelope"></i>
+                                            </span>
+                                            <span>@log.To</span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="log-status @(log.Status?.ToLower() == "sent" ? "log-success" : "log-failed")">
+                                            <i class="fas @(log.Status?.ToLower() == "sent" ? "fa-check" : "fa-times")"></i>
+                                            @log.Status
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (log.IsOpened)
+                                        {
+                                            <span class="yes-badge">
+                                                <i class="fas fa-check"></i> Yes
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="no-badge">No</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (log.LinkClicked)
+                                        {
+                                            <span class="yes-badge blue-badge">
+                                                <i class="fas fa-check"></i> Yes
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="no-badge">No</span>
+                                        }
+                                    </td>
+
+                                    <td class="date-cell">@sentAt</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+    </div>
+</div>
+
+<style>
+    :root {
+        --campaign-primary: #5c6cff;
+        --campaign-primary-dark: #4656e8;
+        --campaign-purple: #814de8;
+        --campaign-green: #12a66a;
+        --campaign-orange: #ef8b22;
+        --campaign-red: #e64e69;
+        --campaign-blue: #3288e8;
+        --campaign-dark: #14213d;
+        --campaign-text: #3b4763;
+        --campaign-muted: #8490aa;
+        --campaign-border: #e4e7f1;
+        --campaign-background: #f5f6fb;
+    }
+
+    .campaign-details-page {
+        min-height: 100vh;
+        padding: 26px;
+        color: var(--campaign-text);
+        background:
+            radial-gradient(circle at 95% 3%, rgba(129,77,232,.10), transparent 280px),
+            var(--campaign-background);
+        font-family: Inter, "Segoe UI", sans-serif;
+        font-size: 13px;
+    }
+
+    .campaign-container {
+        width: 100%;
+        max-width: 1450px;
+        margin: auto;
+    }
+
+    .campaign-hero {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 20px;
+        padding: 22px 25px;
+        overflow: hidden;
+        color: #fff;
+        border-radius: 22px;
+        background: linear-gradient(120deg, #4656e8, #6472ff 58%, #814de8);
+        box-shadow: 0 16px 40px rgba(70,86,232,.20);
+    }
+
+    .campaign-hero::after {
+        content: "";
+        position: absolute;
+        right: -65px;
+        top: -120px;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.10);
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-width: 0;
+    }
+
+    .hero-icon {
+        display: grid;
+        flex: 0 0 52px;
+        width: 52px;
+        height: 52px;
+        place-items: center;
+        color: var(--campaign-primary);
+        background: #fff;
+        border-radius: 15px;
+        font-size: 21px;
+        box-shadow: 0 8px 18px rgba(23,32,74,.16);
+    }
+
+    .hero-kicker {
+        display: block;
+        margin-bottom: 4px;
+        color: rgba(255,255,255,.80);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .09em;
+        text-transform: uppercase;
+    }
+
+    .hero-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .hero-title h1 {
+        overflow: hidden;
+        margin: 0;
+        color: #fff;
+        font-size: clamp(24px, 3vw, 34px);
+        line-height: 1.15;
+        font-weight: 800;
+        letter-spacing: -.035em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .hero-content p {
+        margin: 6px 0 0;
+        color: rgba(255,255,255,.80);
+        font-size: 12px;
+    }
+
+    .hero-actions {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-shrink: 0;
+        gap: 9px;
+    }
+
+    .action-button {
+        display: inline-flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 9px 14px;
+        border-radius: 11px;
+        font-size: 10px;
+        font-weight: 800;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .send-button {
+        color: #8b5700;
+        background: #fff2c6;
+        border: 1px solid rgba(255,255,255,.25);
+    }
+
+    .back-button {
+        color: var(--campaign-primary-dark);
+        background: #fff;
+        border: 1px solid rgba(255,255,255,.25);
+    }
+
+    .action-button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(24,31,69,.16);
+    }
+
+    .overview-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+        gap: 18px;
+        align-items: stretch;
+    }
+
+    .details-card {
+        margin-bottom: 18px;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--campaign-border);
+        border-radius: 19px;
+        box-shadow: 0 8px 25px rgba(29,42,81,.06);
+    }
+
+    .overview-grid .details-card {
+        height: calc(100% - 18px);
+    }
+
+    .card-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 72px;
+        padding: 14px 18px;
+        background: linear-gradient(90deg, #fafbff, #fff);
+        border-bottom: 1px solid var(--campaign-border);
+    }
+
+    .heading-icon {
+        display: grid;
+        flex: 0 0 40px;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        border-radius: 12px;
+        font-size: 15px;
+    }
+
+    .indigo-icon {
+        color: var(--campaign-primary);
+        background: #ecefff;
+    }
+
+    .green-icon {
+        color: var(--campaign-green);
+        background: #e5f8f0;
+    }
+
+    .orange-icon {
+        color: var(--campaign-orange);
+        background: #fff2df;
+    }
+
+    .blue-icon {
+        color: var(--campaign-blue);
+        background: #e7f3ff;
+    }
+
+    .card-heading h2 {
+        margin: 0;
+        color: var(--campaign-dark);
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .card-heading p {
+        margin: 3px 0 0;
+        color: var(--campaign-muted);
+        font-size: 10px;
+    }
+
+    .information-list {
+        padding: 6px 18px 12px;
+    }
+
+    .information-row {
+        display: grid;
+        grid-template-columns: minmax(130px, 38%) minmax(0, 62%);
+        align-items: center;
+        min-height: 43px;
+        gap: 15px;
+        padding: 8px 0;
+        border-bottom: 1px solid #eef0f5;
+    }
+
+    .information-row:last-child {
+        border-bottom: 0;
+    }
+
+    .information-label {
+        color: var(--campaign-muted);
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .information-value {
+        min-width: 0;
+        color: var(--campaign-dark);
+        font-size: 11px;
+        font-weight: 650;
+        text-align: right;
+    }
+
+    .wrap-value {
+        overflow-wrap: anywhere;
+    }
+
+    .information-icon {
+        margin-right: 5px;
+        color: var(--campaign-primary);
+    }
+
+    .campaign-status,
+    .channel-badge,
+    .source-badge,
+    .log-status,
+    .yes-badge,
+    .no-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        width: fit-content;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 9px;
+        font-weight: 800;
+        text-transform: capitalize;
+    }
+
+    .status-sent,
+    .status-completed,
+    .status-active {
+        color: #07804e;
+        background: #e1f8ed;
+    }
+
+    .status-failed,
+    .status-cancelled {
+        color: #bc324d;
+        background: #ffe8ed;
+    }
+
+    .status-pending,
+    .status-scheduled,
+    .status-draft {
+        color: #7a5a00;
+        background: #fff4ce;
+    }
+
+    .email-channel {
+        color: #256fd2;
+        background: #e7f2ff;
+    }
+
+    .whatsapp-channel {
+        color: #07804e;
+        background: #e1f8ed;
+    }
+
+    .both-channel,
+    .source-badge {
+        color: var(--campaign-primary-dark);
+        background: #ecefff;
+    }
+
+    .information-row .source-badge {
+        margin-left: auto;
+    }
+
+    .statistics-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+        padding: 16px 18px 12px;
+    }
+
+    .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 70px;
+        padding: 12px;
+        border: 1px solid var(--campaign-border);
+        border-radius: 13px;
+    }
+
+    .stat-icon {
+        display: grid;
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    .stat-card strong {
+        display: block;
+        color: var(--campaign-dark);
+        font-size: 18px;
+        line-height: 1.1;
+    }
+
+    .stat-card span {
+        display: block;
+        margin-top: 3px;
+        color: var(--campaign-muted);
+        font-size: 9px;
+    }
+
+    .primary-stat .stat-icon {
+        color: var(--campaign-primary);
+        background: #e9ecff;
+    }
+
+    .green-stat .stat-icon {
+        color: var(--campaign-green);
+        background: #e4f8ef;
+    }
+
+    .purple-stat .stat-icon {
+        color: var(--campaign-purple);
+        background: #f1eaff;
+    }
+
+    .orange-stat .stat-icon {
+        color: var(--campaign-orange);
+        background: #fff1dc;
+    }
+
+    .performance-list {
+        padding: 7px 18px 17px;
+    }
+
+    .performance-item {
+        margin-bottom: 15px;
+    }
+
+    .performance-heading,
+    .failure-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .performance-heading {
+        margin-bottom: 7px;
+        color: var(--campaign-muted);
+        font-size: 10px;
+    }
+
+    .performance-heading strong {
+        color: var(--campaign-dark);
+    }
+
+    .progress-track {
+        height: 7px;
+        overflow: hidden;
+        background: #edf0f6;
+        border-radius: 20px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: inherit;
+    }
+
+    .green-progress {
+        background: linear-gradient(90deg, #12a66a, #45cd91);
+    }
+
+    .purple-progress {
+        background: linear-gradient(90deg, #5c6cff, #814de8);
+    }
+
+    .failure-summary {
+        padding: 10px 12px;
+        color: #b53950;
+        background: #fff1f4;
+        border-radius: 10px;
+        font-size: 10px;
+    }
+
+    .content-card,
+    .logs-card {
+        height: auto;
+    }
+
+    .preview-label,
+    .export-button {
+        margin-left: auto;
+    }
+
+    .preview-label {
+        padding: 5px 9px;
+        color: var(--campaign-primary);
+        background: #ecefff;
+        border-radius: 20px;
+        font-size: 9px;
+        font-weight: 800;
+    }
+
+    .content-preview {
+        max-height: 360px;
+        margin: 17px;
+        padding: 20px;
+        overflow: auto;
+        color: #42506b;
+        background: #fafbfe;
+        border: 1px solid #e7eaf2;
+        border-radius: 13px;
+        font-size: 12px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
+
+    .content-preview img,
+    .content-preview video,
+    .content-preview table {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .empty-content,
+    .empty-state {
+        display: grid;
+        min-height: 160px;
+        place-items: center;
+        align-content: center;
+        gap: 7px;
+        color: var(--campaign-muted);
+        text-align: center;
+    }
+
+    .empty-content i,
+    .empty-state i {
+        margin-bottom: 5px;
+        color: #b9c0d2;
+        font-size: 28px;
+    }
+
+    .empty-state {
+        padding: 25px;
+        font-size: 10px;
+    }
+
+    .empty-state strong {
+        color: var(--campaign-dark);
+        font-size: 12px;
+    }
+
+    .export-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 11px;
+        color: #07804e;
+        background: #e3f8ee;
+        border: 1px solid #c9eddd;
+        border-radius: 9px;
+        font-size: 9px;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        padding: 0 18px 16px;
+    }
+
+    .logs-table {
+        width: 100%;
+        min-width: 720px;
+        border-collapse: collapse;
+    }
+
+    .logs-table th {
+        padding: 11px 10px;
+        color: #62708d;
+        background: #f5f7fb;
+        border-bottom: 1px solid var(--campaign-border);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .035em;
+        text-align: left;
+        text-transform: uppercase;
+    }
+
+    .logs-table td {
+        padding: 11px 10px;
+        color: var(--campaign-text);
+        border-bottom: 1px solid #eef0f5;
+        font-size: 10px;
+        vertical-align: middle;
+    }
+
+    .logs-table tbody tr:hover {
+        background: #fafbff;
+    }
+
+    .recipient-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 650;
+    }
+
+    .recipient-icon {
+        display: grid;
+        flex: 0 0 27px;
+        width: 27px;
+        height: 27px;
+        place-items: center;
+        color: var(--campaign-primary);
+        background: #ecefff;
+        border-radius: 8px;
+        font-size: 9px;
+    }
+
+    .log-success,
+    .yes-badge {
+        color: #07804e;
+        background: #e3f8ee;
+    }
+
+    .log-failed {
+        color: #bc324d;
+        background: #ffe8ed;
+    }
+
+    .blue-badge {
+        color: #256fd2;
+        background: #e7f2ff;
+    }
+
+    .no-badge {
+        color: #76819a;
+        background: #eef0f5;
+    }
+
+    .date-cell {
+        color: var(--campaign-muted) !important;
+        white-space: nowrap;
+    }
+
+    .page-alert {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 16px;
+        padding: 11px 38px 11px 14px;
+        border-radius: 11px;
+        font-size: 10px;
+    }
+
+    .success-alert {
+        color: #087c4c;
+        background: #eafaf3;
+        border: 1px solid #caefdf;
+    }
+
+    .error-alert {
+        color: #b9314c;
+        background: #fff0f3;
+        border: 1px solid #ffd8df;
+    }
+
+    .alert-close {
+        position: absolute;
+        right: 11px;
+        color: inherit;
+        background: transparent;
+        border: 0;
+        font-size: 17px;
+    }
+
+    .btn-loading {
+        pointer-events: none;
+        opacity: .7;
+    }
+
+    @@media (max-width: 1050px) {
+        .overview-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .overview-grid .details-card {
+            height: auto;
+        }
+    }
+
+    @@media (max-width: 760px) {
+        .campaign-details-page {
+            padding: 14px;
+        }
+
+        .campaign-hero {
+            align-items: stretch;
+            flex-direction: column;
+            padding: 19px;
+        }
+
+        .hero-actions {
+            width: 100%;
+        }
+
+        .action-button {
+            flex: 1;
+        }
+
+        .hero-title {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .hero-title h1 {
+            white-space: normal;
+        }
+
+        .statistics-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .information-row {
+            grid-template-columns: 1fr;
+            gap: 3px;
+        }
+
+        .information-value {
+            text-align: left;
+        }
+
+        .information-row .source-badge {
+            margin-left: 0;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .hero-content {
+            align-items: flex-start;
+        }
+
+        .hero-icon {
+            width: 43px;
+            height: 43px;
+            flex-basis: 43px;
+        }
+
+        .hero-actions {
+            flex-direction: column;
+        }
+
+        .card-heading {
+            align-items: flex-start;
+        }
+
+        .preview-label,
+        .export-button {
+            margin-left: 0;
+        }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        document.getElementById("sendImmediateBtn")
+            ?.addEventListener("click", function (event) {
+                if (!confirm("Are you sure you want to send this campaign immediately?")) {
+                    event.preventDefault();
+                    return;
+                }
+
+                this.classList.add("btn-loading");
+                this.innerHTML =
+                    '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            });
+
+        document.querySelectorAll(".alert-close").forEach(function (button) {
+            button.addEventListener("click", function () {
+                this.closest(".page-alert")?.remove();
+            });
+        });
+
+        setTimeout(function () {
+            document.querySelectorAll(".page-alert").forEach(function (alert) {
+                alert.remove();
+            });
+        }, 5000);
+    </script>
+}

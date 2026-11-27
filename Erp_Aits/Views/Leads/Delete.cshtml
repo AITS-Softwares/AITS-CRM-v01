@@ -1,0 +1,653 @@
+﻿@model Erp_Aits.Models.Lead
+
+@{
+    ViewData["Title"] = "Delete Lead";
+    ViewData["Module"] = "CRM";
+    ViewData["Icon"] = "trash";
+}
+
+<style>
+    :root {
+        --primary: #5c6cff;
+        --primary-dark: #4656e8;
+        --purple: #814de8;
+        --danger: #e64e69;
+        --danger-dark: #d73d59;
+        --text: #17213a;
+        --muted: #7e8ba6;
+        --border: #e5e8f2;
+        --background: #f5f6fb;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    .delete-page {
+        min-height: 100vh;
+        padding: 1.25rem;
+        color: var(--text);
+        background:
+            radial-gradient(
+                circle at 96% 0,
+                rgba(129, 77, 232, .11),
+                transparent 310px
+            ),
+            var(--background);
+    }
+
+    .delete-container {
+        width: 100%;
+        max-width: 1050px;
+        margin: 0 auto;
+    }
+
+    .delete-header {
+        position: relative;
+        min-height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        overflow: hidden;
+        margin-bottom: 1rem;
+        padding: 1rem 1.5rem;
+        border-radius: 20px;
+        color: #fff;
+        background:
+            linear-gradient(
+                125deg,
+                #4856df 0%,
+                #6574ff 52%,
+                #8352e8 100%
+            );
+        box-shadow: 0 15px 35px rgba(76, 87, 215, .20);
+    }
+
+    .delete-header::before,
+    .delete-header::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .08);
+    }
+
+    .delete-header::before {
+        top: -105px;
+        right: 140px;
+        width: 230px;
+        height: 230px;
+    }
+
+    .delete-header::after {
+        right: -60px;
+        bottom: -150px;
+        width: 270px;
+        height: 270px;
+    }
+
+    .header-content,
+    .header-action {
+        position: relative;
+        z-index: 2;
+    }
+
+    .header-label {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        margin-bottom: .35rem;
+        color: rgba(255, 255, 255, .78);
+        font-size: .62rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .header-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #ffbec9;
+        box-shadow: 0 0 0 5px rgba(255, 190, 201, .16);
+    }
+
+    .title-row {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+    }
+
+    .title-icon {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 13px;
+        color: #fff;
+        background: rgba(255, 255, 255, .16);
+        font-size: 1rem;
+    }
+
+    .delete-header h1 {
+        margin: 0 0 .15rem;
+        color: #fff;
+        font-size: 1.65rem;
+        line-height: 1.1;
+        font-weight: 800;
+    }
+
+    .delete-header p {
+        margin: 0;
+        color: rgba(255, 255, 255, .80);
+        font-size: .72rem;
+    }
+
+    .back-button {
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .4rem;
+        padding: 0 1rem;
+        border-radius: 11px;
+        color: var(--primary-dark);
+        background: #fff;
+        box-shadow: 0 9px 22px rgba(31, 38, 116, .18);
+        font-size: .7rem;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .back-button:hover {
+        color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .delete-card {
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 12px 32px rgba(35, 43, 91, .07);
+    }
+
+    .warning-panel {
+        display: flex;
+        align-items: flex-start;
+        gap: .8rem;
+        margin: 1rem;
+        padding: .9rem 1rem;
+        border: 1px solid #ffd2da;
+        border-radius: 14px;
+        color: #a82f45;
+        background: linear-gradient(110deg, #fff2f4, #fff7f8);
+    }
+
+    .warning-icon {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 11px;
+        color: #fff;
+        background:
+            linear-gradient(
+                135deg,
+                var(--danger),
+                #f36c83
+            );
+        box-shadow: 0 7px 16px rgba(230, 78, 105, .22);
+    }
+
+    .warning-panel h2 {
+        margin: 0 0 .18rem;
+        color: #a62d43;
+        font-size: .84rem;
+        font-weight: 800;
+    }
+
+    .warning-panel p {
+        margin: 0;
+        color: #bb5b6d;
+        font-size: .68rem;
+        line-height: 1.5;
+    }
+
+    .details-section {
+        margin: 0 1rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .details-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .8rem 1rem;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(100deg, #fafaff, #f6f2ff);
+    }
+
+    .details-heading {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+    }
+
+    .details-icon {
+        width: 37px;
+        height: 37px;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        color: #fff;
+        background:
+            linear-gradient(
+                135deg,
+                var(--primary),
+                var(--purple)
+            );
+    }
+
+    .details-header h3 {
+        margin: 0 0 .1rem;
+        font-size: .85rem;
+        font-weight: 800;
+    }
+
+    .details-header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: .62rem;
+    }
+
+    .lead-number {
+        padding: .35rem .7rem;
+        border-radius: 20px;
+        color: var(--primary);
+        background: #eef0ff;
+        font-size: .62rem;
+        font-weight: 800;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .7rem;
+        padding: 1rem;
+    }
+
+    .detail-item {
+        min-width: 0;
+        min-height: 67px;
+        padding: .7rem .8rem;
+        border: 1px solid #e8eaf3;
+        border-radius: 12px;
+        background: #fafbfe;
+    }
+
+    .detail-item.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .detail-label {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        margin-bottom: .3rem;
+        color: var(--muted);
+        font-size: .6rem;
+        font-weight: 800;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    .detail-label i {
+        color: var(--primary);
+    }
+
+    .detail-value {
+        overflow: hidden;
+        color: var(--text);
+        font-size: .75rem;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .3rem .6rem;
+        border-radius: 20px;
+        color: #365ed1;
+        background: #e5ebff;
+        font-size: .63rem;
+        font-weight: 800;
+    }
+
+    .status-badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .delete-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        padding: .9rem 1rem;
+        border-top: 1px solid var(--border);
+        background: #fbfbfd;
+    }
+
+    .action-message {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        color: var(--muted);
+        font-size: .63rem;
+    }
+
+    .action-message i {
+        color: var(--danger);
+    }
+
+    .button-group {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+    }
+
+    .crm-button {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .4rem;
+        padding: 0 1rem;
+        border-radius: 11px;
+        font-size: .7rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .cancel-button {
+        border: 1.5px solid #d9ddea;
+        color: #65728a;
+        background: #fff;
+    }
+
+    .cancel-button:hover {
+        color: var(--primary);
+        border-color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .confirm-button {
+        border: 0;
+        color: #fff;
+        background:
+            linear-gradient(
+                135deg,
+                var(--danger),
+                var(--danger-dark)
+            );
+        box-shadow: 0 8px 18px rgba(230, 78, 105, .25);
+    }
+
+    .confirm-button:hover {
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 11px 22px rgba(230, 78, 105, .30);
+    }
+
+    @@media (max-width: 768px) {
+        .delete-page {
+            padding: .8rem;
+        }
+
+        .delete-header {
+            min-height: auto;
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        .delete-header h1 {
+            font-size: 1.4rem;
+        }
+
+        .back-button {
+            width: 100%;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-item.full-width {
+            grid-column: auto;
+        }
+
+        .delete-actions {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .button-group {
+            width: 100%;
+        }
+
+        .crm-button {
+            flex: 1;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .warning-panel {
+            margin: .75rem;
+        }
+
+        .details-section {
+            margin: 0 .75rem .75rem;
+        }
+
+        .details-header {
+            align-items: flex-start;
+        }
+
+        .lead-number,
+        .action-message {
+            display: none;
+        }
+
+        .button-group {
+            flex-direction: column-reverse;
+        }
+
+        .crm-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="delete-page">
+    <div class="delete-container">
+
+        <section class="delete-header">
+            <div class="header-content">
+                <div class="header-label">
+                    <span class="header-dot"></span>
+                    CRM Lead Management
+                </div>
+
+                <div class="title-row">
+                    <div class="title-icon">
+                        <i class="fas fa-trash-alt"></i>
+                    </div>
+
+                    <div>
+                        <h1>Delete Lead</h1>
+                        <p>
+                            Review the lead information before permanently
+                            removing this record.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-action">
+                <a asp-action="Index" class="back-button">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Leads
+                </a>
+            </div>
+        </section>
+
+        <section class="delete-card">
+
+            <div class="warning-panel">
+                <div class="warning-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+
+                <div>
+                    <h2>Confirm permanent deletion</h2>
+                    <p>
+                        Are you sure you want to delete this lead?
+                        This action cannot be undone.
+                    </p>
+                </div>
+            </div>
+
+            <div class="details-section">
+                <div class="details-header">
+                    <div class="details-heading">
+                        <div class="details-icon">
+                            <i class="fas fa-address-card"></i>
+                        </div>
+
+                        <div>
+                            <h3>Lead Information</h3>
+                            <p>Record selected for deletion</p>
+                        </div>
+                    </div>
+
+                    <span class="lead-number">
+                        Lead #@Model.Id
+                    </span>
+                </div>
+
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-user"></i>
+                            Full Name
+                        </div>
+
+                        <div class="detail-value">
+                            @(string.IsNullOrWhiteSpace(Model.FullName)
+                                ? "-"
+                                : Model.FullName)
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-envelope"></i>
+                            Email Address
+                        </div>
+
+                        <div class="detail-value">
+                            @(string.IsNullOrWhiteSpace(Model.Email)
+                                ? "-"
+                                : Model.Email)
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-mobile-alt"></i>
+                            Mobile Number
+                        </div>
+
+                        <div class="detail-value">
+                            @(string.IsNullOrWhiteSpace(Model.MobileNo)
+                                ? "-"
+                                : Model.MobileNo)
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-building"></i>
+                            Organization
+                        </div>
+
+                        <div class="detail-value">
+                            @(string.IsNullOrWhiteSpace(
+                                Model.OrganizationName
+                            )
+                                ? "-"
+                                : Model.OrganizationName)
+                        </div>
+                    </div>
+
+                    <div class="detail-item full-width">
+                        <div class="detail-label">
+                            <i class="fas fa-chart-line"></i>
+                            Lead Status
+                        </div>
+
+                        <div class="detail-value">
+                            <span class="status-badge">
+                                @(string.IsNullOrWhiteSpace(Model.Status)
+                                    ? "Not specified"
+                                    : Model.Status)
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <form asp-action="Delete" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="delete-actions">
+                        <div class="action-message">
+                            <i class="fas fa-info-circle"></i>
+                            This record will be permanently removed.
+                        </div>
+
+                        <div class="button-group">
+                            <a asp-action="Index"
+                               class="crm-button cancel-button">
+                                <i class="fas fa-times"></i>
+                                Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="crm-button confirm-button">
+                                <i class="fas fa-trash-alt"></i>
+                                Delete Lead
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
