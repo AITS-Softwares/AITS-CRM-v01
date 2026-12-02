@@ -99,12 +99,12 @@ namespace Erp_Aits.Controllers
 
                         string query = @"INSERT INTO Events (
                             LeadId, OpportunityId, AssignedTo, EventType, EventDate, 
-                            Summary, AttachmentPath, Status, CreatedBy,
+                            Summary, AttachmentPath, Status, CreatedBy, CompanyId,
                             CoPartner1, CoPartner2, CoPartner3, CoPartner4, CoPartner5,
                             CheckInTime, CheckOutTime, CheckInLatitude, CheckInLongitude
                         ) VALUES (
                             @LeadId, @OpportunityId, @AssignedTo, @EventType, @EventDate,
-                            @Summary, @AttachmentPath, @Status, @CreatedBy,
+                            @Summary, @AttachmentPath, @Status, @CreatedBy, @CompanyId,
                             @CoPartner1, @CoPartner2, @CoPartner3, @CoPartner4, @CoPartner5,
                             @CheckInTime, @CheckOutTime, @CheckInLatitude, @CheckInLongitude
                         );
@@ -123,6 +123,7 @@ namespace Erp_Aits.Controllers
                             cmd.Parameters.AddWithValue("@AttachmentPath", (object?)attachmentPath ?? DBNull.Value);
                             cmd.Parameters.AddWithValue("@Status", evt.Status);
                             cmd.Parameters.AddWithValue("@CreatedBy", GetCurrentUser());
+                            cmd.Parameters.AddWithValue("@CompanyId", (object?)scope.CompanyId ?? DBNull.Value);
                             EventEnhancementSchema.AddCoPartnerParameters(cmd, evt.CoPartners);
                             cmd.Parameters.AddWithValue("@CheckInTime", (object?)evt.CheckInTime ?? DBNull.Value);
                             cmd.Parameters.AddWithValue("@CheckOutTime", (object?)evt.CheckOutTime ?? DBNull.Value);

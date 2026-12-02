@@ -1,0 +1,34 @@
+@using Erp_Aits.Services
+@inject IConfiguration Configuration
+@{
+    var access = Context.Items[CompanyTrialAccess.ViewItem] as CompanyTrialAccess;
+    if (access is null && int.TryParse(Context.Session.GetString("CompanyId"), out var companyId) && companyId > 0)
+    {
+        access = await CompanyTrialAccess.VerifyAsync(Context, Configuration);
+        if (access is not null) Context.Items[CompanyTrialAccess.ViewItem] = access;
+    }
+    var canUpgrade = Context.Session.GetString("LoginType") == "Company" || Context.Session.GetString("UserRole") == "Admin";
+}
+@if (access is not null)
+{
+    var trial = !access.Activated && access.ExpiresAtUtc.HasValue;
+    var label = access.Activated ? access.IsExpired ? "Paid access expired" : access.PaidPlanName ?? "Paid access active"
+        : access.IsExpired ? "Trial expired" : trial ? "Free trial" : "CRM access active";
+    var normalMessage = trial ? $"Trial ends {access.ExpiresAtUtc:dd MMM yyyy, HH:mm} UTC."
+        : access.PaidExpiresAtUtc.HasValue ? $"Paid access ends {access.PaidExpiresAtUtc:dd MMM yyyy, HH:mm} UTC." : "Your company workspace is active.";
+    <div class="company-plan-status" role="region" aria-label="Company plan status"
+         data-trial-reminder="@(trial ? "true" : null)" data-trial-urgent="@access.IsEndingSoon.ToString().ToLowerInvariant()"
+         data-trial-expired="@access.IsExpired.ToString().ToLowerInvariant()" data-plan-kind="@(access.Activated ? "paid" : "trial")">
+        <span class="company-plan-icon" aria-hidden="true">◷</span>
+        <div class="company-plan-copy">
+            <div class="company-plan-summary"><strong>@label</strong>@if(trial){<partial name="_TrialCountdown" model="access" />}</div>
+            <span data-trial-reminder-message data-normal-text="@normalMessage"
+                  data-urgent-text="@(canUpgrade ? "Your trial is ending soon. Request an upgrade to keep using CRM." : "Your trial is ending soon. Ask your company admin to upgrade.")"
+                  data-expired-text="@(canUpgrade ? "Your trial has expired. Request an upgrade to continue." : "Your trial has expired. Contact your company admin.")">@(access.IsExpired ? "Your plan has expired. Contact your administrator or request renewal." : access.IsEndingSoon ? "Your trial is ending soon. Upgrade your plan before access expires." : normalMessage)</span>
+        </div>
+        <div class="company-plan-links">
+            <a asp-controller="Account" asp-action="TrialStatus">View plan status</a>
+            @if(canUpgrade){<a class="company-plan-upgrade" asp-controller="Account" asp-action="Upgrade">@(access.Activated ? "Upgrade / renew" : "Request upgrade") →</a>}
+        </div>
+    </div>
+}

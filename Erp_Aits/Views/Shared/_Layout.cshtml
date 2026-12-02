@@ -1,4 +1,4 @@
-﻿@* @using Microsoft.Extensions.Configuration
+@* @using Microsoft.Extensions.Configuration
 @using Microsoft.Data.SqlClient
 @using System.Collections.Generic
 @using System.Data
@@ -11,7 +11,9 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ConversIQ</title>
+    <title>@ViewData["Title"] - CRM</title>
+    <link rel="stylesheet" href="~/css/trial-countdown.css" asp-append-version="true" />
+    <script src="~/js/trial-countdown.js" asp-append-version="true" defer></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -701,9 +703,9 @@
     <div class="sidebar">
         <!-- Brand -->
         <div class="sidebar-brand">
-            <div class="brand-icon"><img src="~/images/conversiq-logo.png" alt="ConversIQ logo" /></div>
+            <div class="brand-icon"><img src="~/images/crm-logo.png" alt="CRM logo" /></div>
             <div class="brand-copy">
-                <div class="brand-text">Convers<span>IQ</span></div>
+                <div class="brand-text"><span>CRM</span></div>
                 <small>Intelligent customer conversations</small>
             </div>
         </div>
@@ -963,6 +965,7 @@
         </div>
 
         <!-- Page Content -->
+        <partial name="_CompanyTrialBanner" />
         @RenderBody()
     </div>
 
@@ -1121,7 +1124,9 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ConversIQ</title>
+    <title>@ViewData["Title"] - CRM</title>
+    <link rel="stylesheet" href="~/css/trial-countdown.css" asp-append-version="true" />
+    <script src="~/js/trial-countdown.js" asp-append-version="true" defer></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -1808,9 +1813,9 @@
     <div class="sidebar">
         <!-- Brand -->
         <div class="sidebar-brand">
-            <div class="brand-icon"><img src="~/images/conversiq-logo.png" alt="ConversIQ logo" /></div>
+            <div class="brand-icon"><img src="~/images/crm-logo.png" alt="CRM logo" /></div>
             <div class="brand-copy">
-                <div class="brand-text">Convers<span>IQ</span></div>
+                <div class="brand-text"><span>CRM</span></div>
                 <small>Intelligent customer conversations</small>
             </div>
         </div>
@@ -2056,6 +2061,11 @@
                             <i class="fas fa-cog"></i> <span>Communication Settings</span>
                         </a>
                     </li>
+                    <li>
+                        <a asp-controller="Account" asp-action="TrialStatus">
+                            <i class="fas fa-credit-card"></i> <span>Plan &amp; upgrades</span>
+                        </a>
+                    </li>
                     <!-- Permissions Menu - Page Access -->
                     <li class="@(currentController == "Permissions" ? "active" : "")">
                         <a asp-controller="Permissions" asp-action="Index">
@@ -2131,6 +2141,7 @@
         </div>
 
         <!-- Page Content -->
+        <partial name="_CompanyTrialBanner" />
         @RenderBody()
     </div>
 
@@ -2160,7 +2171,7 @@
             const overlay = document.createElement('div');
             overlay.id = 'crmDialogOverlay';
             overlay.style.cssText = 'position:fixed;z-index:100001;inset:0;display:grid;place-items:center;padding:20px;background:rgba(15,23,42,.58);backdrop-filter:blur(5px);opacity:0;transition:.2s ease';
-            overlay.innerHTML = '<div role="alertdialog" aria-modal="true" style="width:min(430px,100%);overflow:hidden;border:1px solid rgba(255,255,255,.7);border-radius:22px;background:#fff;box-shadow:0 28px 90px rgba(15,23,42,.35);transform:translateY(12px) scale(.98);transition:.2s ease"><div style="height:7px;background:' + (isError ? 'linear-gradient(90deg,#e11d48,#f97316)' : 'linear-gradient(90deg,#2563eb,#7c3aed)') + '"></div><div style="padding:27px 28px 24px;text-align:center"><span style="display:grid;width:58px;height:58px;margin:0 auto 16px;place-items:center;border-radius:18px;color:#fff;font-size:22px;background:' + (isError ? 'linear-gradient(135deg,#e11d48,#f97316)' : 'linear-gradient(135deg,#2563eb,#7c3aed)') + ';box-shadow:0 12px 25px ' + (isError ? 'rgba(225,29,72,.22)' : 'rgba(37,99,235,.25)') + '"><i class="fas ' + (isError ? 'fa-triangle-exclamation' : 'fa-circle-info') + '"></i></span><h3 style="margin:0 0 8px;color:#172554;font-size:19px;font-weight:800">' + (isError ? 'Please check this' : 'ConversIQ notification') + '</h3><p class="crm-dialog-message" style="margin:0;color:#64748b;font-size:13px;line-height:1.65"></p><button type="button" style="min-width:125px;margin-top:22px;padding:11px 22px;border:0;border-radius:12px;color:#fff;background:linear-gradient(135deg,#2563eb,#6d4ae8);font-weight:800;box-shadow:0 9px 20px rgba(37,99,235,.24)">Okay</button></div></div>';
+            overlay.innerHTML = '<div role="alertdialog" aria-modal="true" style="width:min(430px,100%);overflow:hidden;border:1px solid rgba(255,255,255,.7);border-radius:22px;background:#fff;box-shadow:0 28px 90px rgba(15,23,42,.35);transform:translateY(12px) scale(.98);transition:.2s ease"><div style="height:7px;background:' + (isError ? 'linear-gradient(90deg,#e11d48,#f97316)' : 'linear-gradient(90deg,#2563eb,#7c3aed)') + '"></div><div style="padding:27px 28px 24px;text-align:center"><span style="display:grid;width:58px;height:58px;margin:0 auto 16px;place-items:center;border-radius:18px;color:#fff;font-size:22px;background:' + (isError ? 'linear-gradient(135deg,#e11d48,#f97316)' : 'linear-gradient(135deg,#2563eb,#7c3aed)') + ';box-shadow:0 12px 25px ' + (isError ? 'rgba(225,29,72,.22)' : 'rgba(37,99,235,.25)') + '"><i class="fas ' + (isError ? 'fa-triangle-exclamation' : 'fa-circle-info') + '"></i></span><h3 style="margin:0 0 8px;color:#172554;font-size:19px;font-weight:800">' + (isError ? 'Please check this' : 'CRM notification') + '</h3><p class="crm-dialog-message" style="margin:0;color:#64748b;font-size:13px;line-height:1.65"></p><button type="button" style="min-width:125px;margin-top:22px;padding:11px 22px;border:0;border-radius:12px;color:#fff;background:linear-gradient(135deg,#2563eb,#6d4ae8);font-weight:800;box-shadow:0 9px 20px rgba(37,99,235,.24)">Okay</button></div></div>';
             overlay.querySelector('.crm-dialog-message').textContent = String(message || 'Please try again.');
             const close = () => { overlay.style.opacity = '0'; setTimeout(() => overlay.remove(), 180); };
             overlay.querySelector('button').onclick = close;
@@ -2170,7 +2181,7 @@
             overlay.querySelector('button').focus();
         };
 
-        // Replace every native browser alert in the CRM with the themed ConversIQ UI.
+        // Replace every native browser alert in the CRM with the themed CRM UI.
         window.alert = function (message) {
             const text = String(message || '');
             const error = /error|unable|invalid|failed|required|permission|select|maximum|not supported|cannot/i.test(text);

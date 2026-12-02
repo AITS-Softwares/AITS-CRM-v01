@@ -1,0 +1,39 @@
+@model PlatformPasswordChange
+@{
+    Layout = "_SuperAdminLayout";
+    ViewData["Title"] = "Security";
+}
+<div class="page-heading security-page-heading">
+    <div><span class="eyebrow">YOUR ACCOUNT</span><h1>Security</h1><p>Manage the password for your super admin account.</p></div>
+</div>
+<section class="card security-card">
+    <div class="security-overview">
+        <span class="security-heading-icon" aria-hidden="true"><i class="fas fa-key"></i></span>
+        <h2>Change password</h2>
+        <p>Enter your current password, then choose and confirm a new one.</p>
+        <div class="security-session-note">
+            <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+            <div><strong>You'll be signed out</strong><p>Changing your password signs out all existing sessions for this admin account. Sign in again with your new password.</p></div>
+        </div>
+    </div>
+    <form asp-action="Security" method="post" class="security-form">
+        <div class="security-form-heading"><h2>Password details</h2><p>Use a password between 8 and 100 characters.</p></div>
+        <div asp-validation-summary="All" class="validation" role="alert"></div>
+        <div class="security-field">
+            <label asp-for="CurrentPassword">Current password</label>
+            <input asp-for="CurrentPassword" autocomplete="current-password" required />
+        </div>
+        <div class="security-password-fields">
+            <div class="security-field">
+                <label asp-for="NewPassword">New password</label>
+                <input asp-for="NewPassword" minlength="8" maxlength="100" autocomplete="new-password" required aria-describedby="security-password-help" />
+                <small id="security-password-help">At least 8 characters.</small>
+            </div>
+            <div class="security-field">
+                <label asp-for="ConfirmPassword">Confirm new password</label>
+                <input asp-for="ConfirmPassword" autocomplete="new-password" required />
+            </div>
+        </div>
+        <div class="security-form-footer"><button class="btn" type="submit"><i class="fas fa-check" aria-hidden="true"></i> Change password</button></div>
+    </form>
+</section>

@@ -47,9 +47,102 @@ namespace Erp_Aits.Controllers
                 ViewData["Module"] = "Overview";
                 ViewData["Icon"] = "house";
 
-                var companyId = GetCompanyId();
-                var stats = GetDashboardStats(companyId);
-                ViewBag.Stats = stats;
+                if (RecordScope.From(HttpContext).CompanyId is not int companyId || companyId <= 0)
+                    return RedirectToAction("AccessDenied", "Account");
+                var scope = RecordScope.From(HttpContext);
+                ViewBag.UserName = scope.UserName;
+
+                using var conn = new SqlConnection(GetConnectionString());
+                conn.Open();
+
+                int Count(string sql)
+                {
+                    using var cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.Add("@CompanyId", SqlDbType.Int).Value = companyId;
+                    scope.AddParameters(cmd);
+                    return Convert.ToInt32(cmd.ExecuteScalar());
+                }
+
+                ViewBag.TotalLeads = Count(
+                    "SELECT COUNT(*) FROM dbo.Leads l " +
+                    "WHERE l.CompanyId=@CompanyId AND l.IsActive=1 AND l.IsDeleted=0 AND " +
+                    RecordScope.CanAccess("fn_UserCanAccessLead", "l.Id"));
+
+                ViewBag.TotalOpportunities = Count(
+                    "SELECT COUNT(*) FROM dbo.Opportunities o " +
+                    "WHERE o.CompanyId=@CompanyId AND o.IsDeleted=0 AND " +
+                    RecordScope.CanAccess("fn_UserCanAccessOpportunity", "o.Id"));
+
+                ViewBag.ActiveCampaigns = Count(
+                    "SELECT COUNT(*) FROM dbo.Campaigns c " +
+                    "WHERE c.CompanyId=@CompanyId AND c.IsActive=1 AND c.IsDeleted=0 " +
+                    "AND c.Status='Scheduled' AND " +
+                    RecordScope.CanAccess("fn_UserCanAccessCampaign", "c.Id"));
+
+                int? Percent(int part, int total) =>
+    total == 0 ? (int?)null : (int)Math.Round(100.0 * part / total);
+
+                var leadFilter =
+                    " FROM dbo.Leads l WHERE l.CompanyId=@CompanyId " +
+                    "AND l.IsActive=1 AND l.IsDeleted=0 AND " +
+                    RecordScope.CanAccess("fn_UserCanAccessLead", "l.Id");
+
+                var totalLeads = Count("SELECT COUNT(*)" + leadFilter);
+                var convertedLeads = Count(
+                    "SELECT COUNT(*)" + leadFilter + " AND l.Status='Converted'");
+
+                var opportunityFilter =
+                    " FROM dbo.Opportunities o WHERE o.CompanyId=@CompanyId AND o.IsDeleted=0 AND " +
+                    RecordScope.CanAccess("fn_UserCanAccessOpportunity", "o.Id");
+
+                var totalOpportunities = Count("SELECT COUNT(*)" + opportunityFilter);
+                var closedOpportunities = Count(
+                    "SELECT COUNT(*)" + opportunityFilter +
+                    " AND o.SalesStage IN ('Closed Won', 'Closed Lost')");
+
+                var emailFilter =
+                    " FROM dbo.EmailLogs el INNER JOIN dbo.Campaigns c ON c.Id=el.CampaignId " +
+                    "WHERE el.CompanyId=@CompanyId AND c.CompanyId=@CompanyId AND c.IsDeleted=0 " +
+                    "AND el.Status IN ('sent', 'opened') AND " +
+                    RecordScope.CanAccess("fn_UserCanAccessCampaign", "c.Id");
+
+                var sent = Count("SELECT COUNT(*)" + emailFilter);
+                var engaged = Count(
+                    "SELECT COUNT(*)" + emailFilter + " AND (el.IsOpened=1 OR el.LinkClicked=1)");
+
+                ViewBag.LeadConversion = Percent(convertedLeads, totalLeads);
+                ViewBag.PipelineProgress = Percent(closedOpportunities, totalOpportunities);
+                ViewBag.CampaignEngagement = Percent(engaged, sent);
+
+                var today = DateTime.Today;
+                var firstMonth = new DateTime(today.Year, today.Month, 1).AddMonths(-6);
+                var months = Enumerable.Range(0, 7).Select(i => firstMonth.AddMonths(i)).ToArray();
+                var counts = new int[months.Length];
+
+                using (var cmd = new SqlCommand(
+                    "SELECT YEAR(o.CreatedDate), MONTH(o.CreatedDate), COUNT(*) " +
+                    "FROM dbo.Opportunities o " +
+                    "WHERE o.CompanyId=@CompanyId AND o.IsDeleted=0 " +
+                    "AND o.CreatedDate>=@From AND o.CreatedDate<@To AND " +
+                    RecordScope.CanAccess("fn_UserCanAccessOpportunity", "o.Id") +
+                    " GROUP BY YEAR(o.CreatedDate), MONTH(o.CreatedDate)", conn))
+                {
+                    cmd.Parameters.Add("@CompanyId", SqlDbType.Int).Value = companyId;
+                    cmd.Parameters.Add("@From", SqlDbType.DateTime2).Value = firstMonth;
+                    cmd.Parameters.Add("@To", SqlDbType.DateTime2).Value = firstMonth.AddMonths(7);
+                    scope.AddParameters(cmd);
+
+                    using var reader = cmd.ExecuteReader();
+                    while (reader.Read())
+                    {
+                        var index = (reader.GetInt32(0) - firstMonth.Year) * 12
+                            + reader.GetInt32(1) - firstMonth.Month;
+                        counts[index] = reader.GetInt32(2);
+                    }
+                }
+
+                ViewBag.PipelineMonths = months.Select(month => month.ToString("MMM")).ToArray();
+                ViewBag.PipelineCounts = counts;
 
                 ViewBag.RecentActivities = GetRecentActivities(companyId);
                 ViewBag.UpcomingTasks = GetUpcomingTasks(companyId);
@@ -77,7 +170,7 @@ namespace Erp_Aits.Controllers
                 // Total Leads
                 using (var cmd = new SqlCommand(@"
                     SELECT COUNT(*) FROM Leads WHERE IsActive = 1 AND IsDeleted = 0 
-                    AND (CompanyId = @CompanyId OR CompanyId IS NULL)
+                    AND CompanyId = @CompanyId
                     AND " + RecordScope.CanAccess("fn_UserCanAccessLead", "Id"), conn))
                 {
                     cmd.Parameters.AddWithValue("@CompanyId", companyId ?? 1);
@@ -430,67 +523,33 @@ namespace Erp_Aits.Controllers
             return activities.OrderByDescending(a => GetTimeAgoValue(a.TimeAgo)).Take(5).ToList();
         }
 
-        private List<dynamic> GetUpcomingTasks(int? companyId)
+        private List<dynamic> GetUpcomingTasks(int companyId)
         {
             var tasks = new List<dynamic>();
+            using var conn = new SqlConnection(GetConnectionString());
+            conn.Open();
 
-            using (var conn = new SqlConnection(GetConnectionString()))
+            using var cmd = new SqlCommand(
+                "SELECT TOP (5) t.Summary, t.TaskDate, t.Priority " +
+                "FROM dbo.Tasks t WHERE t.CompanyId=@CompanyId AND t.IsDeleted=0 " +
+                "AND t.TaskDate>=@Today AND t.Status IN ('Pending', 'In Progress') AND " +
+                RecordScope.CanAccess("fn_UserCanAccessTask", "t.Id") +
+                " ORDER BY t.TaskDate, t.Id", conn);
+
+            cmd.Parameters.Add("@CompanyId", SqlDbType.Int).Value = companyId;
+            cmd.Parameters.Add("@Today", SqlDbType.DateTime2).Value = DateTime.Today;
+            AddScope(cmd);
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
             {
-                conn.Open();
-
-                // Get upcoming Campaigns
-                using (var cmd = new SqlCommand(@"
-                    SELECT TOP 5 CampaignName, ScheduledTime,
-                           CASE 
-                               WHEN ScheduledTime <= DATEADD(DAY, 1, GETDATE()) THEN 'high'
-                               WHEN ScheduledTime <= DATEADD(DAY, 3, GETDATE()) THEN 'medium'
-                               ELSE 'low'
-                           END as Priority,
-                           'fa-bullhorn' as Icon,
-                           'primary' as IconColor
-                    FROM Campaigns 
-                    WHERE ScheduledTime >= GETDATE() 
-                    AND Status = 'Scheduled' 
-                    AND IsDeleted = 0 
-                    AND CompanyId = @CompanyId
-                    AND " + RecordScope.CanAccess("fn_UserCanAccessCampaign", "Id") + @"
-                    ORDER BY ScheduledTime ASC", conn))
+                tasks.Add(new
                 {
-                    cmd.Parameters.AddWithValue("@CompanyId", companyId ?? 1);
-                    AddScope(cmd);
-                    using (var reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            var scheduledTime = Convert.ToDateTime(reader["ScheduledTime"]);
-                            tasks.Add(new
-                            {
-                                Title = reader["CampaignName"]?.ToString() ?? "Scheduled Campaign",
-                                PriorityClass = reader["Priority"]?.ToString() ?? "low",
-                                Icon = "fa-bullhorn",
-                                IconColor = "primary",
-                                DateTime = scheduledTime.ToString("MMM dd 'at' h:mm tt"),
-                                DaysLeft = GetDaysLeft(scheduledTime)
-                            });
-                        }
-                    }
-                }
-
-                // If no campaigns, show default tasks
-                if (!tasks.Any())
-                {
-                    tasks.Add(new
-                    {
-                        Title = "No upcoming campaigns",
-                        PriorityClass = "low",
-                        Icon = "fa-check-circle",
-                        IconColor = "success",
-                        DateTime = "All caught up!",
-                        DaysLeft = ""
-                    });
-                }
+                    Title = reader["Summary"].ToString(),
+                    DateTime = Convert.ToDateTime(reader["TaskDate"]).ToString("MMM dd 'at' h:mm tt"),
+                    Priority = reader["Priority"].ToString()
+                });
             }
-
             return tasks;
         }
 

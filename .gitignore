@@ -1,0 +1,9 @@
+# .NET build output
+**/bin/
+**/obj/
+/Erp_Aits/.codex-build/
+
+# Visual Studio local files
+/.vs/
+*.user
+*.suo

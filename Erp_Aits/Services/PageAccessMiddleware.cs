@@ -13,13 +13,18 @@ public sealed class PageAccessMiddleware
     {
         var controller = context.Request.RouteValues["controller"]?.ToString();
         var action = context.Request.RouteValues["action"]?.ToString() ?? "Index";
-        if (string.IsNullOrWhiteSpace(controller) || controller.Equals("Account", StringComparison.OrdinalIgnoreCase))
+        if (string.IsNullOrWhiteSpace(controller) || controller.Equals("Account", StringComparison.OrdinalIgnoreCase) ||
+            controller.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase))
         {
             await _next(context);
             return;
         }
 
         var loginType = context.Session.GetString("LoginType") ?? string.Empty;
+        if (configuration.GetValue<bool>("CompanyTrials:Enabled") &&
+            !await CheckTrialAccessAsync(context, configuration))
+            return;
+
         var role = context.Session.GetString("UserRole") ?? string.Empty;
         if (loginType.Equals("Company", StringComparison.OrdinalIgnoreCase) ||
             role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
@@ -44,6 +49,35 @@ public sealed class PageAccessMiddleware
         }
 
         await _next(context);
+    }
+
+    private static async Task<bool> CheckTrialAccessAsync(HttpContext context, IConfiguration configuration)
+    {
+        var trialAccess = await CompanyTrialAccess.VerifyAsync(context, configuration);
+        if (trialAccess is null)
+        {
+            context.Session.Clear();
+            await DenyAsync(context, true);
+            return false;
+        }
+
+        if (trialAccess.IsExpired)
+        {
+            if (IsApiRequest(context))
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                await context.Response.WriteAsJsonAsync(new { success = false, message = "Your company's access has expired. Visit the plan status page to request renewal." });
+            }
+            else
+            {
+                context.Response.Redirect("/Account/TrialStatus");
+            }
+
+            return false;
+        }
+
+        context.Items[CompanyTrialAccess.ViewItem] = trialAccess;
+        return true;
     }
 
     private static async Task<bool> HasAccessAsync(string connectionString, int userId, string controller, string action)
@@ -162,14 +196,18 @@ public sealed class PageAccessMiddleware
         return Convert.ToInt32(await command.ExecuteScalarAsync()) > 0;
     }
 
-    private static async Task DenyAsync(HttpContext context, bool unauthenticated)
+    private static bool IsApiRequest(HttpContext context)
     {
         var action = context.Request.RouteValues["action"]?.ToString() ?? string.Empty;
-        var isApiRequest = !HttpMethods.IsGet(context.Request.Method) ||
-                           action.StartsWith("Get", StringComparison.OrdinalIgnoreCase) ||
-                           context.Request.Headers.XRequestedWith == "XMLHttpRequest" ||
-                           context.Request.Headers.Accept.Any(v => v?.Contains("application/json", StringComparison.OrdinalIgnoreCase) == true);
-        if (isApiRequest)
+        return !HttpMethods.IsGet(context.Request.Method) ||
+               action.StartsWith("Get", StringComparison.OrdinalIgnoreCase) ||
+               context.Request.Headers.XRequestedWith == "XMLHttpRequest" ||
+               context.Request.Headers.Accept.Any(v => v?.Contains("application/json", StringComparison.OrdinalIgnoreCase) == true);
+    }
+
+    private static async Task DenyAsync(HttpContext context, bool unauthenticated)
+    {
+        if (IsApiRequest(context))
         {
             context.Response.StatusCode = unauthenticated ? StatusCodes.Status401Unauthorized : StatusCodes.Status403Forbidden;
             await context.Response.WriteAsJsonAsync(new { success = false, message = unauthenticated ? "Your session has expired. Please log in again." : DeniedMessage });

@@ -1,0 +1,290 @@
+<div class="showcase">
+    <h2>
+        @(ViewData["LoginShowcaseTitle"] as string ?? "Build stronger customer relationships")
+    </h2>
+
+    <p>
+        @(ViewData["LoginShowcaseDescription"] as string ?? "Manage leads, contacts, sales opportunities and follow-ups from one secure CRM dashboard.")
+    </p>
+
+    <!-- Vector illustration: no image and no blur -->
+    <svg class="illustration"
+         viewBox="0 0 620 440"
+         xmlns="http://www.w3.org/2000/svg"
+         aria-hidden="true">
+
+        <defs>
+            <linearGradient id="desk" x1="0" x2="1">
+                <stop offset="0" stop-color="#263169" />
+                <stop offset="1" stop-color="#1b2250" />
+            </linearGradient>
+
+            <linearGradient id="shirt"
+                            x1="0"
+                            y1="0"
+                            x2="1"
+                            y2="1">
+                <stop offset="0" stop-color="#ffffff" />
+                <stop offset="1" stop-color="#cbd0ff" />
+            </linearGradient>
+
+            <linearGradient id="skin"
+                            x1="0"
+                            y1="0"
+                            x2="1"
+                            y2="1">
+                <stop offset="0" stop-color="#ffd0bb" />
+                <stop offset="1" stop-color="#e89c8c" />
+            </linearGradient>
+
+            <linearGradient id="pants" x1="0" x2="1">
+                <stop offset="0" stop-color="#1528a9" />
+                <stop offset="1" stop-color="#263ef1" />
+            </linearGradient>
+
+            <filter id="shadow"
+                    x="-30%"
+                    y="-30%"
+                    width="160%"
+                    height="160%">
+                <feDropShadow dx="0"
+                              dy="10"
+                              stdDeviation="10"
+                              flood-color="#1e246b"
+                              flood-opacity=".3" />
+            </filter>
+        </defs>
+
+        <ellipse cx="320"
+                 cy="408"
+                 rx="235"
+                 ry="18"
+                 fill="#3945c8"
+                 opacity=".35" />
+
+        <!-- Plant -->
+        <rect x="52"
+              y="348"
+              width="36"
+              height="45"
+              rx="5"
+              fill="#db8b67" />
+
+        <path d="M70 350
+        C35 323 52 291 70 320
+        C75 280 102 293 81 348Z"
+              fill="#8ed285" />
+
+        <!-- Desk -->
+        <rect x="90"
+              y="286"
+              width="440"
+              height="18"
+              rx="6"
+              fill="url(#desk)" />
+
+        <rect x="113"
+              y="302"
+              width="12"
+              height="103"
+              rx="6"
+              fill="#20295d" />
+
+        <rect x="494"
+              y="302"
+              width="12"
+              height="103"
+              rx="6"
+              fill="#20295d" />
+
+        <!-- Monitor -->
+        <g filter="url(#shadow)">
+            <rect x="120"
+                  y="175"
+                  width="145"
+                  height="105"
+                  rx="7"
+                  fill="#24294a" />
+
+            <rect x="132"
+                  y="186"
+                  width="121"
+                  height="80"
+                  rx="3"
+                  fill="#343b64" />
+
+            <rect x="184"
+                  y="280"
+                  width="18"
+                  height="20"
+                  fill="#252b55" />
+        </g>
+
+        <!-- Chair -->
+        <rect x="278"
+              y="332"
+              width="85"
+              height="25"
+              rx="12"
+              fill="#30388c" />
+
+        <rect x="315"
+              y="350"
+              width="10"
+              height="57"
+              rx="5"
+              fill="#242956" />
+
+        <!-- Legs -->
+        <path d="M290 319
+        C274 344 247 365 217 381
+        L238 399
+        C279 383 306 363 324 342Z"
+              fill="url(#pants)" />
+
+        <path d="M350 320
+        C373 348 397 368 426 383
+        L406 402
+        C366 387 337 365 318 341Z"
+              fill="url(#pants)" />
+
+        <!-- Shoes -->
+        <path d="M213 378
+        L244 395
+        C238 410 213 411 193 394Z"
+              fill="#bbd3ff" />
+
+        <path d="M426 380
+        L403 398
+        C412 413 439 407 449 393Z"
+              fill="#bbd3ff" />
+
+        <!-- Body -->
+        <path d="M265 229
+        C277 201 359 199 373 230
+        L364 325
+        L273 325Z"
+              fill="url(#shirt)" />
+
+        <!-- Arms -->
+        <path d="M277 231
+        C243 241 233 256 225 278
+        L248 288
+        C259 272 275 260 294 254Z"
+              fill="url(#shirt)" />
+
+        <path d="M365 229
+        C392 217 413 194 419 162
+        L446 168
+        C443 217 420 253 374 270Z"
+              fill="url(#shirt)" />
+
+        <!-- Hand -->
+        <path d="M419 165
+        C417 145 420 122 426 111
+        C431 111 430 137 432 140
+        C437 129 440 111 445 112
+        C448 115 443 139 445 143
+        C451 135 455 120 460 123
+        C463 128 452 154 446 168Z"
+              fill="url(#skin)" />
+
+        <!-- Head -->
+        <ellipse cx="320"
+                 cy="193"
+                 rx="48"
+                 ry="50"
+                 fill="url(#skin)" />
+
+        <!-- Hair -->
+        <path d="M276 187
+        C275 145 291 130 322 130
+        C354 130 370 150 365 184
+        C347 166 300 166 276 187Z"
+              fill="#313052" />
+
+        <!-- Hat -->
+        <ellipse cx="319"
+                 cy="139"
+                 rx="76"
+                 ry="17"
+                 fill="#bd739b" />
+
+        <path d="M281 138
+        C284 106 355 106 359 138Z"
+              fill="#e0a585" />
+
+        <circle cx="320"
+                cy="109"
+                r="13"
+                fill="#d0835f" />
+
+        <!-- Face -->
+        <circle cx="303"
+                cy="193"
+                r="5"
+                fill="#28284c" />
+
+        <circle cx="338"
+                cy="193"
+                r="5"
+                fill="#28284c" />
+
+        <path d="M310 215 Q320 224 332 214"
+              fill="none"
+              stroke="#9c5364"
+              stroke-width="4"
+              stroke-linecap="round" />
+
+        <!-- Laptop -->
+        <g filter="url(#shadow)">
+            <path d="M373 216
+            L458 216
+            L448 279
+            L365 279Z"
+                  fill="#252646" />
+
+            <rect x="359"
+                  y="279"
+                  width="103"
+                  height="8"
+                  rx="4"
+                  fill="#1c1d3c" />
+
+            <circle cx="414"
+                    cy="246"
+                    r="8"
+                    fill="#6876ff" />
+        </g>
+
+        <!-- CRM contact cards -->
+        <g opacity=".9">
+            <rect x="484"
+                  y="130"
+                  width="68"
+                  height="45"
+                  rx="9"
+                  fill="#fff" />
+
+            <circle cx="502"
+                    cy="149"
+                    r="8"
+                    fill="#8d9aff" />
+
+            <rect x="516"
+                  y="143"
+                  width="25"
+                  height="5"
+                  rx="2"
+                  fill="#6876ff" />
+
+            <rect x="516"
+                  y="154"
+                  width="18"
+                  height="4"
+                  rx="2"
+                  fill="#b0b7ff" />
+        </g>
+    </svg>
+</div>
+

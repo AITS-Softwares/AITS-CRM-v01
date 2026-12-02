@@ -99,10 +99,10 @@ namespace Erp_Aits.Controllers
                             return StatusCode(StatusCodes.Status403Forbidden, new { success = false, message = "You cannot create a task for this opportunity." });
                         string query = @"INSERT INTO Tasks (
                             LeadId, OpportunityId, AssignedTo, TaskDate, Summary, 
-                            AttachmentPath, Status, Priority, CreatedBy
+                            AttachmentPath, Status, Priority, CreatedBy, CompanyId
                         ) VALUES (
                             @LeadId, @OpportunityId, @AssignedTo, @TaskDate, @Summary,
-                            @AttachmentPath, @Status, @Priority, @CreatedBy
+                            @AttachmentPath, @Status, @Priority, @CreatedBy, @CompanyId
                         );
                         SELECT SCOPE_IDENTITY();";
 
@@ -119,6 +119,7 @@ namespace Erp_Aits.Controllers
                             cmd.Parameters.AddWithValue("@Status", task.Status);
                             cmd.Parameters.AddWithValue("@Priority", (object?)task.Priority ?? DBNull.Value);
                             cmd.Parameters.AddWithValue("@CreatedBy", GetCurrentUser());
+                            cmd.Parameters.AddWithValue("@CompanyId", (object?)scope.CompanyId ?? DBNull.Value);
 
                             int newId = Convert.ToInt32(cmd.ExecuteScalar());
 

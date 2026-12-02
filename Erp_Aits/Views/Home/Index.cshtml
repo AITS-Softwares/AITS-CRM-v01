@@ -1,10 +1,15 @@
 ﻿@{
     ViewData["Title"] = "Dashboard";
 
-    var totalLeads = ViewBag.TotalLeads ?? 26;
-    var totalOpportunities = ViewBag.TotalOpportunities ?? 8;
+    var totalLeads = ViewBag.TotalLeads ?? 0;
+    var totalOpportunities = ViewBag.TotalOpportunities ?? 0;
     var activeCampaigns = ViewBag.ActiveCampaigns ?? 0;
-    var totalCalls = ViewBag.TotalCalls ?? 0;
+    var totalCalls = "—";
+    var months = ViewBag.PipelineMonths as string[] ?? Array.Empty<string>();
+    var counts = ViewBag.PipelineCounts as int[] ?? Array.Empty<int>();
+    var chartMax = Math.Max(1, counts.DefaultIfEmpty(0).Max());
+    var activities = ViewBag.RecentActivities as IEnumerable<dynamic> ?? Array.Empty<dynamic>();
+    var tasks = ViewBag.UpcomingTasks as IEnumerable<dynamic> ?? Array.Empty<dynamic>();
 
     var userName =
         ViewBag.UserName ??
@@ -127,57 +132,20 @@
 
                         <div class="chart-area">
                             <div class="chart">
-                                <div class="chart-column">
-                                    <div class="chart-bar bar-purple"
-                                         data-value="4"
-                                         style="--height:38%"></div>
-                                </div>
-
-                                <div class="chart-column">
-                                    <div class="chart-bar bar-blue"
-                                         data-value="6"
-                                         style="--height:55%"></div>
-                                </div>
-
-                                <div class="chart-column">
-                                    <div class="chart-bar bar-green"
-                                         data-value="5"
-                                         style="--height:47%"></div>
-                                </div>
-
-                                <div class="chart-column">
-                                    <div class="chart-bar bar-violet"
-                                         data-value="8"
-                                         style="--height:76%"></div>
-                                </div>
-
-                                <div class="chart-column">
-                                    <div class="chart-bar bar-orange"
-                                         data-value="7"
-                                         style="--height:65%"></div>
-                                </div>
-
-                                <div class="chart-column">
-                                    <div class="chart-bar bar-pink"
-                                         data-value="10"
-                                         style="--height:91%"></div>
-                                </div>
-
-                                <div class="chart-column">
-                                    <div class="chart-bar bar-purple"
-                                         data-value="@totalOpportunities"
-                                         style="--height:73%"></div>
-                                </div>
+                                @foreach (var count in counts)
+                                {
+                                    var height = count * 100 / chartMax;
+                                    <div class="chart-column">
+                                        <div class="chart-bar bar-purple" data-value="@count"
+                                             style="--height:@(height)%"></div>
+                                    </div>
+                                }
                             </div>
-
                             <div class="chart-labels">
-                                <span>May</span>
-                                <span>Jun</span>
-                                <span>Jul</span>
-                                <span>Aug</span>
-                                <span>Sep</span>
-                                <span>Oct</span>
-                                <span>Nov</span>
+                                @foreach (var month in months)
+                                {
+                                    <span>@month</span>
+                                }
                             </div>
                         </div>
                     </div>
@@ -204,58 +172,26 @@
                     </header>
 
                     <ul class="activity-list">
-                        <li class="activity-item activity-lead">
-                            <div class="activity-icon">
-                                <i class="fas fa-user-plus"></i>
-                            </div>
+                        @if (!activities.Any())
+                        {
+                            <li>No recent activity yet.</li>
+                        }
+                        @foreach (var activity in activities)
+                        {
+                            <li class="activity-item activity-lead">
+                                <div class="activity-icon">
+                                    <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+                                </div>
 
-                            <div class="activity-content">
-                                <strong>New lead added — John Doe</strong>
-                                <span>Lead Management · System</span>
-                            </div>
+                                <div class="activity-content">
+                                    <strong>@activity.Title</strong>
+                                    <span>@activity.Description</span>
+                                </div>
 
-                            <span class="activity-time">Recently</span>
-                        </li>
-
-                        <li class="activity-item activity-lead">
-                            <div class="activity-icon">
-                                <i class="fas fa-user-plus"></i>
-                            </div>
-
-                            <div class="activity-content">
-                                <strong>New lead added — Jane Smith</strong>
-                                <span>Lead Management · System</span>
-                            </div>
-
-                            <span class="activity-time">Recently</span>
-                        </li>
-
-                        <li class="activity-item activity-campaign">
-                            <div class="activity-icon">
-                                <i class="fas fa-bullhorn"></i>
-                            </div>
-
-                            <div class="activity-content">
-                                <strong>New campaign created</strong>
-                                <span>Marketing Campaign · CRM Team</span>
-                            </div>
-
-                            <span class="activity-time">Recently</span>
-                        </li>
-
-                        <li class="activity-item activity-call">
-                            <div class="activity-icon">
-                                <i class="fas fa-phone"></i>
-                            </div>
-
-                            <div class="activity-content">
-                                <strong>Customer follow-up completed</strong>
-                                <span>Communication · Sales Team</span>
-                            </div>
-
-                            <span class="activity-time">Recently</span>
-                        </li>
-                    </ul>
+                                <span class="activity-time">@activity.TimeAgo</span>
+                            </li>
+                        }
+                    </ul>   
                 </article>
             </div>
 
@@ -276,41 +212,21 @@
                     </header>
 
                     <ul class="task-list">
-                        <li class="task-item task-high">
-                            <span class="task-check"></span>
-
-                            <div class="task-content">
-                                <strong>Follow up with new leads</strong>
-                                <span>Today · Lead Management</span>
-                            </div>
-
-                            <span class="task-priority">High</span>
-                        </li>
-
-                        <li class="task-item task-normal">
-                            <span class="task-check"></span>
-
-                            <div class="task-content">
-                                <strong>Review sales opportunities</strong>
-                                <span>Tomorrow · Sales Pipeline</span>
-                            </div>
-
-                            <span class="task-priority">Normal</span>
-                        </li>
-
-                        <li class="task-item task-complete">
-                            <span class="task-check completed">
-                                <i class="fas fa-check"></i>
-                            </span>
-
-                            <div class="task-content">
-                                <strong>Update customer records</strong>
-                                <span>Completed · Customer Management</span>
-                            </div>
-
-                            <span class="task-priority">Done</span>
-                        </li>
-                    </ul>
+    @if (!tasks.Any())
+    {
+        <li>No upcoming tasks.</li>
+    }
+    @foreach (var task in tasks)
+    {
+        <li class="task-item task-normal">
+            <div class="task-content">
+                <strong>@task.Title</strong>
+                <span>@task.DateTime</span>
+            </div>
+            <span class="task-priority">@task.Priority</span>
+        </li>
+    }
+</ul>   
                 </article>
 
                 <article class="dashboard-panel">
@@ -328,57 +244,30 @@
                     </header>
 
                     <div class="performance-body">
-                        <div class="performance-item">
-                            <div class="performance-label">
-                                <span>Lead conversion</span>
-                                <strong>31%</strong>
-                            </div>
+                        @{
+                            var metrics = new[]
+                            {
+            (Label: "Lead conversion", Value: ViewBag.LeadConversion as int?, Color: "#12a66a"),
+            (Label: "Pipeline progress", Value: ViewBag.PipelineProgress as int?, Color: "#5c6cff"),
+            (Label: "Customer satisfaction", Value: (int?)null, Color: "#814de8"),
+            (Label: "Campaign engagement", Value: ViewBag.CampaignEngagement as int?, Color: "#ef8b22")
+        };
+                        }
 
-                            <div class="progress-track">
-                                <div class="progress-value"
-                                     style="--progress:31%;--progress-color:#12a66a">
+                        @foreach (var metric in metrics)
+                        {
+                            <div class="performance-item">
+                                <div class="performance-label">
+                                    <span>@metric.Label</span>
+                                    <strong>@(metric.Value is int value ? $"{value}%" : "—")</strong>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-value"
+                                         style="--progress:@(metric.Value ?? 0)%;--progress-color:@metric.Color">
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-
-                        <div class="performance-item">
-                            <div class="performance-label">
-                                <span>Pipeline progress</span>
-                                <strong>68%</strong>
-                            </div>
-
-                            <div class="progress-track">
-                                <div class="progress-value"
-                                     style="--progress:68%;--progress-color:#5c6cff">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="performance-item">
-                            <div class="performance-label">
-                                <span>Customer satisfaction</span>
-                                <strong>82%</strong>
-                            </div>
-
-                            <div class="progress-track">
-                                <div class="progress-value"
-                                     style="--progress:82%;--progress-color:#814de8">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="performance-item">
-                            <div class="performance-label">
-                                <span>Campaign engagement</span>
-                                <strong>46%</strong>
-                            </div>
-
-                            <div class="progress-track">
-                                <div class="progress-value"
-                                     style="--progress:46%;--progress-color:#ef8b22">
-                                </div>
-                            </div>
-                        </div>
+                        }
                     </div>
                 </article>
 

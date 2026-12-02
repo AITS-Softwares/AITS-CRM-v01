@@ -185,10 +185,11 @@ namespace Erp_Aits.Controllers
                             LastUpdatedBy = @LastUpdatedBy,
                             ModifiedDate = GETDATE(),
                             IsActive = @IsActive
-                            WHERE Id = @Id";
+                            WHERE Id = @Id AND " + RecordScope.CompanyFilter;
 
                         using (SqlCommand cmd = new SqlCommand(query, conn))
                         {
+                            RecordScope.From(HttpContext).AddParameters(cmd);
                             cmd.Parameters.AddWithValue("@Id", email.Id);
                             cmd.Parameters.AddWithValue("@Email", email.Email);
                             cmd.Parameters.AddWithValue("@Purpose", (object?)email.Purpose ?? DBNull.Value);
@@ -232,9 +233,10 @@ namespace Erp_Aits.Controllers
             {
                 using (SqlConnection conn = new SqlConnection(GetConnectionString()))
                 {
-                    string query = "DELETE FROM EmailMasters WHERE Id = @Id";
+                    string query = "DELETE FROM EmailMasters WHERE Id = @Id AND " + RecordScope.CompanyFilter;
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
+                        RecordScope.From(HttpContext).AddParameters(cmd);
                         cmd.Parameters.AddWithValue("@Id", id);
                         conn.Open();
                         cmd.ExecuteNonQuery();
@@ -363,10 +365,11 @@ namespace Erp_Aits.Controllers
                             IsActive = @IsActive,
                             ModifiedDate = GETDATE(),
                             ModifiedBy = @ModifiedBy
-                            WHERE Id = @Id";
+                            WHERE Id = @Id AND " + RecordScope.CompanyFilter;
 
                         using (SqlCommand cmd = new SqlCommand(query, conn))
                         {
+                            RecordScope.From(HttpContext).AddParameters(cmd);
                             cmd.Parameters.AddWithValue("@Id", whatsapp.Id);
                             cmd.Parameters.AddWithValue("@PhoneNumberId", whatsapp.PhoneNumberId);
                             cmd.Parameters.AddWithValue("@BusinessAccountId", whatsapp.BusinessAccountId);
@@ -407,9 +410,10 @@ namespace Erp_Aits.Controllers
             {
                 using (SqlConnection conn = new SqlConnection(GetConnectionString()))
                 {
-                    string query = "DELETE FROM WhatsAppSettings WHERE Id = @Id";
+                    string query = "DELETE FROM WhatsAppSettings WHERE Id = @Id AND " + RecordScope.CompanyFilter;
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
+                        RecordScope.From(HttpContext).AddParameters(cmd);
                         cmd.Parameters.AddWithValue("@Id", id);
                         conn.Open();
                         cmd.ExecuteNonQuery();
@@ -463,7 +467,7 @@ namespace Erp_Aits.Controllers
 
             using (SqlConnection conn = new SqlConnection(GetConnectionString()))
             {
-                string query = "SELECT * FROM EmailMasters WHERE IsActive = 1";
+                string query = "SELECT * FROM EmailMasters WHERE IsActive = 1 AND " + RecordScope.CompanyFilter;
                 if (companyId.HasValue)
                 {
                     query += " AND (CompanyId = @CompanyId OR CompanyId IS NULL)";
@@ -472,6 +476,7 @@ namespace Erp_Aits.Controllers
 
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
+                    RecordScope.From(HttpContext).AddParameters(cmd);
                     if (companyId.HasValue)
                     {
                         cmd.Parameters.AddWithValue("@CompanyId", companyId.Value);
@@ -512,9 +517,10 @@ namespace Erp_Aits.Controllers
         {
             using (SqlConnection conn = new SqlConnection(GetConnectionString()))
             {
-                string query = "SELECT * FROM EmailMasters WHERE Id = @Id";
+                string query = "SELECT * FROM EmailMasters WHERE Id = @Id AND " + RecordScope.CompanyFilter;
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
+                    RecordScope.From(HttpContext).AddParameters(cmd);
                     cmd.Parameters.AddWithValue("@Id", id);
                     conn.Open();
 
@@ -554,7 +560,7 @@ namespace Erp_Aits.Controllers
 
             using (SqlConnection conn = new SqlConnection(GetConnectionString()))
             {
-                string query = "SELECT * FROM WhatsAppSettings WHERE IsActive = 1";
+                string query = "SELECT * FROM WhatsAppSettings WHERE IsActive = 1 AND " + RecordScope.CompanyFilter;
                 if (companyId.HasValue)
                 {
                     query += " AND (CompanyId = @CompanyId OR CompanyId IS NULL)";
@@ -563,6 +569,7 @@ namespace Erp_Aits.Controllers
 
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
+                    RecordScope.From(HttpContext).AddParameters(cmd);
                     if (companyId.HasValue)
                     {
                         cmd.Parameters.AddWithValue("@CompanyId", companyId.Value);
@@ -601,9 +608,10 @@ namespace Erp_Aits.Controllers
         {
             using (SqlConnection conn = new SqlConnection(GetConnectionString()))
             {
-                string query = "SELECT * FROM WhatsAppSettings WHERE Id = @Id";
+                string query = "SELECT * FROM WhatsAppSettings WHERE Id = @Id AND " + RecordScope.CompanyFilter;
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
+                    RecordScope.From(HttpContext).AddParameters(cmd);
                     cmd.Parameters.AddWithValue("@Id", id);
                     conn.Open();
 

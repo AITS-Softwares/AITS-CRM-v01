@@ -12,221 +12,293 @@ build_property.EntryPointFilePath =
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = Erp_Aits
 build_property.RootNamespace = Erp_Aits
-build_property.ProjectDir = C:\Users\komal himmat patil\Desktop\CRM\Erp_Aits (3)\Erp_Aits (3)\Erp_Aits\Erp_Aits\Erp_Aits\
+build_property.ProjectDir = D:\Work\AITS-CRM-v01\Erp_Aits\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 8.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = C:\Users\komal himmat patil\Desktop\CRM\Erp_Aits (3)\Erp_Aits (3)\Erp_Aits\Erp_Aits\Erp_Aits
+build_property.MSBuildProjectDirectory = D:\Work\AITS-CRM-v01\Erp_Aits
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 8.0
 build_property.EnableCodeStyleSeverity = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Account/AccessDenied.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Account/AccessDenied.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxBY2Nlc3NEZW5pZWQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Account/ForgotPassword.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Account/ForgotPassword.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxGb3Jnb3RQYXNzd29yZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Account/Login.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Account/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Account/Register.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Account/Register.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZWdpc3Rlci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Account/ResetPassword.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Account/ResetPassword.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZXNldFBhc3N3b3JkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Callbacks/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Account/TrialLanding.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxUcmlhbExhbmRpbmcuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Account/TrialStatus.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxUcmlhbFN0YXR1cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Account/Upgrade.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxVcGdyYWRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Callbacks/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FsbGJhY2tzXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/CallCampaigns/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/CallCampaigns/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FsbENhbXBhaWduc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/CallLeads/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/CallLeads/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FsbExlYWRzXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/CallLogs/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/CallLogs/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FsbExvZ3NcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Calls/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Calls/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FsbHNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Campaigns/Create.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Campaigns/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FtcGFpZ25zXENyZWF0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Campaigns/Delete.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Campaigns/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FtcGFpZ25zXERlbGV0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Campaigns/Details.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Campaigns/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FtcGFpZ25zXERldGFpbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Campaigns/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Campaigns/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FtcGFpZ25zXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/CommunicationSettings/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/CommunicationSettings/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29tbXVuaWNhdGlvblNldHRpbmdzXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Customers/Create.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Customers/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJzXENyZWF0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Customers/Details.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Customers/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJzXERldGFpbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Customers/Edit.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Customers/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJzXEVkaXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Customers/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Customers/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJzXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Events/Details.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Events/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXZlbnRzXERldGFpbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Home/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Home/Privacy.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/LeadEvents/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/LeadEvents/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGVhZEV2ZW50c1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Leads/Create.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Leads/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGVhZHNcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Leads/Delete.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Leads/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGVhZHNcRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Leads/Details.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Leads/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGVhZHNcRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Leads/Edit.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Leads/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGVhZHNcRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Leads/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Leads/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGVhZHNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/LeadTasks/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/LeadTasks/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGVhZFRhc2tzXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Opportunities/Create.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Opportunities/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3Bwb3J0dW5pdGllc1xDcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Opportunities/Delete.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Opportunities/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3Bwb3J0dW5pdGllc1xEZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Opportunities/Details.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Opportunities/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3Bwb3J0dW5pdGllc1xEZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Opportunities/Edit.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Opportunities/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3Bwb3J0dW5pdGllc1xFZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Opportunities/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Opportunities/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3Bwb3J0dW5pdGllc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/OpportunityEvents/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/OpportunityEvents/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3Bwb3J0dW5pdHlFdmVudHNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/OpportunityTasks/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/OpportunityTasks/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3Bwb3J0dW5pdHlUYXNrc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Permissions/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Permissions/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVybWlzc2lvbnNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Reports/LeadEvents.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Reports/LeadEvents.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVwb3J0c1xMZWFkRXZlbnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Shared/Error.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Shared/_CreateEventModal.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/_CompanyTrialBanner.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Db21wYW55VHJpYWxCYW5uZXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/_CreateEventModal.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9DcmVhdGVFdmVudE1vZGFsLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Shared/_CreateTaskModal.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/_CreateTaskModal.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9DcmVhdGVUYXNrTW9kYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Shared/_ValidationScriptsPartial.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/_ErpNextSettings.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9FcnBOZXh0U2V0dGluZ3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/_LoginShowcase.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Mb2dpblNob3djYXNlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/_PlatformAudit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9QbGF0Zm9ybUF1ZGl0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/_SuperAdminLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TdXBlckFkbWluTGF5b3V0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/_TrialBrand.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9UcmlhbEJyYW5kLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/_TrialCountdown.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9UcmlhbENvdW50ZG93bi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/_TrialLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9UcmlhbExheW91dC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/TaskBoard/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/SuperAdmin/Audit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxBdWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/SuperAdmin/Company.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxDb21wYW55LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/SuperAdmin/Configuration.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxDb25maWd1cmF0aW9uLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/SuperAdmin/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/SuperAdmin/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxMb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/SuperAdmin/Requests.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxSZXF1ZXN0cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/SuperAdmin/Security.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwZXJBZG1pblxTZWN1cml0eS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/TaskBoard/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFza0JvYXJkXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Tasks/Details.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Tasks/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFza3NcRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Users/Create.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Users/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXNlcnNcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Users/Delete.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Users/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXNlcnNcRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Users/Details.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Users/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXNlcnNcRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Users/Edit.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Users/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXNlcnNcRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Users/Index.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Users/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXNlcnNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/_ViewImports.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/_ViewStart.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/komal himmat patil/Desktop/CRM/Erp_Aits (3)/Erp_Aits (3)/Erp_Aits/Erp_Aits/Erp_Aits/Views/Shared/_Layout.cshtml]
+[D:/Work/AITS-CRM-v01/Erp_Aits/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-2ndvfsksn9

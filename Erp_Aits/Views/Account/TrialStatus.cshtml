@@ -1,0 +1,108 @@
+@model Erp_Aits.Services.CompanyTrialAccess
+@inject IConfiguration Configuration
+@{
+    Layout = "_TrialLayout";
+    ViewData["Title"] = "Trial workspace";
+    ViewData["TrialWorkspace"] = true;
+    var renewalEmail = Configuration["CompanyTrials:RenewalEmail"];
+    var admin = Context.Session.GetString("UserRole") == "Admin";
+    var status = Model.Activated ? Model.IsExpired ? "Paid access expired" : "Paid access active" : Model.IsExpired ? "Trial expired" : Model.DaysRemaining.HasValue ? "Free trial" : "CRM access active";
+    var name = Context.Session.GetString("ContactPerson") ?? Context.Session.GetString("UserName");
+}
+
+@section TrialSidebar {
+    <aside class="app-sidebar" aria-label="CRM workspace navigation">
+        <partial name="_TrialBrand" />
+        <p class="menu-label">Workspace</p>
+        <a class="app-menu active" asp-action="TrialStatus" aria-current="page">Trial status</a>
+        @if(admin){<a class="app-menu" asp-action="Upgrade">Request upgrade</a>}
+        @if (!Model.IsExpired)
+        {
+            <a class="app-menu" asp-action="Login">Open CRM</a>
+        }
+        <div class="sidebar-trial">
+            <strong>@status</strong>
+            <p>@Model.CompanyName</p>
+            @if (!string.IsNullOrWhiteSpace(renewalEmail))
+            {
+                <a class="btn wide" href="mailto:@renewalEmail">Contact us to renew</a>
+            }
+        </div>
+    </aside>
+}
+
+<section class="workspace @(Model.IsExpired ? "expired" : null)">
+    <div class="title-row">
+        <div>
+            <div class="eyebrow">Your company workspace</div>
+            <h1>@(Model.IsExpired ? "Your access has expired" : name is null ? Model.CompanyName : $"Welcome, {name}.")</h1>
+            <p class="sub">@Model.CompanyName</p>
+        </div>
+        <span class="tag">@status</span>
+    </div>
+    <div class="banner" data-trial-reminder="@(Model.DaysRemaining.HasValue ? "true" : null)" data-trial-urgent="@Model.IsEndingSoon.ToString().ToLowerInvariant()">
+        @if (Model.DaysRemaining is int days)
+        {
+            <div class="ring trial-remaining-ring" data-trial-countdown-container data-countdown-active="@((Model.IsEndingSoon || Model.IsExpired).ToString().ToLowerInvariant())"><partial name="_TrialCountdown" model="Model" /></div>
+        }
+        <div class="banner-copy">
+            @if (Model.IsExpired)
+            {
+                <h2>Renew to continue using your CRM</h2>
+                <p>Your company data stays in the same workspace when you renew.</p>
+            }
+            else
+            {
+                <h2>@(Model.DaysRemaining.HasValue ? "Explore your free trial" : "Your workspace is available")</h2>
+                <p data-trial-reminder-message data-normal-text="Manage leads, customers, and follow-ups from your CRM."
+                   data-urgent-text="@(admin ? "Your trial is ending soon. Request an upgrade before access expires." : "Your trial is ending soon. Ask your company admin to upgrade.")"
+                   data-expired-text="Your trial has expired. Upgrade your plan to continue.">@(Model.IsEndingSoon ? "Your trial is ending soon. Upgrade your plan before access expires." : "Manage leads, customers, and follow-ups from your CRM.")</p>
+            }
+        </div>
+        @if (!Model.IsExpired)
+        {
+            <a class="btn" asp-action="Login">Continue to CRM</a>
+        }
+        else if (!string.IsNullOrWhiteSpace(renewalEmail))
+        {
+            <a class="btn" href="mailto:@renewalEmail">Contact us to renew</a>
+        }
+        @if(admin && Model.DaysRemaining.HasValue){<a class="btn secondary" asp-action="Upgrade" data-trial-upgrade hidden="@(!Model.IsEndingSoon && !Model.IsExpired)">Request upgrade</a>}
+    </div>
+    <div class="meta">
+        <div><span>Company</span><strong>@Model.CompanyName</strong></div>
+        @if (Model.DaysRemaining.HasValue)
+        {
+            <div><span>Trial ends (UTC)</span><strong>@Model.ExpiresAtUtc?.ToString("dd MMM yyyy, HH:mm")</strong></div>
+        }
+        <div><span>User allowance</span><strong>@(Model.Activated ? Model.PaidUserLimit?.ToString() ?? "Unlimited" : Model.ExpiresAtUtc.HasValue ? Model.TrialUserLimit.ToString() : "Unlimited") users + company admin</strong></div>
+        <div><span>Access</span><strong>@status</strong></div>
+        @if(Model.Activated){<div><span>Paid plan</span><strong>@(Model.PaidPlanName??"Legacy paid")</strong></div><div><span>Paid until (UTC)</span><strong>@(Model.PaidExpiresAtUtc?.ToString("dd MMM yyyy, HH:mm")??"No expiry")</strong></div>}
+    </div>
+    @if(admin){<div class="panel"><h2>Ready to upgrade or renew?</h2><p>Request a plan change, renewal, or more users on your current paid plan.</p><a class="btn" asp-action="Upgrade">Request upgrade</a></div>}
+    @if (!Model.IsExpired && Model.DaysRemaining.HasValue)
+    {
+        <div class="workspace-grid">
+            <section class="panel">
+                <h2>Make this workspace yours</h2>
+                <div class="task"><span aria-hidden="true">✓</span> Company profile created</div>
+                @if (admin)
+                {
+                    <a class="task" asp-controller="Leads" asp-action="Create">Add your first lead</a>
+                    <a class="task" asp-controller="Users" asp-action="Create">Add a teammate</a>
+                    <a class="task" asp-controller="LeadEvents" asp-action="Index">Schedule a follow-up</a>
+                }
+            </section>
+            <section class="panel">
+                <h2>Included in your trial</h2>
+                <ul class="included">
+                    <li>Up to @Model.TrialUserLimit users, plus your company admin</li>
+                    <li>Lead and customer management</li>
+                    <li>Opportunities and pipeline</li>
+                    <li>Tasks and follow-ups</li>
+                    <li>Email and WhatsApp campaigns</li>
+                </ul>
+            </section>
+        </div>
+    }
+</section>

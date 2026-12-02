@@ -1,0 +1,106 @@
+@model CompanyUpgradePage
+@using Erp_Aits.Services
+@{
+    Layout = "_TrialLayout";
+    ViewData["Title"] = "Request a plan upgrade";
+    var open = Model.Requests.Any(r => r.Status is "New" or "Under review" or "Awaiting payment");
+    var companyName = ViewData["CompanyWorkspaceName"] as string ?? "Your company";
+    var access = ViewData["UpgradeAccess"] as CompanyTrialAccess;
+    var currentPlan = access?.Activated is true ? access.PaidPlanName ?? "Paid plan" : access?.ExpiresAtUtc.HasValue is true ? "Free trial" : "CRM access";
+    var contacts = (Model.Settings.UpgradeEmails ?? "")
+        .Split([',', ';', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    var selectedPlan = ViewData.ModelState["PlanName"]?.AttemptedValue ?? access?.PaidPlanName;
+    var message = ViewData.ModelState["Message"]?.AttemptedValue;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/company-upgrade.css" asp-append-version="true" />
+}
+<section class="workspace upgrade-page">
+    <a class="upgrade-back" asp-action="TrialStatus">← Back to plan status</a>
+    <div class="upgrade-page-heading">
+        <div><span class="upgrade-eyebrow">YOUR COMPANY WORKSPACE</span><h1>Request a plan upgrade</h1><p>Choose a plan or request more users on your current paid plan. Tell us the total allowance your team needs.</p></div>
+        <span class="upgrade-plan-badge">Current plan: @currentPlan</span>
+    </div>
+    @if (TempData["UpgradeSuccess"] is string success)
+    {
+        <div class="upgrade-alert success" role="status">✓ @success</div>
+    }
+    <p class="upgrade-allowance">Current user allowance: <strong>@(access?.Activated is true ? access.PaidUserLimit?.ToString() ?? "Unlimited" : access?.ExpiresAtUtc.HasValue is true ? access.TrialUserLimit.ToString() : "Unlimited")</strong> · Company admin login excluded.</p>
+    <div class="upgrade-columns">
+        <section class="panel upgrade-form-panel">
+            <div class="upgrade-section-heading"><span class="upgrade-section-icon" aria-hidden="true">↗</span><div><h2>Your upgrade request</h2><p>@companyName</p></div></div>
+            <div asp-validation-summary="All" class="validation-errors upgrade-validation" role="alert"></div>
+            @if (open)
+            {
+                <div class="upgrade-pending"><strong>Your request is in progress</strong><p>Your company already has an open request. You can follow its status below or contact our team directly.</p></div>
+            }
+            else
+            {
+                <form asp-controller="Account" asp-action="Upgrade" method="post" class="upgrade-request-form">
+                    <div class="field">
+                        <label for="upgrade-plan">Requested plan</label>
+                        <select id="upgrade-plan" name="PlanName" required>
+                            @if(access?.Activated is true && !string.IsNullOrEmpty(access.PaidPlanName) && !Model.Settings.Plans.Contains(access.PaidPlanName,StringComparer.OrdinalIgnoreCase)){<option value="@access.PaidPlanName" selected="@(selectedPlan==access.PaidPlanName)">@access.PaidPlanName (current plan)</option>}
+                            @foreach (var plan in Model.Settings.Plans) { <option value="@plan" selected="@(plan == selectedPlan)">@plan</option> }
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="requested-users">Requested total users</label>
+                        <input id="requested-users" name="RequestedUserLimit" type="number" min="1" max="10000" required value="@(ViewData.ModelState["RequestedUserLimit"]?.AttemptedValue)" placeholder="For example, 15" />
+                        <small>Enter the total allowance, not just extra users. Keep your current plan selected to request more users on that plan.</small>
+                    </div>
+                    <details class="upgrade-plan-details"><summary>View available plan details</summary>
+                        @foreach(var plan in Model.Settings.PlanDetails)
+                        {
+                            <article><h3>@plan.Name</h3><p>Default users: @(plan.UserLimit?.ToString() ?? "By agreement")</p></article>
+                        }
+                    </details>
+                    <div class="field">
+                        <label for="upgrade-message">Your message</label>
+                        <textarea id="upgrade-message" name="Message" rows="6" maxlength="2000" required
+                                  placeholder="Tell us about your team size, preferred plan, or any questions you have.">@message</textarea>
+                        <small>Include any details that will help us review your request. Up to 2,000 characters.</small>
+                    </div>
+                    <div class="upgrade-form-actions"><small>Your access changes only after the upgrade is activated.</small><button class="btn" type="submit">Send upgrade request <span aria-hidden="true">→</span></button></div>
+                </form>
+            }
+        </section>
+        <aside class="upgrade-support" aria-label="Upgrade help and contacts">
+            @if (contacts.Length > 0)
+            {
+                <section class="panel upgrade-contact-panel">
+                    <span class="upgrade-section-icon" aria-hidden="true">&#64;</span>
+                    <h2>Contact us directly</h2>
+                    <p>Prefer to contact our team yourself? Email any of the addresses below.</p>
+                    <ul class="upgrade-contact-list">
+                        @foreach (var contact in contacts)
+                        {
+                            <li><a href="mailto:@contact?subject=@Uri.EscapeDataString($"CRM upgrade request - {companyName}")"><span>@contact</span><span aria-hidden="true">↗</span></a></li>
+                        }
+                    </ul>
+                </section>
+            }
+            <section class="panel upgrade-next-steps">
+                <h2>What happens next?</h2>
+                <ol><li><strong>We review your request</strong><span>Our team checks the plan and your requirements.</span></li><li><strong>Confirm payment or approval</strong><span>We'll help you arrange the next steps.</span></li><li><strong>Your plan is activated</strong><span>Your company data stays in the same workspace.</span></li></ol>
+            </section>
+        </aside>
+    </div>
+    <section class="panel upgrade-history-panel">
+        <div class="upgrade-history-heading"><div><h2>Your company's requests</h2><p>Track the status of requests submitted by your company.</p></div><span class="upgrade-count">@Model.Requests.Count</span></div>
+        @if (Model.Requests.Count == 0)
+        {
+            <div class="upgrade-empty"><span aria-hidden="true">↗</span><strong>No upgrade requests yet</strong><p>Your requests and their status will appear here once submitted.</p></div>
+        }
+        @foreach (var request in Model.Requests)
+        {
+            <article class="upgrade-request-record">
+                <div class="upgrade-record-heading"><div><strong>@request.Plan</strong><small>Request #@request.Id · @request.SubmittedAtUtc.ToString("dd MMM yyyy, HH:mm") UTC</small></div><span class="upgrade-request-status @(request.Status == "Activated" ? "activated" : request.Status is "Rejected" or "Cancelled" ? "closed" : "pending")">@request.Status</span></div>
+                <p>Requested total users: <strong>@(request.RequestedUserLimit?.ToString() ?? "Not specified")</strong></p>
+                <p class="company-message">@request.Message</p>
+                <small>Submitted by @request.RequestedBy</small>
+            </article>
+        }
+    </section>
+</section>

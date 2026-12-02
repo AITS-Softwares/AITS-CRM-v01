@@ -1,0 +1,14 @@
+@model List<PlatformRequest>
+@{ Layout="_SuperAdminLayout"; ViewData["Title"]="Upgrade requests"; }
+<div class="page-heading"><div><span class="eyebrow">COMPANY MESSAGES</span><h1>Upgrade requests</h1><p>Review requests, follow up on payment, and activate the right plan.</p></div><span class="pill">@(ViewBag.NewRequests ?? 0) new</span></div>
+<p class="muted">Latest 100 requests. Paid access changes only when you activate it from the company page.</p>
+@if(Model.Count==0){<section class="card empty"><h2>You're all caught up</h2><p>Company upgrade requests will appear here.</p></section>}
+@foreach(var r in Model)
+{
+    <article class="card request-card"><div class="card-heading"><div><span class="eyebrow">REQUEST #@r.Id</span><h2>@r.CompanyName</h2><p>@r.RequestedBy · @r.SubmittedAtUtc.ToString("dd MMM yyyy, HH:mm") UTC</p></div><span class="pill @(r.Status=="New" ? "warning" : "")">@r.Status</span></div><p><strong>Requested plan:</strong> @r.Plan</p><p><strong>Requested total users:</strong> @(r.RequestedUserLimit?.ToString() ?? "Not specified")</p><blockquote class="message">@r.Message</blockquote><p class="footnote">Email notification: @r.EmailState</p><a class="text-link" asp-action="Company" asp-route-id="@r.CompanyId">Manage company &amp; activate plan →</a>
+    @if(r.Status is "New" or "Under review" or "Awaiting payment")
+    {
+        <form asp-action="UpdateRequest" method="post" class="request-actions"><input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="revision" value="@r.Revision" /><div><label for="status-@r.Id">Update status</label><select id="status-@r.Id" name="status"><option>Under review</option><option>Awaiting payment</option><option>Rejected</option><option>Cancelled</option></select></div><div class="grow"><label for="reason-@r.Id">Reason / follow-up note</label><input id="reason-@r.Id" name="reason" maxlength="500" required /></div><button class="btn secondary" type="submit">Save status</button></form>
+    }
+    </article>
+}

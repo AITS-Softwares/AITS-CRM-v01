@@ -1,5 +1,6 @@
 using ClosedXML.Excel;
 using Erp_Aits.Models;
+using Erp_Aits.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using System.Data;
@@ -236,7 +237,8 @@ namespace Erp_Aits.Controllers
         {
             var users = new List<LeadEventsReportUserOption>();
             using var connection = new SqlConnection(GetConnectionString());
-            var companyClause = scope.CompanyId.HasValue ? "AND (u.CompanyId = @CompanyId OR u.CompanyId IS NULL)" : string.Empty;
+            var companyClause = scope.IsCompanyScoped ? "AND u.CompanyId = @CompanyId"
+                : scope.CompanyId.HasValue ? "AND (u.CompanyId = @CompanyId OR u.CompanyId IS NULL)" : string.Empty;
             var sql = $@"
                 SELECT DISTINCT u.Id, u.Name
                 FROM Users u
@@ -308,7 +310,8 @@ namespace Erp_Aits.Controllers
         private static string BuildSecurityClause(ReportScope scope)
         {
             var clauses = new List<string>();
-            if (scope.CompanyId.HasValue) clauses.Add("(l.CompanyId = @CompanyId OR l.CompanyId IS NULL)");
+            if (scope.IsCompanyScoped) clauses.Add("l.CompanyId = @CompanyId AND e.CompanyId = @CompanyId");
+            else if (scope.CompanyId.HasValue) clauses.Add("(l.CompanyId = @CompanyId OR l.CompanyId IS NULL)");
             if (!scope.CanFilterByUser && scope.UserId.HasValue) clauses.Add("dbo.fn_UserCanAccessEvent(@CurrentUserId,e.Id)=1");
             return clauses.Count == 0 ? string.Empty : "AND " + string.Join(" AND ", clauses);
         }
@@ -358,6 +361,7 @@ namespace Erp_Aits.Controllers
             {
                 UserId = userId,
                 CompanyId = companyId,
+                IsCompanyScoped = HttpContext.Items.ContainsKey(CompanyTrialAccess.ViewItem),
                 UserName = userName,
                 IsAuthenticated = userId.HasValue || loginType.Equals("Company", StringComparison.OrdinalIgnoreCase),
                 CanFilterByUser = loginType.Equals("Company", StringComparison.OrdinalIgnoreCase)
@@ -374,6 +378,7 @@ namespace Erp_Aits.Controllers
         {
             public int? UserId { get; init; }
             public int? CompanyId { get; init; }
+            public bool IsCompanyScoped { get; init; }
             public string UserName { get; init; } = string.Empty;
             public bool IsAuthenticated { get; init; }
             public bool CanFilterByUser { get; init; }

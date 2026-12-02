@@ -1,0 +1,20 @@
+@model PlatformDashboard
+@{ Layout="_SuperAdminLayout"; ViewData["Title"]="Companies"; }
+<div class="page-heading"><div><span class="eyebrow">PLATFORM OVERVIEW</span><h1>Companies</h1><p>Oversee company access and keep every account on the right plan.</p></div><a class="btn secondary" asp-action="Configuration">Platform configuration →</a></div>
+<div class="stats">
+    <div class="stat"><div class="stat-icon"><i class="fas fa-building" aria-hidden="true"></i></div><span>Total companies</span><strong>@Model.Total</strong><small>Across your platform</small></div>
+    <div class="stat"><div class="stat-icon"><i class="fas fa-clock" aria-hidden="true"></i></div><span>Active trials</span><strong>@Model.Trials</strong><small>Exploring the CRM</small></div>
+    <div class="stat"><div class="stat-icon"><i class="fas fa-credit-card" aria-hidden="true"></i></div><span>Paid companies</span><strong>@Model.Paid</strong><small>Active paid access</small></div>
+    <div class="stat"><div class="stat-icon"><i class="fas fa-calendar-times" aria-hidden="true"></i></div><span>Expired accounts</span><strong>@Model.Expired</strong><small>Awaiting renewal</small></div>
+    <div class="stat"><div class="stat-icon"><i class="fas fa-pause-circle" aria-hidden="true"></i></div><span>Suspended</span><strong>@Model.Suspended</strong><small>Access paused</small></div>
+</div>
+<section class="card table-card">
+    <div class="card-heading"><div><h2>Company directory</h2><p>Showing up to 200 matching companies, newest first.</p></div><form method="get" class="search"><input name="search" value="@ViewBag.Search" placeholder="Search company or email" aria-label="Search companies" maxlength="320" /><button class="btn secondary" type="submit">Search</button></form></div>
+    <div class="table-scroll"><table><thead><tr><th>Company</th><th>Status</th><th>Users</th><th>Trial expiry (UTC)</th><th>Paid until (UTC)</th><th></th></tr></thead><tbody>
+    @foreach(var c in Model.Companies)
+    {
+        <tr><td><strong>@c.Name</strong><small>@c.Email</small></td><td><span class="pill @(c.Status.Contains("expired") ? "warning" : c.Enabled ? "positive" : "negative")">@c.Status</span></td><td>@c.Users</td><td>@(c.TrialExpiry?.ToString("dd MMM yyyy, HH:mm") ?? "—")</td><td>@(c.PaidExpiry?.ToString("dd MMM yyyy, HH:mm") ?? (c.IsPaid ? "No expiry" : "—"))</td><td><a class="text-link" asp-action="Company" asp-route-id="@c.Id">Manage →</a></td></tr>
+    }
+    @if(Model.Companies.Count==0){<tr><td colspan="6" class="empty">No companies match your search.</td></tr>}
+    </tbody></table></div>
+</section>

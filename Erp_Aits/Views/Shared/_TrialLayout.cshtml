@@ -1,0 +1,46 @@
+@{
+    var loginType = Context.Session.GetString("LoginType");
+    var signedInCompany = (loginType is "Company" or "User") &&
+        int.TryParse(Context.Session.GetString("CompanyId"), out var companyId) && companyId > 0;
+    var workspaceName = ViewData["CompanyWorkspaceName"] as string ?? Context.Session.GetString("CompanyName");
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>@ViewData["Title"] | CRM</title>
+    <link rel="stylesheet" href="~/css/trial-landing.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/trial-countdown.css" asp-append-version="true" />
+    <script src="~/js/trial-countdown.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-screen="@(ViewData["TrialWorkspace"] is true ? "workspace" : null)">
+    @await RenderSectionAsync("TrialSidebar", required: false)
+    <div class="wrap">
+        @if (ViewData["HideTrialHeader"] is not true)
+        {
+            <header>
+                <partial name="_TrialBrand" />
+                @if (signedInCompany)
+                {
+                    <div class="actions trial-session-actions">
+                        @if (!string.IsNullOrWhiteSpace(workspaceName)) { <span class="trial-session-name" title="@workspaceName">@workspaceName</span> }
+                        <a class="btn secondary" asp-controller="Account" asp-action="Logout">Sign out</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="actions">
+                        <a class="btn secondary" asp-controller="Account" asp-action="Login">Sign in</a>
+                    </div>
+                }
+            </header>
+        }
+        <main>@RenderBody()</main>
+        <footer><span>CRM</span></footer>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

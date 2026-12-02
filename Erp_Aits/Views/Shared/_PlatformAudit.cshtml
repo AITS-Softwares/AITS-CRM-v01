@@ -1,0 +1,6 @@
+@model List<PlatformAudit>
+@if(Model.Count==0){<p class="empty">No changes recorded yet.</p>}
+@foreach(var entry in Model)
+{
+    <article class="audit-entry"><div><strong>@entry.Action</strong><small>@entry.AtUtc.ToString("dd MMM yyyy, HH:mm") UTC · @entry.Actor</small></div><p>@entry.Reason</p><details><summary>View change</summary><p><b>Before:</b> @(string.IsNullOrEmpty(entry.Before) ? "—" : entry.Before)</p><p><b>After:</b> @entry.After</p></details></article>
+}

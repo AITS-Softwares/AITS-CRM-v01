@@ -23,7 +23,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "launchUrl": "Account/Login",
+      "launchUrl": "",
       "applicationUrl": "http://localhost:7183",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"

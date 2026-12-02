@@ -24,7 +24,7 @@ namespace Erp_Aits.Controllers
             {
                 var client = _httpClientFactory.CreateClient();
                 client.Timeout = TimeSpan.FromSeconds(12);
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("ConversIQ-CRM/1.0");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("CRM/1.0");
                 client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en");
                 var url = $"https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=en&lat={latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}&lon={longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
                 using var response = await client.GetAsync(url);

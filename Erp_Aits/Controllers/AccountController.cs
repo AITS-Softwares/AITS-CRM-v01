@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using System.Data;
 using System.Security.Cryptography;
@@ -6,20 +6,25 @@ using System.Text;
 using System.Net;
 using System.Net.Mail;
 using Erp_Aits.Models;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Erp_Aits.Controllers
 {
-    public class AccountController : Controller
+    [EnableRateLimiting("account")]
+    public partial class AccountController : Controller
     {
         private readonly IConfiguration _configuration;
         private readonly ILogger<AccountController> _logger;
         private readonly IWebHostEnvironment _environment;
+        private readonly Erp_Aits.Services.ICompanySignupEmailSender _signupEmailSender;
 
-        public AccountController(IConfiguration configuration, ILogger<AccountController> logger, IWebHostEnvironment environment)
+        public AccountController(IConfiguration configuration, ILogger<AccountController> logger, IWebHostEnvironment environment,
+            Erp_Aits.Services.ICompanySignupEmailSender signupEmailSender)
         {
             _configuration = configuration;
             _logger = logger;
             _environment = environment;
+            _signupEmailSender = signupEmailSender;
         }
 
         private string GetConnectionString()
@@ -118,6 +123,7 @@ namespace Erp_Aits.Controllers
                                 if (VerifyPassword(model.Password, storedHash))
                                 {
                                     // Set session for Company
+                                    HttpContext.Session.Clear();
                                     HttpContext.Session.SetString("CompanyId", companyId.ToString());
                                     HttpContext.Session.SetString("CompanyName", companyName);
                                     HttpContext.Session.SetString("ContactPerson", contactPerson);
@@ -226,6 +232,7 @@ namespace Erp_Aits.Controllers
                                 if (VerifyPassword(model.Password, storedHash))
                                 {
                                     // Set session for User
+                                    HttpContext.Session.Clear();
                                     HttpContext.Session.SetString("UserId", userId.ToString());
                                     HttpContext.Session.SetString("UserName", name);
                                     HttpContext.Session.SetString("UserEmail", email);
@@ -443,74 +450,6 @@ namespace Erp_Aits.Controllers
             return RedirectToAction("Login");
         }
 
-        // GET: Account/Register
-        [HttpGet]
-        public IActionResult Register()
-        {
-            return View();
-        }
-
-        // POST: Account/Register
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Register(Company model)
-        {
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    if (CompanyEmailExists(model.OfficialEmail))
-                    {
-                        ModelState.AddModelError("OfficialEmail", "Email is already registered.");
-                        return View(model);
-                    }
-
-                    using (SqlConnection conn = new SqlConnection(GetConnectionString()))
-                    {
-                        string query = @"INSERT INTO Companies (
-                            CompanyName, ContactPersonName, OfficialEmail, PhoneNumber,
-                            CompanyAddress, GSTNumber, CompanyType, PANNumber, PasswordHash
-                        ) VALUES (
-                            @CompanyName, @ContactPersonName, @OfficialEmail, @PhoneNumber,
-                            @CompanyAddress, @GSTNumber, @CompanyType, @PANNumber, @PasswordHash
-                        );
-                        SELECT SCOPE_IDENTITY();";
-
-                        using (SqlCommand cmd = new SqlCommand(query, conn))
-                        {
-                            string passwordHash = HashPassword(model.Password);
-
-                            cmd.Parameters.AddWithValue("@CompanyName", model.CompanyName);
-                            cmd.Parameters.AddWithValue("@ContactPersonName", model.ContactPersonName);
-                            cmd.Parameters.AddWithValue("@OfficialEmail", model.OfficialEmail);
-                            cmd.Parameters.AddWithValue("@PhoneNumber", model.PhoneNumber);
-                            cmd.Parameters.AddWithValue("@CompanyAddress", model.CompanyAddress);
-                            cmd.Parameters.AddWithValue("@GSTNumber", string.IsNullOrEmpty(model.GSTNumber) ? DBNull.Value : (object)model.GSTNumber);
-                            cmd.Parameters.AddWithValue("@CompanyType", model.CompanyType);
-                            cmd.Parameters.AddWithValue("@PANNumber", model.PANNumber);
-                            cmd.Parameters.AddWithValue("@PasswordHash", passwordHash);
-
-                            conn.Open();
-                            int newId = Convert.ToInt32(cmd.ExecuteScalar());
-
-                            if (newId > 0)
-                            {
-                                TempData["Success"] = "Registration successful! Please login.";
-                                return RedirectToAction("Login");
-                            }
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Error during registration");
-                    ModelState.AddModelError("", "An error occurred during registration. Please try again.");
-                }
-            }
-
-            return View(model);
-        }
-
         // GET: Account/AccessDenied
         public IActionResult AccessDenied()
         {
@@ -569,41 +508,24 @@ namespace Erp_Aits.Controllers
 
         private void SendPasswordResetEmail(string email, string resetUrl)
         {
-            var sender = _configuration["EmailSettings:User"] ?? throw new InvalidOperationException("Email sender is not configured.");
-            var password = _configuration["EmailSettings:Password"] ?? throw new InvalidOperationException("Email password is not configured.");
-            using var message = new MailMessage(sender, email)
+            var settings = HttpContext.RequestServices.GetRequiredService<Erp_Aits.Services.IPlatformEmailSettings>().Get();
+            using var message = new MailMessage(settings.User, email)
             {
-                Subject = "Reset your ConversIQ password",
+                Subject = "Reset your CRM password",
                 IsBodyHtml = true,
                 Body = $@"<div style='font-family:Segoe UI,Arial;max-width:560px;margin:auto;padding:28px;border:1px solid #e5e7eb;border-radius:18px'>
-                    <h2 style='color:#3346d3'>ConversIQ password reset</h2>
+                    <h2 style='color:#3346d3'>CRM password reset</h2>
                     <p style='color:#475569;line-height:1.6'>We received a request to reset your password. This secure link expires in 30 minutes.</p>
                     <p><a href='{WebUtility.HtmlEncode(resetUrl)}' style='display:inline-block;padding:12px 20px;border-radius:10px;color:#fff;background:#5865f2;text-decoration:none;font-weight:700'>Reset password</a></p>
                     <p style='color:#94a3b8;font-size:12px'>If you did not request this, you can safely ignore this email.</p></div>"
             };
-            using var smtp = new SmtpClient("smtp.gmail.com", 587)
-            {
-                EnableSsl = true,
-                UseDefaultCredentials = false,
-                Credentials = new NetworkCredential(sender, password),
-                Timeout = 20000
-            };
-            smtp.Send(message);
+            SendAccountEmail(message, settings);
         }
 
-        private bool CompanyEmailExists(string email)
+        private static void SendAccountEmail(MailMessage message, Erp_Aits.Services.SmtpSettings settings)
         {
-            using (SqlConnection conn = new SqlConnection(GetConnectionString()))
-            {
-                string query = "SELECT COUNT(*) FROM Companies WHERE OfficialEmail = @Email";
-                using (SqlCommand cmd = new SqlCommand(query, conn))
-                {
-                    cmd.Parameters.AddWithValue("@Email", email);
-                    conn.Open();
-                    int count = Convert.ToInt32(cmd.ExecuteScalar());
-                    return count > 0;
-                }
-            }
+            using var smtp = Erp_Aits.Services.PlatformEmailSettings.CreateClient(settings);
+            smtp.Send(message);
         }
 
         private void UpdateCompanyLastLogin(int companyId)

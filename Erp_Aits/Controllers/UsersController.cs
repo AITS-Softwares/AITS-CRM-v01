@@ -4,6 +4,7 @@ using System.Data;
 using System.Security.Cryptography;
 using System.Text;
 using Erp_Aits.Models;
+using Erp_Aits.Services;
 
 namespace Erp_Aits.Controllers
 {
@@ -116,6 +117,37 @@ namespace Erp_Aits.Controllers
         {
             try
             {
+                var companyId = GetCompanyId();
+                if (!companyId.HasValue)
+                    return RedirectToAction("AccessDenied", "Account");
+
+                using (var conn = new SqlConnection(GetConnectionString()))
+                using (var cmd = new SqlCommand(@"
+    SELECT CASE WHEN EXISTS (
+        SELECT 1
+        FROM dbo.CompanyTrials
+        WHERE CompanyId = @CompanyId
+          AND (ActivatedAtUtc IS NULL OR PaidUserLimit IS NOT NULL)
+    )
+    AND (
+        SELECT COUNT(*)
+        FROM dbo.Users
+        WHERE CompanyId = @CompanyId
+          AND IsDeleted = 0
+    ) >= (SELECT CASE WHEN ActivatedAtUtc IS NULL THEN TrialUserLimit ELSE PaidUserLimit END FROM dbo.CompanyTrials WHERE CompanyId=@CompanyId)
+    THEN 1 ELSE 0 END;", conn))
+                {
+                    cmd.Parameters.Add("@CompanyId", SqlDbType.Int).Value = companyId.Value;
+                    conn.Open();
+
+                    if (Convert.ToInt32(cmd.ExecuteScalar()) == 1)
+                    {
+                        TempData["TrialUserLimit"] =
+                            "Your company's user limit has been reached. Request an upgrade to add more users.";
+                        return RedirectToAction(nameof(Index));
+                    }
+                }
+
                 ViewData["Title"] = "Create User";
                 ViewData["Module"] = "Administration";
                 ViewData["Icon"] = "user-plus";
@@ -162,14 +194,56 @@ namespace Erp_Aits.Controllers
 
                     using (SqlConnection conn = new SqlConnection(GetConnectionString()))
                     {
-                        string query = @"INSERT INTO Users (
-                            Name, Email, PasswordHash, Role, IsActive, OnLeave,
-                            CreatedBy, CompanyId
-                        ) VALUES (
-                            @Name, @Email, @PasswordHash, @Role, @IsActive, @OnLeave,
-                            @CreatedBy, @CompanyId
-                        );
-                        SELECT SCOPE_IDENTITY();";
+                        string query = @"
+SET XACT_ABORT ON;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- Serialize user creation for this company.
+    IF NOT EXISTS (
+        SELECT 1
+        FROM dbo.Companies WITH (UPDLOCK, HOLDLOCK)
+        WHERE Id = @CompanyId
+    )
+    BEGIN
+        THROW 50010, 'Company not found.', 1;
+    END;
+
+    IF EXISTS (
+        SELECT 1
+        FROM dbo.CompanyTrials
+        WHERE CompanyId = @CompanyId
+          AND (ActivatedAtUtc IS NULL OR PaidUserLimit IS NOT NULL)
+    )
+    AND (
+        SELECT COUNT(*)
+        FROM dbo.Users
+        WHERE CompanyId = @CompanyId AND IsDeleted = 0
+    ) >= (SELECT CASE WHEN ActivatedAtUtc IS NULL THEN TrialUserLimit ELSE PaidUserLimit END FROM dbo.CompanyTrials WHERE CompanyId=@CompanyId)
+    BEGIN
+        COMMIT TRANSACTION;
+        SELECT CAST(-1 AS int);
+        RETURN;
+    END;
+
+    INSERT INTO dbo.Users (
+        Name, Email, PasswordHash, Role, IsActive, OnLeave,
+        CreatedBy, CompanyId
+    )
+    VALUES (
+        @Name, @Email, @PasswordHash, @Role, @IsActive, @OnLeave,
+        @CreatedBy, @CompanyId
+    );
+
+    DECLARE @NewId int = CONVERT(int, SCOPE_IDENTITY());
+    COMMIT TRANSACTION;
+    SELECT @NewId;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;";
 
                         using (SqlCommand cmd = new SqlCommand(query, conn))
                         {
@@ -187,6 +261,15 @@ namespace Erp_Aits.Controllers
 
                             conn.Open();
                             int newId = Convert.ToInt32(cmd.ExecuteScalar());
+
+                            if (newId == -1)
+                            {
+                                ModelState.AddModelError(
+                                    "",
+                                    "Your company's user limit has been reached. Request an upgrade to add more users.");
+                                viewModel.RoleList = GetRoles();
+                                return View(viewModel);
+                            }
 
                             if (newId > 0)
                             {
@@ -311,10 +394,11 @@ namespace Erp_Aits.Controllers
                             query += ", PasswordHash = @PasswordHash";
                         }
 
-                        query += " WHERE Id = @Id";
+                        query += " WHERE Id = @Id AND " + RecordScope.CompanyFilter;
 
                         using (SqlCommand cmd = new SqlCommand(query, conn))
                         {
+                            RecordScope.From(HttpContext).AddParameters(cmd);
                             var user = viewModel.User;
 
                             cmd.Parameters.AddWithValue("@Id", id);
@@ -407,10 +491,11 @@ namespace Erp_Aits.Controllers
                                     IsActive = 0,
                                     ModifiedDate = GETDATE(),
                                     ModifiedBy = @ModifiedBy 
-                                    WHERE Id = @Id";
+                                    WHERE Id = @Id AND " + RecordScope.CompanyFilter;
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
+                        RecordScope.From(HttpContext).AddParameters(cmd);
                         cmd.Parameters.AddWithValue("@Id", id);
                         cmd.Parameters.AddWithValue("@ModifiedBy", GetCurrentUser());
 
@@ -451,10 +536,11 @@ namespace Erp_Aits.Controllers
                                     IsActive = ~IsActive,
                                     ModifiedDate = GETDATE(),
                                     ModifiedBy = @ModifiedBy 
-                                    WHERE Id = @Id";
+                                    WHERE Id = @Id AND " + RecordScope.CompanyFilter;
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
+                        RecordScope.From(HttpContext).AddParameters(cmd);
                         cmd.Parameters.AddWithValue("@Id", id);
                         cmd.Parameters.AddWithValue("@ModifiedBy", GetCurrentUser());
 
@@ -491,10 +577,11 @@ namespace Erp_Aits.Controllers
                                     OnLeave = ~OnLeave,
                                     ModifiedDate = GETDATE(),
                                     ModifiedBy = @ModifiedBy 
-                                    WHERE Id = @Id";
+                                    WHERE Id = @Id AND " + RecordScope.CompanyFilter;
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
+                        RecordScope.From(HttpContext).AddParameters(cmd);
                         cmd.Parameters.AddWithValue("@Id", id);
                         cmd.Parameters.AddWithValue("@ModifiedBy", GetCurrentUser());
 
@@ -527,7 +614,7 @@ namespace Erp_Aits.Controllers
 
             using (SqlConnection conn = new SqlConnection(GetConnectionString()))
             {
-                string query = "SELECT * FROM Users WHERE IsDeleted = 0";
+                string query = "SELECT * FROM Users WHERE IsDeleted = 0 AND " + RecordScope.CompanyFilter;
 
                 if (search != null)
                 {
@@ -560,6 +647,7 @@ namespace Erp_Aits.Controllers
 
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
+                    RecordScope.From(HttpContext).AddParameters(cmd);
                     if (search != null)
                     {
                         if (!string.IsNullOrEmpty(search.SearchTerm))
@@ -598,9 +686,10 @@ namespace Erp_Aits.Controllers
         {
             using (SqlConnection conn = new SqlConnection(GetConnectionString()))
             {
-                string query = "SELECT * FROM Users WHERE Id = @Id AND IsDeleted = 0";
+                string query = "SELECT * FROM Users WHERE Id = @Id AND IsDeleted = 0 AND " + RecordScope.CompanyFilter;
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
+                    RecordScope.From(HttpContext).AddParameters(cmd);
                     cmd.Parameters.AddWithValue("@Id", id);
                     conn.Open();
 

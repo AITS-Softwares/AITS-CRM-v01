@@ -1,0 +1,35 @@
+@model PlatformCompanyDetail
+@{ Layout="_SuperAdminLayout"; ViewData["Title"]=Model.Company.Name; var c=Model.Company; }
+<a class="text-link" asp-action="Index">← All companies</a>
+<div class="page-heading"><div><span class="eyebrow">COMPANY #@c.Id</span><h1>@c.Name</h1><p>@c.Email</p></div><span class="pill @(c.Enabled ? "positive" : "negative")">@c.Status</span></div>
+<div class="company-summary card"><div><span>Current plan</span><strong>@(c.IsPaid ? c.PaidPlan ?? "Legacy paid" : c.TrialExpiry.HasValue ? "Free trial" : "Legacy access")</strong></div><div><span>Users</span><strong>@c.Users @(!c.UserLimit.HasValue ? "/ Unlimited" : $"/ {c.UserLimit}")</strong></div><div><span>Trial started (UTC)</span><strong>@(c.TrialStarted?.ToString("dd MMM yyyy, HH:mm") ?? "—")</strong></div><div><span>Paid until (UTC)</span><strong>@(c.PaidExpiry?.ToString("dd MMM yyyy, HH:mm") ?? (c.IsPaid ? "No expiry" : "—"))</strong></div></div>
+<div class="form-grid">
+    <section class="card"><span class="section-icon"><i class="fas fa-clock" aria-hidden="true"></i></span><h2>Trial period</h2><p class="muted">Extend or reduce this company's trial. Other companies are unaffected.</p>
+        @if(c.IsPaid){<div class="notice">Trial dates do not change this company's paid access.</div>}
+        @if(!c.TrialExpiry.HasValue){<div class="notice">This legacy company has no trial. Saving creates a trial with the selected expiry.</div>}
+        <form asp-action="EditTrial" method="post">
+            <input type="hidden" name="CompanyId" value="@c.Id" /><input type="hidden" name="Revision" value="@c.Revision" />
+            <label for="trial-expiry">New trial expiry (UTC)</label><input id="trial-expiry" name="ExpiresAtUtc" type="datetime-local" value="@c.TrialExpiry?.ToString("yyyy-MM-ddTHH:mm")" required />
+            <div class="quick-actions"><button type="button" data-shift-days="-7">−7 days</button><button type="button" data-shift-days="7">+7 days</button><button type="button" data-shift-days="14">+14 days</button></div>
+            <label for="trial-reason">Reason for change</label><textarea id="trial-reason" name="Reason" maxlength="500" rows="2" required></textarea>
+            <label class="checkbox"><input type="checkbox" name="ConfirmImmediateExpiry" value="true" /> I confirm immediate expiry if the selected time has passed.</label>
+            <button class="btn" type="submit">Save trial period</button>
+        </form>
+    </section>
+    <section class="card"><span class="section-icon"><i class="fas fa-credit-card" aria-hidden="true"></i></span><h2>@(c.IsPaid ? "Renew or change paid access" : "Upgrade to paid")</h2><p class="muted">Activate manually after payment or approval. Open upgrade requests will be marked activated.</p>
+        <form asp-action="ActivatePaid" method="post">
+            <input type="hidden" name="CompanyId" value="@c.Id" /><input type="hidden" name="Revision" value="@c.Revision" />
+            <label for="paid-plan">Paid plan</label><select id="paid-plan" name="PlanName" required>@if(c.IsPaid && !string.IsNullOrEmpty(c.PaidPlan) && !Model.Settings.Plans.Contains(c.PaidPlan,StringComparer.OrdinalIgnoreCase)){<option value="@c.PaidPlan" selected>@c.PaidPlan (current plan)</option>}@foreach(var plan in Model.Settings.Plans){<option value="@plan" selected="@(plan==c.PaidPlan)">@plan</option>}</select>
+            <label for="paid-users">Approved total users</label><input id="paid-users" name="UserLimit" type="number" min="1" max="10000" value="@c.PaidUserLimit" placeholder="Set the company allowance" required /><small>Excludes the company admin login. You can increase users on the same plan. Existing users are retained if lowered.</small>
+            <label for="paid-expiry">Paid access ends (UTC)</label><input id="paid-expiry" name="ExpiresAtUtc" type="datetime-local" value="@c.PaidExpiry?.ToString("yyyy-MM-ddTHH:mm")" required />
+            <label for="paid-reason">Payment reference or approval reason</label><textarea id="paid-reason" name="Reason" maxlength="500" rows="2" required></textarea>
+            <button class="btn" type="submit">@(c.IsPaid ? "Save paid access" : "Activate paid access")</button>
+        </form>
+    </section>
+</div>
+<section class="card access-card"><div><h2>Company access</h2><p class="muted">Suspension blocks company and team access without deleting records. Paid activation does not lift a suspension.</p></div><form asp-action="SetEnabled" method="post"><input type="hidden" name="CompanyId" value="@c.Id" /><input type="hidden" name="Revision" value="@c.Revision" /><input type="hidden" name="enabled" value="@((!c.Enabled).ToString().ToLowerInvariant())" /><label class="visually-hidden" for="access-reason">Reason</label><input id="access-reason" name="reason" placeholder="Reason for @(c.Enabled ? "suspension" : "restoration")" maxlength="500" required /><button class="btn @(c.Enabled ? "danger" : "secondary")" type="submit">@(c.Enabled ? "Suspend company" : "Restore access")</button></form></section>
+@if(Model.Requests.Count>0)
+{
+    <section class="card"><div class="card-heading"><h2>Company upgrade requests</h2><a class="text-link" asp-action="Requests">Open inbox →</a></div>@foreach(var r in Model.Requests){<div class="request-summary"><strong>#@r.Id · @r.Plan</strong><span class="pill">@r.Status</span><p>Requested total users: @(r.RequestedUserLimit?.ToString() ?? "Not specified")</p><p class="message">@r.Message</p><small>@r.SubmittedAtUtc.ToString("dd MMM yyyy, HH:mm") UTC · @r.RequestedBy</small></div>}</section>
+}
+<section class="card"><h2>Change history</h2><partial name="_PlatformAudit" model="Model.History" /></section>

@@ -16,6 +16,7 @@ namespace Erp_Aits.Services
         private readonly ILogger<CampaignSchedulerService> _logger;
         private readonly IServiceScopeFactory _serviceScopeFactory;
         private readonly string _connectionString;
+        private readonly IConfiguration _configuration;
         private readonly TimeSpan _checkInterval = TimeSpan.FromSeconds(30); // Check every 30 seconds
 
         public CampaignSchedulerService(
@@ -25,6 +26,7 @@ namespace Erp_Aits.Services
         {
             _logger = logger;
             _serviceScopeFactory = serviceScopeFactory;
+            _configuration = configuration;
             _connectionString = configuration.GetConnectionString("DefaultConnection");
 
             _logger.LogInformation("Campaign Scheduler Service initialized.");
@@ -118,13 +120,20 @@ namespace Erp_Aits.Services
             {
                 using (var conn = new SqlConnection(_connectionString))
                 {
-                    var query = @"
-                        SELECT CampaignId 
-                        FROM CampaignScheduler 
-                        WHERE Status = 'Pending' 
-                        AND ScheduledTime <= @Now
-                        AND IsActive = 1
-                        ORDER BY ScheduledTime ASC";
+                    var trialCondition = _configuration.GetValue<bool>("CompanyTrials:Enabled")
+                        ? @"AND NOT EXISTS (SELECT 1 FROM dbo.CompanyTrials t
+                            WHERE t.CompanyId = c.CompanyId AND t.ActivatedAtUtc IS NULL
+                              AND t.ExpiresAtUtc <= SYSUTCDATETIME())"
+                        : "";
+                    var query = $@"
+                        SELECT s.CampaignId
+                        FROM CampaignScheduler s
+                        INNER JOIN Campaigns c ON c.Id = s.CampaignId AND c.IsDeleted = 0
+                        WHERE s.Status = 'Pending'
+                        AND s.ScheduledTime <= @Now
+                        AND s.IsActive = 1
+                        {trialCondition}
+                        ORDER BY s.ScheduledTime ASC";
 
                     using (var cmd = new SqlCommand(query, conn))
                     {

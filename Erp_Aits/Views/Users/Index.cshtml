@@ -1,4 +1,4 @@
-﻿@* 
+@* 
 
 
 @model Erp_Aits.Models.UserViewModel
@@ -131,7 +131,7 @@
 
     <!-- Table -->
     <div class="table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover users-table">
             <thead>
                 <tr>
                     <th style="width: 40px;">
@@ -1094,6 +1094,14 @@
         }
     </div>
 
+    @if (TempData["TrialUserLimit"] is string limitMessage)
+    {
+        <div class="alert alert-warning" role="alert">
+            <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+            @limitMessage
+        </div>
+    }
+
     @if (TempData["Success"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show">
@@ -1158,7 +1166,7 @@
 
     <!-- Table -->
     <div class="table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover users-table">
             <thead>
                 <tr>
                     <th style="width: 40px;">
@@ -1207,33 +1215,34 @@
                                 </a>
                             </td>
                             <td>
-                                <span class="badge bg-@(item.Role == "Admin" ? "danger" :
+                                <span
+                                    class="badge bg-@(item.Role == "Admin" ? "danger" :
                                                                                                                                                                                                item.Role == "Manager" ? "warning" :
                                                                                                                                                                                                item.Role == "User" ? "info" : "secondary")">
-                            @item.Role
-                        </span>
-                    </td>
-                    <td>
-                        <span class="status-badge @(item.IsActive ? "active" : "inactive")">
-                            @(item.IsActive ? "Active" : "Inactive")
-                        </span>
-                    </td>
-                    <td>
-                        <span class="status-badge @(item.OnLeave ? "onleave" : "active")">
-                            @(item.OnLeave ? "On Leave" : "Active")
-                        </span>
-                    </td>
-                    <td>
-                        <span class="text-muted small">@item.CreatedDate.ToString("dd MMM yyyy")</span>
-                    </td>
-                    <td>
-                        <div class="action-buttons">
-                            <!-- View Button - Always Visible -->
-                            <a asp-action="Details" asp-route-id="@item.Id" class="action-btn view-btn" title="View">
-                                <i class="fas fa-eye"></i>
-                            </a>
+                                    @item.Role
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge @(item.IsActive ? "active" : "inactive")">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge @(item.OnLeave ? "onleave" : "active")">
+                                    @(item.OnLeave ? "On Leave" : "Active")
+                                </span>
+                            </td>
+                            <td>
+                                <span class="text-muted small">@item.CreatedDate.ToString("dd MMM yyyy")</span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <!-- View Button - Always Visible -->
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="action-btn view-btn" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
 
-                            @if (isFullAccess)
+                                    @if (isFullAccess)
                                     {
                                         <!-- Edit Button -->
                                         <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn edit-btn" title="Edit">
@@ -1241,35 +1250,44 @@
                                         </a>
 
                                         <!-- Toggle Active/Deactivate Button -->
-                                        <button type="button" class="action-btn @(item.IsActive ? "deactivate-btn" : "activate-btn")"
-                                                onclick="toggleActive(@item.Id, '@item.Name')" title="@(item.IsActive ? "Deactivate" : "Activate")">
+                                        <button type="button"
+                                                class="action-btn @(item.IsActive ? "deactivate-btn" : "activate-btn")"
+                                                onclick="toggleActive(@item.Id, '@item.Name')"
+                                                title="@(item.IsActive ? "Deactivate" : "Activate")">
                                             <i class="fas @(item.IsActive ? "fa-user-slash" : "fa-user-check")"></i>
                                         </button>
 
                                         <!-- Toggle Leave Button -->
-                                        <button type="button" class="action-btn @(item.OnLeave ? "removeleave-btn" : "setleave-btn")"
-                                                onclick="toggleLeave(@item.Id, '@item.Name')" title="@(item.OnLeave ? "Remove Leave" : "Set Leave")">
+                                        <button type="button"
+                                                class="action-btn @(item.OnLeave ? "removeleave-btn" : "setleave-btn")"
+                                                onclick="toggleLeave(@item.Id, '@item.Name')"
+                                                title="@(item.OnLeave ? "Remove Leave" : "Set Leave")">
                                             <i class="fas fa-user-clock"></i>
                                         </button>
 
                                         <!-- Delete Button -->
-                                        <button type="button" class="action-btn delete-btn" onclick="confirmDelete(@item.Id, '@item.Name')" title="Delete">
+                                        <button type="button" class="action-btn delete-btn"
+                                                onclick="confirmDelete(@item.Id, '@item.Name')" title="Delete">
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     }
                                     else
                                     {
                                         <!-- Disabled buttons for non-admin users -->
-                                        <button type="button" class="action-btn edit-btn disabled" title="Edit (Permission Denied)" disabled>
+                                        <button type="button" class="action-btn edit-btn disabled" title="Edit (Permission Denied)"
+                                                disabled>
                                             <i class="fas fa-edit"></i>
                                         </button>
-                                        <button type="button" class="action-btn deactivate-btn disabled" title="Deactivate (Permission Denied)" disabled>
+                                        <button type="button" class="action-btn deactivate-btn disabled"
+                                                title="Deactivate (Permission Denied)" disabled>
                                             <i class="fas fa-user-slash"></i>
                                         </button>
-                                        <button type="button" class="action-btn setleave-btn disabled" title="Set Leave (Permission Denied)" disabled>
+                                        <button type="button" class="action-btn setleave-btn disabled"
+                                                title="Set Leave (Permission Denied)" disabled>
                                             <i class="fas fa-user-clock"></i>
                                         </button>
-                                        <button type="button" class="action-btn delete-btn disabled" title="Delete (Permission Denied)" disabled>
+                                        <button type="button" class="action-btn delete-btn disabled"
+                                                title="Delete (Permission Denied)" disabled>
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     }
@@ -1371,37 +1389,37 @@
         background: white;
         padding: 20px;
         border-radius: 15px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
         transition: all 0.3s;
         text-align: center;
     }
 
-        .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
 
-        .stat-card .stat-icon {
-            width: 45px;
-            height: 45px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            margin: 0 auto 10px;
-        }
+    .stat-card .stat-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin: 0 auto 10px;
+    }
 
-        .stat-card .stat-number {
-            font-size: 24px;
-            font-weight: 700;
-            color: #2c3e50;
-        }
+    .stat-card .stat-number {
+        font-size: 24px;
+        font-weight: 700;
+        color: #2c3e50;
+    }
 
-        .stat-card .stat-label {
-            color: #7f8c8d;
-            font-size: 14px;
-        }
+    .stat-card .stat-label {
+        color: #7f8c8d;
+        font-size: 14px;
+    }
 
     .stat-icon.blue {
         background: rgba(52, 152, 219, 0.1);
@@ -1433,17 +1451,17 @@
         line-height: 1.5;
     }
 
-        .badge-count.primary {
-            background: #dbeafe;
-            color: #2563eb;
-        }
+    .badge-count.primary {
+        background: #dbeafe;
+        color: #2563eb;
+    }
 
     /* Content Card */
     .content-card {
         background: white;
         border-radius: 15px;
         padding: 25px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
     }
 
     .card-header-custom {
@@ -1457,19 +1475,19 @@
         gap: 10px;
     }
 
-        .card-header-custom h5 {
-            margin: 0;
-            font-weight: 600;
-            color: #2c3e50;
-            font-size: 18px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+    .card-header-custom h5 {
+        margin: 0;
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
 
-            .card-header-custom h5 i {
-                color: #3498db;
-            }
+    .card-header-custom h5 i {
+        color: #3498db;
+    }
 
     /* Search/Filter Bar */
     .search-filter-bar {
@@ -1480,28 +1498,28 @@
         border: 1px solid #f0f2f5;
     }
 
-        .search-filter-bar .input-group-text {
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-right: none;
-            border-radius: 8px 0 0 8px;
-            padding: 8px 12px;
-        }
+    .search-filter-bar .input-group-text {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-right: none;
+        border-radius: 8px 0 0 8px;
+        padding: 8px 12px;
+    }
 
-        .search-filter-bar .form-control,
-        .search-filter-bar .form-select {
-            border-radius: 0 8px 8px 0;
-            border: 1px solid #e2e8f0;
-            padding: 8px 12px;
-            font-size: 13px;
-            background: white;
-        }
+    .search-filter-bar .form-control,
+    .search-filter-bar .form-select {
+        border-radius: 0 8px 8px 0;
+        border: 1px solid #e2e8f0;
+        padding: 8px 12px;
+        font-size: 13px;
+        background: white;
+    }
 
-            .search-filter-bar .form-control:focus,
-            .search-filter-bar .form-select:focus {
-                border-color: #4f46e5;
-                box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
-            }
+    .search-filter-bar .form-control:focus,
+    .search-filter-bar .form-select:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
 
     /* Table */
     .table-responsive {
@@ -1512,22 +1530,22 @@
         margin-bottom: 0;
     }
 
-        .table th {
-            white-space: nowrap;
-            font-weight: 600;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #64748b;
-            border-bottom: 2px solid #f0f2f5;
-            background: #f8fafc;
-        }
+    .table th {
+        white-space: nowrap;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        border-bottom: 2px solid #f0f2f5;
+        background: #f8fafc;
+    }
 
-        .table td {
-            vertical-align: middle;
-            padding: 12px 16px;
-            font-size: 13px;
-        }
+    .table td {
+        vertical-align: middle;
+        padding: 12px 16px;
+        font-size: 13px;
+    }
 
     .table-hover tbody tr:hover {
         background: #f8fafc;
@@ -1557,20 +1575,20 @@
         text-transform: capitalize;
     }
 
-        .status-badge.active {
-            background: #dcfce7;
-            color: #16a34a;
-        }
+    .status-badge.active {
+        background: #dcfce7;
+        color: #16a34a;
+    }
 
-        .status-badge.inactive {
-            background: #fee2e2;
-            color: #dc2626;
-        }
+    .status-badge.inactive {
+        background: #fee2e2;
+        color: #dc2626;
+    }
 
-        .status-badge.onleave {
-            background: #fef3c7;
-            color: #d97706;
-        }
+    .status-badge.onleave {
+        background: #fef3c7;
+        color: #d97706;
+    }
 
     /* Action Buttons */
     .action-buttons {
@@ -1595,91 +1613,91 @@
         font-size: 13px;
     }
 
-        .action-btn:hover:not(.disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            text-decoration: none;
-        }
+    .action-btn:hover:not(.disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        text-decoration: none;
+    }
 
-        .action-btn.disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
+    .action-btn.disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
 
-        .action-btn i {
-            font-size: 13px;
-        }
+    .action-btn i {
+        font-size: 13px;
+    }
 
     .view-btn {
         color: #2563eb;
     }
 
-        .view-btn:hover:not(.disabled) {
-            background: #dbeafe;
-            border-color: #2563eb;
-            color: #1d4ed8;
-        }
+    .view-btn:hover:not(.disabled) {
+        background: #dbeafe;
+        border-color: #2563eb;
+        color: #1d4ed8;
+    }
 
     .edit-btn {
         color: #d97706;
     }
 
-        .edit-btn:hover:not(.disabled) {
-            background: #fef3c7;
-            border-color: #d97706;
-            color: #b45309;
-        }
+    .edit-btn:hover:not(.disabled) {
+        background: #fef3c7;
+        border-color: #d97706;
+        color: #b45309;
+    }
 
     .activate-btn {
         color: #059669;
     }
 
-        .activate-btn:hover:not(.disabled) {
-            background: #d1fae5;
-            border-color: #059669;
-            color: #047857;
-        }
+    .activate-btn:hover:not(.disabled) {
+        background: #d1fae5;
+        border-color: #059669;
+        color: #047857;
+    }
 
     .deactivate-btn {
         color: #6b7280;
     }
 
-        .deactivate-btn:hover:not(.disabled) {
-            background: #f3f4f6;
-            border-color: #6b7280;
-            color: #4b5563;
-        }
+    .deactivate-btn:hover:not(.disabled) {
+        background: #f3f4f6;
+        border-color: #6b7280;
+        color: #4b5563;
+    }
 
     .setleave-btn {
         color: #d97706;
     }
 
-        .setleave-btn:hover:not(.disabled) {
-            background: #fef3c7;
-            border-color: #d97706;
-            color: #b45309;
-        }
+    .setleave-btn:hover:not(.disabled) {
+        background: #fef3c7;
+        border-color: #d97706;
+        color: #b45309;
+    }
 
     .removeleave-btn {
         color: #059669;
     }
 
-        .removeleave-btn:hover:not(.disabled) {
-            background: #d1fae5;
-            border-color: #059669;
-            color: #047857;
-        }
+    .removeleave-btn:hover:not(.disabled) {
+        background: #d1fae5;
+        border-color: #059669;
+        color: #047857;
+    }
 
     .delete-btn {
         color: #dc2626;
     }
 
-        .delete-btn:hover:not(.disabled) {
-            background: #fee2e2;
-            border-color: #dc2626;
-            color: #b91c1c;
-        }
+    .delete-btn:hover:not(.disabled) {
+        background: #fee2e2;
+        border-color: #dc2626;
+        color: #b91c1c;
+    }
 
     /* Badge */
     .badge {
@@ -1713,10 +1731,10 @@
         padding: 40px 0;
     }
 
-        .empty-state i {
-            display: block;
-            color: #d1d5db;
-        }
+    .empty-state i {
+        display: block;
+        color: #d1d5db;
+    }
 
     /* Table Footer */
     .table-footer {
@@ -1735,10 +1753,10 @@
         height: 16px;
     }
 
-        .form-check-input:checked {
-            background-color: #4f46e5;
-            border-color: #4f46e5;
-        }
+    .form-check-input:checked {
+        background-color: #4f46e5;
+        border-color: #4f46e5;
+    }
 
     .form-check {
         padding-left: 0;
@@ -1757,18 +1775,18 @@
         transition: all 0.2s;
     }
 
-        .btn-primary:hover:not(.disabled) {
-            background: #4338ca;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
-            color: white;
-        }
+    .btn-primary:hover:not(.disabled) {
+        background: #4338ca;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        color: white;
+    }
 
-        .btn-primary.disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
+    .btn-primary.disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
 
     .btn-secondary {
         background: #f1f5f9;
@@ -1781,10 +1799,10 @@
         transition: all 0.2s;
     }
 
-        .btn-secondary:hover {
-            background: #e2e8f0;
-            color: #1a1a2e;
-        }
+    .btn-secondary:hover {
+        background: #e2e8f0;
+        color: #1a1a2e;
+    }
 
     .btn-sm {
         padding: 6px 14px;
@@ -1805,10 +1823,10 @@
         transition: all 0.2s;
     }
 
-        .btn-outline-secondary:hover {
-            background: #f1f5f9;
-            border-color: #cbd5e1;
-        }
+    .btn-outline-secondary:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+    }
 
     .btn-danger {
         background: #dc3545;
@@ -1821,18 +1839,18 @@
         transition: all 0.2s;
     }
 
-        .btn-danger:hover:not(.disabled) {
-            background: #b02a37;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
-            color: white;
-        }
+    .btn-danger:hover:not(.disabled) {
+        background: #b02a37;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        color: white;
+    }
 
-        .btn-danger.disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
+    .btn-danger.disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
 
     /* Form Controls */
     .form-control,
@@ -1844,11 +1862,11 @@
         transition: all 0.2s;
     }
 
-        .form-control:focus,
-        .form-select:focus {
-            border-color: #4f46e5;
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
-        }
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
 
     /* Modal */
     .modal-content {
@@ -1867,63 +1885,59 @@
 
     /* Responsive */
     @@media (max-width: 768px) {
-        .stats-row
+        .stats-row {
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
 
-    {
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-    }
-
-    .stat-card {
-        padding: 14px;
-    }
+        .stat-card {
+            padding: 14px;
+        }
 
         .stat-card .stat-number {
             font-size: 18px;
         }
 
-    .table th,
-    .table td {
-        padding: 8px 10px;
-        font-size: 12px;
-    }
+        .table th,
+        .table td {
+            padding: 8px 10px;
+            font-size: 12px;
+        }
 
-    .card-header-custom {
-        flex-direction: column;
-        align-items: flex-start;
-    }
+        .card-header-custom {
+            flex-direction: column;
+            align-items: flex-start;
+        }
 
-    .action-buttons {
-        gap: 4px;
-    }
+        .action-buttons {
+            gap: 4px;
+        }
 
-    .action-btn {
-        width: 28px;
-        height: 28px;
-        font-size: 11px;
-    }
+        .action-btn {
+            width: 28px;
+            height: 28px;
+            font-size: 11px;
+        }
 
         .action-btn i {
             font-size: 11px;
         }
 
-    .table td:last-child {
-        min-width: 180px;
-    }
+        .table td:last-child {
+            min-width: 180px;
+        }
 
     }
 
     @@media (max-width: 576px) {
-        .stats-row
+        .stats-row {
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
 
-    {
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-    }
-
-    .stat-card {
-        padding: 10px;
-    }
+        .stat-card {
+            padding: 10px;
+        }
 
         .stat-card .stat-number {
             font-size: 16px;
@@ -1935,57 +1949,102 @@
             font-size: 16px;
         }
 
-    .table {
-        font-size: 11px;
-    }
+        .table {
+            font-size: 11px;
+        }
 
         .table th,
         .table td {
             padding: 6px 8px;
         }
 
-    .action-buttons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 3px;
-        justify-content: center;
-    }
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            justify-content: center;
+        }
 
-    .action-btn {
-        width: 24px;
-        height: 24px;
-        font-size: 9px;
-    }
+        .action-btn {
+            width: 24px;
+            height: 24px;
+            font-size: 9px;
+        }
 
         .action-btn i {
             font-size: 9px;
         }
 
-    .badge {
-        font-size: 10px;
-        padding: 2px 6px;
+        .badge {
+            font-size: 10px;
+            padding: 2px 6px;
+        }
+
+        .btn-primary,
+        .btn-secondary {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        .content-card {
+            padding: 16px;
+        }
+
+        .form-control,
+        .form-select {
+            font-size: 12px;
+            padding: 6px 10px;
+        }
+
+        .table td:last-child {
+            min-width: 160px;
+        }
+
     }
 
-    .btn-primary,
-    .btn-secondary {
-        padding: 4px 10px;
-        font-size: 12px;
+    /* Keep Bootstrap checkbox margins inside the responsive Users table. */
+    .users-table th:first-child,
+    .users-table td:first-child {
+        width: 44px;
+        min-width: 44px;
+        padding-left: 12px;
+        padding-right: 12px;
+        text-align: center;
     }
 
-    .content-card {
-        padding: 16px;
+    .users-table .form-check {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 0;
+        min-height: 20px;
     }
 
-    .form-control,
-    .form-select {
-        font-size: 12px;
-        padding: 6px 10px;
+    .users-table .form-check-input {
+        float: none;
+        margin: 0;
+        vertical-align: middle;
+        flex-shrink: 0;
     }
 
-    .table td:last-child {
-        min-width: 160px;
+    .table-responsive .form-check {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-left: 0;
+        margin: 0;
     }
 
+    .table-responsive .form-check-input {
+        float: none;
+        margin: 0;
+    }
+
+    .table th:first-child,
+    .table td:first-child {
+        min-width: 44px;
+        padding: 12px;
+        text-align: center;
     }
 </style>
 
@@ -2001,14 +2060,14 @@
 
 @section Scripts {
     <script>
-        $(document).ready(function() {
+        $(document).ready(function () {
             // Select All checkbox
-            $('#selectAll').on('change', function() {
+            $('#selectAll').on('change', function () {
                 $('.user-checkbox').prop('checked', $(this).prop('checked'));
             });
 
             // Auto-hide alerts
-            setTimeout(function() {
+            setTimeout(function () {
                 $('.alert').fadeOut('slow');
             }, 5000);
         });
@@ -2029,7 +2088,7 @@
             }
             if (confirm('Are you sure you want to delete ' + selected.length + ' selected user(s)?')) {
                 var ids = [];
-                selected.each(function() {
+                selected.each(function () {
                     ids.push($(this).val());
                 });
                 $('#bulkDeleteForm input[name="ids"]').val(ids.join(','));
@@ -2044,14 +2103,14 @@
                     url: '@Url.Action("ToggleActive", "Users")',
                     type: 'POST',
                     data: { id: id },
-                    success: function(response) {
+                    success: function (response) {
                         if (response.success) {
                             location.reload();
                         } else {
                             alert(response.message || 'Error updating status.');
                         }
                     },
-                    error: function() {
+                    error: function () {
                         alert('Error updating status. Please try again.');
                     }
                 });
@@ -2065,18 +2124,20 @@
                     url: '@Url.Action("ToggleLeave", "Users")',
                     type: 'POST',
                     data: { id: id },
-                    success: function(response) {
+                    success: function (response) {
                         if (response.success) {
                             location.reload();
                         } else {
                             alert(response.message || 'Error updating leave status.');
                         }
                     },
-                    error: function() {
+                    error: function () {
                         alert('Error updating leave status. Please try again.');
                     }
                 });
             }
         }
+
+       
     </script>
 }

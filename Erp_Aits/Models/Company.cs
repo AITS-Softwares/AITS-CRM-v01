@@ -31,7 +31,10 @@ namespace Erp_Aits.Models
         [Display(Name = "Company Address")]
         public string CompanyAddress { get; set; } = string.Empty;
 
-        [Display(Name = "GST Number")]
+        [Display(Name = "GST number")]
+        [RegularExpression(
+    @"[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]",
+    ErrorMessage = "Enter a valid 15-character GSTIN.")]
         public string? GSTNumber { get; set; }
 
         [Required(ErrorMessage = "Company type is required")]
@@ -39,13 +42,16 @@ namespace Erp_Aits.Models
         public string CompanyType { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "PAN number is required")]
-        [StringLength(20, MinimumLength = 10, ErrorMessage = "PAN number must be between 10 and 20 characters")]
-        [Display(Name = "PAN Number")]
+        [Display(Name = "PAN number")]
+        [RegularExpression(
+    @"[A-Za-z]{5}[0-9]{4}[A-Za-z]",
+    ErrorMessage = "PAN must contain 5 letters, 4 digits, and 1 letter.")]
         public string PANNumber { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Password is required")]
         [DataType(DataType.Password)]
-        [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters")]
+        [StringLength(100, MinimumLength = 8, ErrorMessage = "Password must be at least 8 characters")]
+        [RegularExpression(@"^(?=.*[0-9])(?=.*[^\p{L}\p{N}\s]).+$", ErrorMessage = "Password must include a number and a symbol.")]
         [Display(Name = "Password")]
         public string Password { get; set; } = string.Empty;
 

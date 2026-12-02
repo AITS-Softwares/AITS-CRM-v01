@@ -1,0 +1,17 @@
+@model ErpNextGstSettingsModel
+<form asp-controller="SuperAdmin" asp-action="ErpNextConfiguration" method="post" class="settings-form">
+    <input type="hidden" name="Revision" id="erpnext-revision" value="@Model.Revision" />
+    <section class="card">
+        <div class="section-title"><span class="section-icon"><i class="fas fa-building" aria-hidden="true"></i></span><div><h2>ERPNext GST lookup</h2><p class="muted">Fetch company details from GST during signup. API credentials stay on the server.</p></div></div>
+        <label asp-for="Url">ERPNext site URL</label><input asp-for="Url" type="url" maxlength="500" placeholder="https://your-site.frappe.cloud" />
+        <div class="two-columns">
+            <div><label asp-for="ApiKey">API key</label><input asp-for="ApiKey" type="password" maxlength="512" autocomplete="new-password" placeholder="@(Model.HasApiKey ? "Saved; leave blank to keep" : "Enter API key")" /><small>@(Model.HasApiKey ? "API key saved securely." : "No API key saved.")</small></div>
+            <div><label asp-for="ApiSecret">API secret</label><input asp-for="ApiSecret" type="password" maxlength="512" autocomplete="new-password" placeholder="@(Model.HasApiSecret ? "Saved; leave blank to keep" : "Enter API secret")" /><small>@(Model.HasApiSecret ? "API secret saved securely." : "No API secret saved.")</small></div>
+        </div>
+        <label asp-for="GstMethod">GST API method</label><input asp-for="GstMethod" maxlength="255" required />
+        @if(Model.HasApiKey||Model.HasApiSecret){<label class="checkbox"><input asp-for="ClearCredentials" /> Remove the saved API credentials and disable GST fetching.</label>}
+        <label for="erpnext-reason">Reason for change</label><input id="erpnext-reason" name="reason" maxlength="500" required />
+        <p class="footnote">Blank credential fields retain saved values. Changing the site requires entering both credentials again. Email verification remains required after fetching GST details.</p>
+        <button class="btn" type="submit">Save ERPNext settings</button>
+    </section>
+</form>

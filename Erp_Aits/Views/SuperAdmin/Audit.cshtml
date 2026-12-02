@@ -1,0 +1,4 @@
+@model List<PlatformAudit>
+@{ Layout="_SuperAdminLayout"; ViewData["Title"]="Activity history"; }
+<div class="page-heading"><div><span class="eyebrow">PLATFORM ACTIVITY</span><h1>Activity history</h1><p>The latest 100 changes, with the administrator, reason, and previous values.</p></div></div>
+<section class="card"><partial name="_PlatformAudit" model="Model" /></section>

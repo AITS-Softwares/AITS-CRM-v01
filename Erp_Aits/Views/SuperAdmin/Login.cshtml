@@ -1,0 +1,75 @@
+@model PlatformLogin
+@{
+    Layout = null;
+    ViewData["Title"] = "Super admin sign in";
+    ViewData["LoginShowcaseTitle"] = "One place to oversee your entire CRM.";
+    ViewData["LoginShowcaseDescription"] = "Manage company access, review upgrade requests, and configure your platform from one secure workspace.";
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Super admin sign in - CRM</title>
+    <link rel="stylesheet" href="~/css/account-login.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/super-admin-login.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="page">
+        <section class="login-shell">
+            <partial name="_LoginShowcase" />
+            <div class="form-side">
+                <div class="form-content">
+                    <div class="login-brand">
+                        <img src="~/images/crm-logo.png" alt="CRM logo" />
+                        <span><strong>CRM</strong></span>
+                    </div>
+                    <div class="admin-login-badge">Super admin</div>
+                    <h1 class="form-title brand">Welcome Back</h1>
+                    <p class="form-subtitle">Sign in to platform administration</p>
+                    @if (TempData["Success"] is string success)
+                    {
+                        <div class="alert alert-success" role="status">@success</div>
+                    }
+                    @if (TempData["Error"] is string error)
+                    {
+                        <div class="alert" role="alert">@error</div>
+                    }
+                    <form asp-controller="SuperAdmin" asp-action="Login" method="post">
+                        <div asp-validation-summary="ModelOnly" role="alert"></div>
+                        <div class="field">
+                            <label asp-for="Email" class="login-field-label">Admin email</label>
+                            <input asp-for="Email" class="form-control" type="email" placeholder="Admin email"
+                                   autocomplete="username" required />
+                            <span asp-validation-for="Email" class="field-error"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Password" class="login-field-label">Password</label>
+                            <div class="input-box">
+                                <input asp-for="Password" class="form-control" type="password" placeholder="Password"
+                                       autocomplete="current-password" required />
+                                <button type="button" id="admin-password-toggle" class="password-toggle" aria-label="Show password"
+                                        aria-controls="Password" aria-pressed="false" hidden>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                                        <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12" />
+                                        <circle cx="12" cy="12" r="3" />
+                                        <path class="login-password-slash" d="m3 3 18 18" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="field-error"></span>
+                        </div>
+                        <button type="submit" class="login-button">Login as Super Admin</button>
+                    </form>
+                    <p class="admin-account-note">Accounts are managed by your database administrator.</p>
+                    <div class="login-trial-callout">
+                        <span>Looking for your company workspace?</span>
+                        <a asp-controller="Account" asp-action="Login">Company sign in →</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="~/js/super-admin-login.js" asp-append-version="true" defer></script>
+</body>
+</html>

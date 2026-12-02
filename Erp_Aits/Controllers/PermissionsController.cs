@@ -55,6 +55,7 @@ namespace Erp_Aits.Controllers
 
                 var model = await _pageAccessService.GetUserPageAccessViewModel(userId);
                 var user = model.Users.FirstOrDefault(u => u.Id == userId);
+                if (user is null) return NotFound();
 
                 Console.WriteLine($"GetUserPages: UserId={userId}, SelectedPages={string.Join(",", model.SelectedPageIds)}");
 

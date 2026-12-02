@@ -1,46 +1,78 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\",
+  "WorkspaceRootPath": "D:\\Work\\AITS-CRM-v01\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|c:\\users\\komal himmat patil\\desktop\\crm\\erp_aits (3)\\erp_aits (3)\\erp_aits\\erp_aits\\erp_aits\\controllers\\leadtaskscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\controllers\\leadtaskscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\views\\users\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\users\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|c:\\users\\komal himmat patil\\desktop\\crm\\erp_aits (3)\\erp_aits (3)\\erp_aits\\erp_aits\\erp_aits\\views\\leads\\details.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\leads\\details.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\views\\account\\trialstatus.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\account\\trialstatus.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|c:\\users\\komal himmat patil\\desktop\\crm\\erp_aits (3)\\erp_aits (3)\\erp_aits\\erp_aits\\erp_aits\\views\\campaigns\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\campaigns\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\views\\users\\create.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\users\\create.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|c:\\users\\komal himmat patil\\desktop\\crm\\erp_aits (3)\\erp_aits (3)\\erp_aits\\erp_aits\\erp_aits\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|c:\\users\\komal himmat patil\\desktop\\crm\\erp_aits (3)\\erp_aits (3)\\erp_aits\\erp_aits\\erp_aits\\views\\shared\\_createeventmodal.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\shared\\_createeventmodal.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\controllers\\userscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\controllers\\userscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|c:\\users\\komal himmat patil\\desktop\\crm\\erp_aits (3)\\erp_aits (3)\\erp_aits\\erp_aits\\erp_aits\\views\\opportunities\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\opportunities\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|c:\\users\\komal himmat patil\\desktop\\crm\\erp_aits (3)\\erp_aits (3)\\erp_aits\\erp_aits\\erp_aits\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|c:\\users\\komal himmat patil\\desktop\\crm\\erp_aits (3)\\erp_aits (3)\\erp_aits\\erp_aits\\erp_aits\\views\\leads\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\leads\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|c:\\users\\komal himmat patil\\desktop\\crm\\erp_aits (3)\\erp_aits (3)\\erp_aits\\erp_aits\\erp_aits\\views\\customers\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\customers\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|c:\\users\\komal himmat patil\\desktop\\crm\\erp_aits (3)\\erp_aits (3)\\erp_aits\\erp_aits\\erp_aits\\views\\account\\login.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\views\\account\\login.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\account\\login.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\appsettings.development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\appsettings.development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\views\\account\\register.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\account\\register.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\controllers\\accountcontroller.trials.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\controllers\\accountcontroller.trials.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\models\\company.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\models\\company.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\controllers\\leadtaskscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\controllers\\leadtaskscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\views\\leads\\details.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\leads\\details.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\views\\campaigns\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\campaigns\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|d:\\work\\aits-crm-v01\\erp_aits\\views\\shared\\_createeventmodal.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{DA95727A-6123-4016-9790-E467D2072B97}|Erp_Aits\\Erp_Aits.csproj|solutionrelative:erp_aits\\views\\shared\\_createeventmodal.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     }
   ],
   "DocumentGroupContainers": [
@@ -50,129 +82,243 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 2,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "LeadTasksController.cs",
-              "DocumentMoniker": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Controllers\\LeadTasksController.cs",
-              "RelativeDocumentMoniker": "Erp_Aits\\Controllers\\LeadTasksController.cs",
-              "ToolTip": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Controllers\\LeadTasksController.cs",
-              "RelativeToolTip": "Erp_Aits\\Controllers\\LeadTasksController.cs",
-              "ViewState": "AgIAACMCAAAAAAAAAAAawDICAABFAAAAAAAAAA==",
+              "DocumentIndex": 13,
+              "Title": "Company.cs",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Models\\Company.cs",
+              "RelativeDocumentMoniker": "Erp_Aits\\Models\\Company.cs",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Models\\Company.cs",
+              "RelativeToolTip": "Erp_Aits\\Models\\Company.cs",
+              "ViewState": "AgIAABkAAAAAAAAAAAAWwCIAAAAbAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-21T16:46:14.48Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "Index.cshtml",
-              "DocumentMoniker": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Campaigns\\Index.cshtml",
-              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Campaigns\\Index.cshtml",
-              "ToolTip": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Campaigns\\Index.cshtml",
-              "RelativeToolTip": "Erp_Aits\\Views\\Campaigns\\Index.cshtml",
-              "ViewState": "AgIAAGoDAAAAAAAAAAAmwH0DAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-19T12:28:04.826Z"
+              "WhenOpened": "2026-11-30T06:48:35.573Z",
+              "IsPinned": true,
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "Details.cshtml",
-              "DocumentMoniker": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Leads\\Details.cshtml",
-              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Leads\\Details.cshtml",
-              "ToolTip": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Leads\\Details.cshtml",
-              "RelativeToolTip": "Erp_Aits\\Views\\Leads\\Details.cshtml",
-              "ViewState": "AgIAAGcGAAAAAAAAAAAuwHYGAAA9AAAAAAAAAA==",
+              "Title": "TrialStatus.cshtml",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Account\\TrialStatus.cshtml",
+              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Account\\TrialStatus.cshtml",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Account\\TrialStatus.cshtml",
+              "RelativeToolTip": "Erp_Aits\\Views\\Account\\TrialStatus.cshtml",
+              "ViewState": "AgIAAEcAAAAAAAAAAAAMwFwAAAA5AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-19T12:18:01.284Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-30T10:34:14.407Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Users\\Index.cshtml",
+              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Users\\Index.cshtml",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Users\\Index.cshtml",
+              "RelativeToolTip": "Erp_Aits\\Views\\Users\\Index.cshtml",
+              "ViewState": "AgIAAB8IAAAAAAAAAAAAACoIAAArAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-30T10:31:07.186Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Create.cshtml",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Users\\Create.cshtml",
+              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Users\\Create.cshtml",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Users\\Create.cshtml",
+              "RelativeToolTip": "Erp_Aits\\Views\\Users\\Create.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABkAAABDAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-30T10:30:57.047Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "UsersController.cs",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Controllers\\UsersController.cs",
+              "RelativeDocumentMoniker": "Erp_Aits\\Controllers\\UsersController.cs",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Controllers\\UsersController.cs",
+              "RelativeToolTip": "Erp_Aits\\Controllers\\UsersController.cs",
+              "ViewState": "AgIAAG8AAAAAAAAAAAAUwH8AAAAeAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-30T10:10:34.789Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "Erp_Aits\\Properties\\launchSettings.json",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Properties\\launchSettings.json",
+              "RelativeToolTip": "Erp_Aits\\Properties\\launchSettings.json",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAABsAAAAfAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-11-30T10:06:44.823Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "AccountController.Trials.cs",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Controllers\\AccountController.Trials.cs",
+              "RelativeDocumentMoniker": "Erp_Aits\\Controllers\\AccountController.Trials.cs",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Controllers\\AccountController.Trials.cs",
+              "RelativeToolTip": "Erp_Aits\\Controllers\\AccountController.Trials.cs",
+              "ViewState": "AgIAAGgAAAAAAAAAAAAuwHQAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-30T07:15:57.221Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "AccountController.cs",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Controllers\\AccountController.cs",
+              "RelativeDocumentMoniker": "Erp_Aits\\Controllers\\AccountController.cs",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Controllers\\AccountController.cs",
+              "RelativeToolTip": "Erp_Aits\\Controllers\\AccountController.cs",
+              "ViewState": "AgIAAI4AAAAAAAAAAAAswJwAAABNAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-30T07:08:18.769Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "appsettings.Development.json",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\appsettings.Development.json",
+              "RelativeDocumentMoniker": "Erp_Aits\\appsettings.Development.json",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\appsettings.Development.json",
+              "RelativeToolTip": "Erp_Aits\\appsettings.Development.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-11-30T07:37:26.337Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "HomeController.cs",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Controllers\\HomeController.cs",
+              "RelativeDocumentMoniker": "Erp_Aits\\Controllers\\HomeController.cs",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Controllers\\HomeController.cs",
+              "RelativeToolTip": "Erp_Aits\\Controllers\\HomeController.cs",
+              "ViewState": "AgIAAEwAAAAAAAAAAAAcwFAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-30T07:50:58.702Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\appsettings.json",
+              "RelativeDocumentMoniker": "Erp_Aits\\appsettings.json",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\appsettings.json",
+              "RelativeToolTip": "Erp_Aits\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-11-19T11:04:21.73Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "Login.cshtml",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Account\\Login.cshtml",
+              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Account\\Login.cshtml",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Account\\Login.cshtml",
+              "RelativeToolTip": "Erp_Aits\\Views\\Account\\Login.cshtml",
+              "ViewState": "AgIAAAUCAAAAAAAAAAAAAAgCAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-19T11:23:59.714Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
               "DocumentIndex": 5,
               "Title": "Index.cshtml",
-              "DocumentMoniker": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Opportunities\\Index.cshtml",
-              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Opportunities\\Index.cshtml",
-              "ToolTip": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Opportunities\\Index.cshtml",
-              "RelativeToolTip": "Erp_Aits\\Views\\Opportunities\\Index.cshtml",
-              "ViewState": "AgIAAOkDAAAAAAAAAAAAwPQDAAAqAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-19T12:08:06.827Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "Index.cshtml",
-              "DocumentMoniker": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Home\\Index.cshtml",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Home\\Index.cshtml",
               "RelativeDocumentMoniker": "Erp_Aits\\Views\\Home\\Index.cshtml",
-              "ToolTip": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Home\\Index.cshtml",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Home\\Index.cshtml",
               "RelativeToolTip": "Erp_Aits\\Views\\Home\\Index.cshtml",
-              "ViewState": "AgIAAMgEAAAAAAAAAAAAwNIEAAAUAAAAAAAAAA==",
+              "ViewState": "AgIAAKIAAAAAAAAAAAAMwLQAAAA9AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-19T12:04:21.086Z"
+              "WhenOpened": "2026-11-19T12:04:21.086Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
               "DocumentIndex": 8,
-              "Title": "Index.cshtml",
-              "DocumentMoniker": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Customers\\Index.cshtml",
-              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Customers\\Index.cshtml",
-              "ToolTip": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Customers\\Index.cshtml",
-              "RelativeToolTip": "Erp_Aits\\Views\\Customers\\Index.cshtml",
-              "ViewState": "AgIAALwFAAAAAAAAAAAAwMQFAAAVAAAAAAAAAA==",
+              "Title": "Register.cshtml",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Account\\Register.cshtml",
+              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Account\\Register.cshtml",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Account\\Register.cshtml",
+              "RelativeToolTip": "Erp_Aits\\Views\\Account\\Register.cshtml",
+              "ViewState": "AgIAAHgAAAAAAAAAAAAcwJ4AAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-19T11:54:21.048Z"
+              "WhenOpened": "2026-11-30T06:43:44.788Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "Index.cshtml",
-              "DocumentMoniker": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Leads\\Index.cshtml",
-              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Leads\\Index.cshtml",
-              "ToolTip": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Leads\\Index.cshtml",
-              "RelativeToolTip": "Erp_Aits\\Views\\Leads\\Index.cshtml",
-              "ViewState": "AgIAAH4DAAAAAAAAAAAAwIUDAAAcAAAAAAAAAA==",
+              "DocumentIndex": 15,
+              "Title": "Details.cshtml",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Leads\\Details.cshtml",
+              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Leads\\Details.cshtml",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Leads\\Details.cshtml",
+              "RelativeToolTip": "Erp_Aits\\Views\\Leads\\Details.cshtml",
+              "ViewState": "AgIAAGcGAAAAAAAAAAAuwHYGAAA9AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-19T11:47:19.725Z"
+              "WhenOpened": "2026-11-19T12:18:01.284Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "appsettings.json",
-              "DocumentMoniker": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\appsettings.json",
-              "RelativeDocumentMoniker": "Erp_Aits\\appsettings.json",
-              "ToolTip": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\appsettings.json",
-              "RelativeToolTip": "Erp_Aits\\appsettings.json",
-              "ViewState": "AgIAAAMAAAAAAAAAAAAIwA8AAAAlAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-11-19T11:04:21.73Z"
+              "DocumentIndex": 14,
+              "Title": "LeadTasksController.cs",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Controllers\\LeadTasksController.cs",
+              "RelativeDocumentMoniker": "Erp_Aits\\Controllers\\LeadTasksController.cs",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Controllers\\LeadTasksController.cs",
+              "RelativeToolTip": "Erp_Aits\\Controllers\\LeadTasksController.cs",
+              "ViewState": "AgIAAAkCAAAAAAAAAAAuwBQCAABRAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T16:46:14.48Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 16,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Campaigns\\Index.cshtml",
+              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Campaigns\\Index.cshtml",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Campaigns\\Index.cshtml",
+              "RelativeToolTip": "Erp_Aits\\Views\\Campaigns\\Index.cshtml",
+              "ViewState": "AgIAAGoDAAAAAAAAAAAmwH0DAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-19T12:28:04.826Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
               "Title": "_CreateEventModal.cshtml",
-              "DocumentMoniker": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Shared\\_CreateEventModal.cshtml",
+              "DocumentMoniker": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Shared\\_CreateEventModal.cshtml",
               "RelativeDocumentMoniker": "Erp_Aits\\Views\\Shared\\_CreateEventModal.cshtml",
-              "ToolTip": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Shared\\_CreateEventModal.cshtml",
+              "ToolTip": "D:\\Work\\AITS-CRM-v01\\Erp_Aits\\Views\\Shared\\_CreateEventModal.cshtml",
               "RelativeToolTip": "Erp_Aits\\Views\\Shared\\_CreateEventModal.cshtml",
               "ViewState": "AgIAAFEAAAAAAAAAAAAkwFcAAAAlAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-19T12:20:50.704Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "Login.cshtml",
-              "DocumentMoniker": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Account\\Login.cshtml",
-              "RelativeDocumentMoniker": "Erp_Aits\\Views\\Account\\Login.cshtml",
-              "ToolTip": "C:\\Users\\komal himmat patil\\Desktop\\CRM\\Erp_Aits (3)\\Erp_Aits (3)\\Erp_Aits\\Erp_Aits\\Erp_Aits\\Views\\Account\\Login.cshtml",
-              "RelativeToolTip": "Erp_Aits\\Views\\Account\\Login.cshtml",
-              "ViewState": "AgIAALYBAAAAAAAAAAAowMcBAAA3AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-19T11:23:59.714Z"
+              "WhenOpened": "2026-11-19T12:20:50.704Z",
+              "OwnerCaption": "%2"
             }
           ]
         }

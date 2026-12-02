@@ -1,0 +1,14 @@
+@model Erp_Aits.Services.CompanyTrialAccess
+@{
+    var expiry = DateTime.SpecifyKind(Model.ExpiresAtUtc!.Value, DateTimeKind.Utc);
+    var checkedAt = DateTime.SpecifyKind(Model.CheckedAtUtc, DateTimeKind.Utc);
+    var seconds = Math.Max(0L, (long)Math.Ceiling((expiry - checkedAt).TotalSeconds));
+    var value = Model.IsExpired ? "Trial expired" : Model.IsEndingSoon
+        ? $"{seconds / 86400}d {seconds / 3600 % 24:00}h {seconds / 60 % 60:00}m {seconds % 60:00}s"
+        : Model.DaysRemaining.ToString();
+    var unit = Model.IsExpired ? "" : Model.IsEndingSoon ? "left to upgrade" : Model.DaysRemaining == 1 ? "day left" : "days left";
+}
+<span class="trial-countdown" data-trial-countdown data-expires-ms="@(new DateTimeOffset(expiry).ToUnixTimeMilliseconds())"
+      data-checked-ms="@(new DateTimeOffset(checkedAt).ToUnixTimeMilliseconds())" aria-live="off">
+    <strong data-trial-time>@value</strong><small data-trial-time-unit>@unit</small>
+</span>

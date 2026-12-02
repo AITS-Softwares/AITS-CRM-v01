@@ -1,0 +1,51 @@
+@model PlatformSettingsModel
+@{ Layout="_SuperAdminLayout"; ViewData["Title"]="Configuration"; }
+<div class="page-heading"><div><span class="eyebrow">PLATFORM SETTINGS</span><h1>Configuration</h1><p>Set the defaults for new companies and manage upgrade options.</p></div></div>
+<form asp-action="Configuration" method="post" class="settings-form">
+    <input asp-for="Revision" type="hidden" />
+    <section class="card"><div class="section-title"><span class="section-icon"><i class="fas fa-clock" aria-hidden="true"></i></span><div><h2>Free trial defaults</h2><p class="muted">Applied when a new company verifies its email. Existing company trials keep their own dates and limits.</p></div></div><div class="two-columns"><div><label asp-for="TrialDays">Trial duration (days)</label><input asp-for="TrialDays" type="number" min="1" max="365" required /></div><div><label asp-for="TrialUserLimit">Trial users (excluding company admin)</label><input asp-for="TrialUserLimit" type="number" min="1" max="1000" required /></div></div></section>
+    <section class="card">
+        <h2>Paid plans</h2>
+        <p class="muted">Set each plan's default user allowance. You can approve a different allowance for each company.</p>
+        <input type="hidden" name="PlanDetailsSubmitted" value="true" />
+        <div data-plan-catalog>
+            <div data-plan-cards class="paid-plan-list" role="list" aria-label="Paid plans">
+            @for(var i=0;i<Model.PlanDetails.Count;i++)
+            {
+                <div class="paid-plan-row" data-plan-card role="listitem">
+                    <span class="paid-plan-number" data-plan-number>@(i+1)</span>
+                    <div class="paid-plan-name"><label asp-for="PlanDetails[i].Name">Plan name</label><input asp-for="PlanDetails[i].Name" maxlength="100" placeholder="Plan name" required /></div>
+                    <div class="paid-plan-users"><label asp-for="PlanDetails[i].UserLimit">Default users</label><input asp-for="PlanDetails[i].UserLimit" type="number" min="1" max="10000" placeholder="Set per company" /></div>
+                    <button type="button" class="btn secondary" data-remove-plan>Remove</button>
+                </div>
+            }
+            </div>
+            <button type="button" class="btn secondary" data-add-plan>+ Add plan</button>
+            <small>Company admin login excluded. Keep 1–20 plans. Existing company allowances stay unchanged.</small>
+        </div>
+    </section>
+    <section class="card">
+        <div class="section-title"><span class="section-icon"><i class="fas fa-envelope" aria-hidden="true"></i></span><div><h2>Outgoing email account</h2><p class="muted">Used for company verification codes, password resets, and upgrade notifications.</p></div></div>
+        <div class="two-columns">
+            <div><label asp-for="SenderEmail">Sender email</label><input asp-for="SenderEmail" type="email" maxlength="320" autocomplete="off" placeholder="yourcompany@gmail.com" /></div>
+            <div><label asp-for="SmtpPassword">App password</label><div class="smtp-password-input"><input asp-for="SmtpPassword" type="password" maxlength="256" autocomplete="new-password" placeholder="@(Model.HasSmtpPassword ? "Leave blank to keep the saved password" : "Enter the email account's app password")" /><button type="button" data-smtp-password-toggle aria-controls="SmtpPassword" aria-label="Show app password" aria-pressed="false" hidden><i class="fas fa-eye" aria-hidden="true"></i></button></div><small>@(Model.HasSmtpPassword ? "An app password is saved securely. Enter a value only to replace it." : "No app password saved yet.")</small></div>
+        </div>
+        <details class="smtp-server-settings"><summary>SMTP server settings</summary><div class="two-columns"><div><label asp-for="SmtpHost">SMTP host</label><input asp-for="SmtpHost" maxlength="255" required /></div><div><label asp-for="SmtpPort">Port</label><input asp-for="SmtpPort" type="number" min="1" max="65535" required /></div></div><label class="checkbox"><input asp-for="SmtpEnableSsl" /> Use TLS (STARTTLS; Gmail uses port 587)</label></details>
+        @if(Model.HasSmtpPassword){<label class="checkbox"><input asp-for="ClearSmtpPassword" /> Remove the saved app password. Email delivery stops until a new password is saved.</label>}
+        <p class="footnote">Changing the sender requires its corresponding app password. Passwords are encrypted and never shown back in this form.</p>
+    </section>
+    <section class="card">
+        <h2>Upgrade email notifications</h2>
+        <p class="muted">Requests always appear in the super admin inbox. Add recipients individually, or leave the list empty to use the inbox only.</p>
+        <div class="configuration-list-editor" data-list-kind="emails">
+            <h3 class="list-caption" id="recipient-emails-label">Recipient emails</h3>
+            <textarea asp-for="UpgradeEmails" data-list-source rows="2" maxlength="2000" aria-label="Recipient emails, separated by semicolons"></textarea>
+            <div data-list-rows class="configuration-list-rows" role="list" aria-labelledby="recipient-emails-label" hidden></div>
+            <button type="button" class="btn secondary list-add" data-list-add hidden>+ Add recipient</button>
+            <p class="list-feedback" data-list-feedback role="status"></p>
+            <small>Changes apply to future upgrade requests.</small>
+        </div>
+    </section>
+    <section class="card"><label for="settings-reason">Reason for configuration change</label><textarea id="settings-reason" name="reason" rows="2" maxlength="500" required></textarea><button class="btn" type="submit">Save configuration</button></section>
+</form>
+@if(ViewData["ErpNextSettings"] is ErpNextGstSettingsModel erpNext){<partial name="_ErpNextSettings" model="erpNext" />}

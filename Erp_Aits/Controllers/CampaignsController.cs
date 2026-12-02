@@ -1,4 +1,4 @@
-﻿//using Microsoft.AspNetCore.Mvc;
+//using Microsoft.AspNetCore.Mvc;
 //using Microsoft.Data.SqlClient;
 //using System;
 //using System.Collections.Generic;
@@ -80,12 +80,12 @@
 
 //        private string GetSmtpUser()
 //        {
-//            return _configuration["EmailSettings:User"] ?? "pritammore139@gmail.com";
+//            return _platformEmailSettings.Get().User;
 //        }
 
 //        private string GetSmtpPassword()
 //        {
-//            return _configuration["EmailSettings:Password"] ?? "uuqn vtrq nqqu poqi";
+//            return _platformEmailSettings.Get().Password;
 //        }
 
 //        private string GetBaseUrl()
@@ -2483,15 +2483,18 @@ namespace Erp_Aits.Controllers
         private readonly IConfiguration _configuration;
         private readonly ILogger<CampaignsController> _logger;
         private readonly IServiceScopeFactory _serviceScopeFactory;
+        private readonly Erp_Aits.Services.IPlatformEmailSettings _platformEmailSettings;
 
         public CampaignsController(
             IConfiguration configuration,
             ILogger<CampaignsController> logger,
-            IServiceScopeFactory serviceScopeFactory)
+            IServiceScopeFactory serviceScopeFactory,
+            Erp_Aits.Services.IPlatformEmailSettings platformEmailSettings)
         {
             _configuration = configuration;
             _logger = logger;
             _serviceScopeFactory = serviceScopeFactory;
+            _platformEmailSettings = platformEmailSettings;
             // Register ExcelDataReader encoding
             System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
         }
@@ -2542,12 +2545,12 @@ namespace Erp_Aits.Controllers
 
         private string GetSmtpUser()
         {
-            return _configuration["EmailSettings:User"] ?? "pritammore139@gmail.com";
+            return _platformEmailSettings.Get().User;
         }
 
         private string GetSmtpPassword()
         {
-            return _configuration["EmailSettings:Password"] ?? "uuqn vtrq nqqu poqi";
+            return _platformEmailSettings.Get().Password;
         }
 
         private string GetBaseUrl()
@@ -3367,14 +3370,11 @@ namespace Erp_Aits.Controllers
                     return false;
                 }
 
-                var smtpUser = GetSmtpUser();
-                var smtpPassword = GetSmtpPassword();
+                var smtpSettings = _platformEmailSettings.Get();
+                var smtpUser = smtpSettings.User;
 
-                using (var client = new SmtpClient("smtp.gmail.com", 587))
+                using (var client = Erp_Aits.Services.PlatformEmailSettings.CreateClient(smtpSettings))
                 {
-                    client.EnableSsl = true;
-                    client.UseDefaultCredentials = false;
-                    client.Credentials = new NetworkCredential(smtpUser, smtpPassword);
                     client.Timeout = 60000;
 
                     int successCount = 0;

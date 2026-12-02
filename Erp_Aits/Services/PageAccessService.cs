@@ -12,10 +12,12 @@ namespace Erp_Aits.Services
     public class PageAccessService : IPageAccessService
     {
         private readonly string _connectionString;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public PageAccessService(IConfiguration configuration)
+        public PageAccessService(IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
         {
             _connectionString = configuration.GetConnectionString("DefaultConnection");
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<bool> HasAccess(int userId, string controller, string action)
@@ -306,7 +308,7 @@ namespace Erp_Aits.Services
                 SelectedUserId = userId
             };
 
-            if (userId > 0)
+            if (userId > 0 && model.Users.Any(user => user.Id == userId))
             {
                 model.UserAccesses = await GetUserAccesses(userId);
                 model.SelectedPageIds = model.UserAccesses.Select(ua => ua.PermissionId).ToList();
@@ -320,6 +322,11 @@ namespace Erp_Aits.Services
         {
             try
             {
+                if (_httpContextAccessor.HttpContext is { } context &&
+                    RecordScope.From(context).IsCompanyScoped &&
+                    !GetUsers().Any(user => user.Id == userId))
+                    return false;
+
                 Console.WriteLine($"Saving page access for UserId: {userId}, Pages: {string.Join(",", selectedPageIds)}");
 
                 if (selectedPageIds == null)
@@ -576,9 +583,12 @@ namespace Erp_Aits.Services
 
             using (var conn = new SqlConnection(_connectionString))
             {
-                string query = "SELECT Id, Name, Email, Role, IsActive FROM Users WHERE IsDeleted = 0 ORDER BY Name";
+                string query = "SELECT Id, Name, Email, Role, IsActive FROM Users WHERE IsDeleted = 0 AND " +
+                    RecordScope.CompanyFilter + " ORDER BY Name";
                 using (var cmd = new SqlCommand(query, conn))
                 {
+                    var scope = _httpContextAccessor.HttpContext is { } context ? RecordScope.From(context) : default;
+                    scope.AddParameters(cmd);
                     conn.Open();
                     using (var reader = cmd.ExecuteReader())
                     {
